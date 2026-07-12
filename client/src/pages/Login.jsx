@@ -183,76 +183,31 @@ const Login = () => {
               </div>
             </div>
           ) : (
-            <>
-              {/* Role Access Guide */}
-              <div style={{
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border)',
-                borderRadius: '12px',
-                padding: '1rem',
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                  <Info size={13} style={{ color: 'var(--text-muted)' }} />
-                  <span style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
-                    Account Access Guide
-                  </span>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  {roleHints.map((hint) => {
-                    const Icon = hint.icon;
-                    return (
-                      <div key={hint.label} style={{
-                        display: 'flex', alignItems: 'center', gap: '0.75rem',
-                        padding: '0.625rem 0.75rem', borderRadius: '9px',
-                        background: hint.accentBg, border: `1px solid ${hint.accentBorder}`,
-                      }}>
-                        <div style={{
-                          width: '30px', height: '30px', borderRadius: '8px', flexShrink: 0,
-                          background: `${hint.accentBg}`, border: `1px solid ${hint.accentBorder}`,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        }}>
-                          <Icon size={14} style={{ color: hint.accentColor }} />
-                        </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-primary)' }}>{hint.label}</span>
-                            <span style={{ fontFamily: 'monospace', fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{hint.email}</span>
-                          </div>
-                          <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '1px' }}>{hint.note}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Clerk Sign In */}
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <SignIn
-                  signUpUrl="/register"
-                  fallbackRedirectUrl="/"
-                  appearance={{
-                    variables: {
-                      colorPrimary: '#6366f1',
-                      colorBackground: '#111726',
-                      colorText: '#f1f5f9',
-                      colorInputBackground: '#171f35',
-                      colorInputText: '#ffffff',
-                      colorTextSecondary: '#94a3b8',
-                      borderRadius: '10px',
-                      fontFamily: 'Inter, system-ui, sans-serif',
-                    },
-                    elements: {
-                      card: 'shadow-card-lg rounded-2xl',
-                      headerTitle: 'font-extrabold',
-                      socialButtonsBlockButton: 'border-white/10 hover:bg-white/5',
-                      formFieldInput: 'focus:ring-primary-500/30',
-                      footerActionLink: 'font-bold',
-                    },
-                  }}
-                />
-              </div>
-            </>
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <SignIn
+                signUpUrl="/register"
+                fallbackRedirectUrl="/"
+                appearance={{
+                  variables: {
+                    colorPrimary: '#6366f1',
+                    colorBackground: '#111726',
+                    colorText: '#f1f5f9',
+                    colorInputBackground: '#171f35',
+                    colorInputText: '#ffffff',
+                    colorTextSecondary: '#94a3b8',
+                    borderRadius: '10px',
+                    fontFamily: 'Inter, system-ui, sans-serif',
+                  },
+                  elements: {
+                    card: 'shadow-card-lg rounded-2xl',
+                    headerTitle: 'font-extrabold',
+                    socialButtonsBlockButton: 'border-white/10 hover:bg-white/5',
+                    formFieldInput: 'focus:ring-primary-500/30',
+                    footerActionLink: 'font-bold',
+                  },
+                }}
+              />
+            </div>
           )
         ) : (
           /* Dev mode — Local login form */
