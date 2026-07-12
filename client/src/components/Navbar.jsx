@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import { useNotifications } from '../context/NotificationContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiGet } from '../utils/api.js';
-import { Sun, Moon, Bell, Search, LogOut, CheckCheck, BookOpen, User } from 'lucide-react';
+import { Sun, Moon, Bell, Search, CheckCheck, BookOpen, User, X } from 'lucide-react';
 
 const Navbar = () => {
   const { darkMode, toggleDarkMode, syncUserTheme } = useTheme();
@@ -47,7 +47,7 @@ const Navbar = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  // Click outside handlers to close suggestion dropdowns
+  // Click outside handlers
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
@@ -57,7 +57,6 @@ const Navbar = () => {
         setShowNotifications(false);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
@@ -81,43 +80,121 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 h-16 flex items-center justify-between px-6">
-      
-      {/* Search Input Box */}
-      <form onSubmit={handleSearchSubmit} className="relative w-96" ref={searchRef}>
-        <div className="relative">
+    <header style={{
+      position: 'sticky',
+      top: 0,
+      zIndex: 40,
+      height: '60px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 1.5rem',
+      background: 'rgba(11,15,26,0.85)',
+      backdropFilter: 'blur(20px)',
+      borderBottom: '1px solid var(--border)',
+      flexShrink: 0,
+    }}>
+
+      {/* Search */}
+      <form onSubmit={handleSearchSubmit} style={{ position: 'relative', width: '340px' }} ref={searchRef}>
+        <div style={{ position: 'relative' }}>
+          <Search size={15} style={{
+            position: 'absolute',
+            left: '0.75rem',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            color: 'var(--text-muted)',
+            pointerEvents: 'none',
+          }} />
           <input
             type="text"
-            placeholder="Search books, authors, ISBN..."
+            placeholder="Search books, authors, ISBN…"
             value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setShowSuggestions(true);
-            }}
+            onChange={(e) => { setSearchQuery(e.target.value); setShowSuggestions(true); }}
             onFocus={() => setShowSuggestions(true)}
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-full bg-slate-100 dark:bg-slate-800/50 border border-transparent focus:border-primary-500 dark:focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 outline-none transition-all text-slate-800 dark:text-slate-100"
+            style={{
+              width: '100%',
+              paddingLeft: '2.25rem',
+              paddingRight: searchQuery ? '2.25rem' : '0.875rem',
+              paddingTop: '0.475rem',
+              paddingBottom: '0.475rem',
+              borderRadius: '9999px',
+              background: 'var(--bg-elevated)',
+              border: '1px solid var(--border-md)',
+              color: 'var(--text-primary)',
+              fontSize: '0.8125rem',
+              outline: 'none',
+              transition: 'border-color 0.15s, box-shadow 0.15s',
+            }}
+            onFocusCapture={e => {
+              e.target.style.borderColor = 'var(--accent)';
+              e.target.style.boxShadow = '0 0 0 3px var(--accent-glow)';
+            }}
+            onBlurCapture={e => {
+              e.target.style.borderColor = 'var(--border-md)';
+              e.target.style.boxShadow = 'none';
+            }}
           />
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => { setSearchQuery(''); setSuggestions([]); }}
+              style={{
+                position: 'absolute', right: '0.625rem', top: '50%', transform: 'translateY(-50%)',
+                background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)',
+                display: 'flex', alignItems: 'center',
+              }}
+            >
+              <X size={13} />
+            </button>
+          )}
         </div>
 
-        {/* Search Suggestions Autocomplete */}
+        {/* Suggestions dropdown */}
         {showSuggestions && suggestions.length > 0 && (
-          <div className="absolute top-12 left-0 w-full bg-white dark:bg-slate-850 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+          <div style={{
+            position: 'absolute',
+            top: 'calc(100% + 6px)',
+            left: 0,
+            right: 0,
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border-md)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow-modal)',
+            overflow: 'hidden',
+            zIndex: 50,
+          }}>
             {suggestions.map((item) => (
               <button
                 key={item.type + item.id}
                 type="button"
                 onClick={() => handleSuggestionClick(item)}
-                className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                style={{
+                  width: '100%',
+                  padding: '0.65rem 0.875rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.65rem',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  borderBottom: '1px solid var(--border)',
+                  transition: 'background 0.1s',
+                  textAlign: 'left',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
               >
                 {item.type === 'book' ? (
-                  <BookOpen size={16} className="text-primary-500" />
+                  <BookOpen size={14} style={{ color: '#818cf8', flexShrink: 0 }} />
                 ) : (
-                  <User size={16} className="text-amber-500" />
+                  <User size={14} style={{ color: '#fbbf24', flexShrink: 0 }} />
                 )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold truncate text-slate-700 dark:text-slate-200">{item.title}</p>
-                  <span className="text-[10px] uppercase font-bold text-slate-400">
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {item.title}
+                  </p>
+                  <span style={{ fontSize: '0.625rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)' }}>
                     {item.type}
                   </span>
                 </div>
@@ -127,52 +204,123 @@ const Navbar = () => {
         )}
       </form>
 
-      {/* Action Tools */}
-      <div className="flex items-center gap-4">
-        
-        {/* Dark Mode toggle */}
+      {/* Right Actions */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+
+        {/* Theme Toggle */}
         <button
           onClick={toggleDarkMode}
-          className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 dark:hover:bg-slate-800/50 hover:text-slate-800 dark:hover:text-white transition-colors"
           title="Toggle Theme"
+          style={{
+            width: '34px', height: '34px',
+            borderRadius: '8px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'none', border: 'none', cursor: 'pointer',
+            color: 'var(--text-muted)', transition: 'all 0.15s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-elevated)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text-muted)'; }}
         >
-          {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+          {darkMode ? <Sun size={17} /> : <Moon size={17} />}
         </button>
 
-        {/* Notifications Dropdown Panel */}
-        <div className="relative" ref={notificationRef}>
+        {/* Notifications */}
+        <div style={{ position: 'relative' }} ref={notificationRef}>
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 dark:hover:bg-slate-800/50 hover:text-slate-800 dark:hover:text-white transition-colors relative"
             title="Notifications"
+            style={{
+              width: '34px', height: '34px',
+              borderRadius: '8px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: showNotifications ? 'var(--bg-elevated)' : 'none',
+              border: 'none', cursor: 'pointer',
+              color: 'var(--text-muted)', transition: 'all 0.15s',
+              position: 'relative',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-elevated)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+            onMouseLeave={e => {
+              if (!showNotifications) { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text-muted)'; }
+            }}
           >
-            <Bell size={18} />
+            <Bell size={17} />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-rose-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 animate-pulse">
-                {unreadCount}
+              <span style={{
+                position: 'absolute',
+                top: '3px', right: '3px',
+                width: '16px', height: '16px',
+                borderRadius: '50%',
+                background: '#f43f5e',
+                color: '#fff',
+                fontWeight: 800,
+                fontSize: '9px',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                border: '2px solid #0b0f1a',
+              }}>
+                {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
 
-          {/* Notifications Dropdown Container */}
+          {/* Notifications Panel */}
           {showNotifications && (
-            <div className="absolute right-0 top-12 w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 overflow-hidden flex flex-col max-h-[400px]">
-              <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900">
-                <span className="text-sm font-bold text-slate-800 dark:text-white">Notifications</span>
+            <div style={{
+              position: 'absolute',
+              top: 'calc(100% + 8px)',
+              right: 0,
+              width: '320px',
+              background: 'var(--bg-elevated)',
+              border: '1px solid var(--border-md)',
+              borderRadius: '12px',
+              boxShadow: 'var(--shadow-modal)',
+              overflow: 'hidden',
+              zIndex: 50,
+              maxHeight: '420px',
+              display: 'flex',
+              flexDirection: 'column',
+            }}>
+              {/* Header */}
+              <div style={{
+                padding: '0.875rem 1rem',
+                borderBottom: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: 'rgba(255,255,255,0.02)',
+                flexShrink: 0,
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Bell size={14} style={{ color: 'var(--accent)' }} />
+                  <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--text-primary)' }}>Notifications</span>
+                  {unreadCount > 0 && (
+                    <span style={{
+                      padding: '1px 6px', borderRadius: '9999px',
+                      background: 'rgba(99,102,241,0.15)', color: '#818cf8',
+                      fontSize: '0.625rem', fontWeight: 700,
+                    }}>
+                      {unreadCount}
+                    </span>
+                  )}
+                </div>
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllAsRead}
-                    className="text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: '0.3rem',
+                      fontSize: '0.7rem', fontWeight: 700, color: '#818cf8',
+                      background: 'none', border: 'none', cursor: 'pointer',
+                    }}
                   >
-                    <CheckCheck size={14} />
+                    <CheckCheck size={12} />
                     Mark all read
                   </button>
                 )}
               </div>
 
-              <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 flex-1">
+              {/* List */}
+              <div style={{ overflowY: 'auto', flex: 1 }}>
                 {notifications.length === 0 ? (
-                  <div className="p-8 text-center text-slate-400 dark:text-slate-500 text-sm">
+                  <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                     No notifications yet.
                   </div>
                 ) : (
@@ -180,14 +328,19 @@ const Navbar = () => {
                     <div
                       key={n.id}
                       onClick={() => n.is_read === 0 && markAsRead(n.id)}
-                      className={`p-4 text-left transition-colors cursor-pointer ${
-                        n.is_read === 0 
-                          ? 'bg-slate-50/80 dark:bg-slate-800/20 font-medium' 
-                          : 'hover:bg-slate-50/30 dark:hover:bg-slate-800/10'
-                      }`}
+                      style={{
+                        padding: '0.75rem 1rem',
+                        borderBottom: '1px solid var(--border)',
+                        cursor: n.is_read === 0 ? 'pointer' : 'default',
+                        background: n.is_read === 0 ? 'rgba(99,102,241,0.04)' : 'transparent',
+                        borderLeft: n.is_read === 0 ? '3px solid rgba(99,102,241,0.5)' : '3px solid transparent',
+                        transition: 'background 0.15s',
+                      }}
+                      onMouseEnter={e => { if (n.is_read === 0) e.currentTarget.style.background = 'rgba(99,102,241,0.07)'; }}
+                      onMouseLeave={e => { if (n.is_read === 0) e.currentTarget.style.background = 'rgba(99,102,241,0.04)'; }}
                     >
-                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-snug">{n.message}</p>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block">
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{n.message}</p>
+                      <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>
                         {new Date(n.created_at).toLocaleDateString()}
                       </span>
                     </div>

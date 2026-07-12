@@ -3,16 +3,23 @@ import { apiGet, apiPost, apiPut, apiDelete } from '../../utils/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Users, Plus, Edit, Trash2, X, ShieldAlert, CheckCircle, UserPlus } from 'lucide-react';
 
+const ROLE_BADGE = {
+  admin:     'badge-amber',
+  librarian: 'badge-emerald',
+  teacher:   'badge-purple',
+  student:   'badge-indigo',
+};
+
+const labelStyle = { display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.375rem' };
+
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const { addToast } = useToast();
 
-  // Modal State
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // Form State
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,9 +39,7 @@ const AdminUsers = () => {
     }
   };
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  useEffect(() => { fetchUsers(); }, []);
 
   const handleOpenAddModal = () => {
     setSelectedUser(null);
@@ -50,14 +55,14 @@ const AdminUsers = () => {
     setSelectedUser(user);
     setName(user.name);
     setEmail(user.email);
-    setPassword(''); // keep blank unless updating
+    setPassword('');
     setRole(user.role);
     setStatus(user.status);
     setShowModal(true);
   };
 
   const handleDelete = async (userId) => {
-    if (!window.confirm('Are you sure you want to delete this user? This will remove all their borrows, wishlist, and reviews records.')) return;
+    if (!window.confirm('Delete this user? All their borrows, wishlist, and reviews records will be cleared.')) return;
     try {
       await apiDelete(`/admin/users/${userId}`);
       addToast('User deleted successfully', 'success');
@@ -70,22 +75,15 @@ const AdminUsers = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-
     const payload = { name, email, role, status };
     if (password) payload.password = password;
 
     try {
       if (selectedUser) {
-        // Edit User
         await apiPut(`/admin/users/${selectedUser.id}`, payload);
         addToast('User updated successfully', 'success');
       } else {
-        // Create User (requires password)
-        if (!password) {
-          addToast('Password is required for new users', 'error');
-          setSaving(false);
-          return;
-        }
+        if (!password) { addToast('Password is required for new users', 'error'); setSaving(false); return; }
         payload.password = password;
         await apiPost('/admin/users', payload);
         addToast('User created successfully', 'success');
@@ -111,114 +109,95 @@ const AdminUsers = () => {
   };
 
   return (
-    <div className="space-y-6">
-      
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-2">
-            <Users className="text-primary-500" />
-            User Management Panel
+          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Users size={22} style={{ color: '#818cf8' }} />
+            User Credentials Directory
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Create librarian and student credentials, review registration logs, and manage account locks.
-          </p>
+          <p className="page-subtitle">Add staff or student accounts, toggle suspensions, and manage system clearance levels.</p>
         </div>
-        
-        <button
-          onClick={handleOpenAddModal}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-500/20 self-start transition-all"
-        >
-          <UserPlus size={18} />
-          Add User
+        <button onClick={handleOpenAddModal} className="btn btn-primary" style={{ flexShrink: 0 }}>
+          <UserPlus size={15} /> Add User
         </button>
       </div>
 
       {/* Users Table */}
       {loading ? (
-        <div className="min-h-[300px] flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+        <div style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="spinner" />
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase border-b border-slate-200 dark:border-slate-800">
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Email</th>
-                  <th className="p-4">Role</th>
-                  <th className="p-4">Registered Date</th>
-                  <th className="p-4 text-center">Status</th>
-                  <th className="p-4 text-center">Actions</th>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>System Role</th>
+                  <th>Registered On</th>
+                  <th style={{ textAlign: 'center' }}>Status</th>
+                  <th style={{ textAlign: 'center' }}>Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+              <tbody>
                 {users.map((u) => {
-                  let roleBadge = (
-                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-primary-100 text-primary-800 dark:bg-primary-950/40 dark:text-primary-400">
-                      {u.role}
-                    </span>
-                  );
-                  if (u.role === 'librarian') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">
-                        {u.role}
-                      </span>
-                    );
-                  } else if (u.role === 'admin') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400">
-                        {u.role}
-                      </span>
-                    );
-                  } else if (u.role === 'teacher') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-400">
-                        {u.role}
-                      </span>
-                    );
-                  }
-
-                  const isActive = u.status === 'active';
-
+                  const roleCls = ROLE_BADGE[u.role] || 'badge-slate';
+                  const active = u.status === 'active';
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/10 transition-colors">
-                      <td className="p-4 font-semibold text-slate-800 dark:text-slate-200">{u.name}</td>
-                      <td className="p-4 text-slate-600 dark:text-slate-400 font-medium">{u.email}</td>
-                      <td className="p-4">{roleBadge}</td>
-                      <td className="p-4 text-slate-400 font-medium">
-                        {new Date(u.created_at).toLocaleDateString()}
+                    <tr key={u.id}>
+                      <td style={{ fontWeight: 650, color: 'var(--text-primary)', fontSize: '0.8rem' }}>{u.name}</td>
+                      <td>{u.email}</td>
+                      <td>
+                        <span className={`badge ${roleCls}`}>{u.role}</span>
                       </td>
-                      <td className="p-4 text-center">
+                      <td>{new Date(u.created_at).toLocaleDateString()}</td>
+                      <td style={{ textAlign: 'center' }}>
                         <button
                           onClick={() => toggleStatus(u)}
-                          className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold transition ${
-                            isActive
-                              ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400'
-                              : 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/20 dark:text-rose-400'
-                          }`}
+                          style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
+                            padding: '3px 10px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: 700,
+                            background: active ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)',
+                            color: active ? '#34d399' : '#fb7185',
+                            border: `1px solid ${active ? 'rgba(16,185,129,0.2)' : 'rgba(244,63,94,0.2)'}`,
+                            cursor: 'pointer', transition: 'all 0.15s',
+                          }}
+                          onMouseEnter={e => {
+                            e.currentTarget.style.background = active ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)';
+                          }}
+                          onMouseLeave={e => {
+                            e.currentTarget.style.background = active ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)';
+                          }}
                         >
-                          {isActive ? <CheckCircle size={12} /> : <ShieldAlert size={12} />}
-                          {isActive ? 'Active' : 'Suspended'}
+                          {active ? <CheckCircle size={11} /> : <ShieldAlert size={11} />}
+                          {active ? 'Active' : 'Suspended'}
                         </button>
                       </td>
-                      <td className="p-4">
-                        <div className="flex items-center justify-center gap-3">
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.375rem' }}>
                           <button
                             onClick={() => handleOpenEditModal(u)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                            title="Edit User Details"
+                            className="btn btn-ghost" style={{ padding: '0.3rem 0.5rem' }}
+                            title="Edit Details"
                           >
-                            <Edit size={14} />
+                            <Edit size={12} />
                           </button>
-                          
                           <button
                             onClick={() => handleDelete(u.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                            title="Delete User Account"
+                            className="btn-danger-ghost"
+                            style={{
+                              width: '28px', height: '28px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              background: 'none', border: 'none', cursor: 'pointer', color: '#fb7185', transition: 'all 0.15s'
+                            }}
+                            onMouseEnter={e => { e.currentTarget.style.color = '#f43f5e'; e.currentTarget.style.background = 'rgba(244,63,94,0.06)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.color = '#fb7185'; e.currentTarget.style.background = 'none'; }}
+                            title="Delete Account"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={12} />
                           </button>
                         </div>
                       </td>
@@ -233,66 +212,47 @@ const AdminUsers = () => {
 
       {/* Modal: Add/Edit User */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 relative animate-toast">
-            <button
-              onClick={() => setShowModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white"
-            >
-              <X size={20} />
-            </button>
-
-            <h2 className="text-xl font-bold text-slate-800 dark:text-white border-b pb-3 mb-4">
-              {selectedUser ? 'Edit User Credentials' : 'Create Library User Account'}
-            </h2>
-
-            <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+        <div className="modal-overlay">
+          <div className="modal-card" style={{ maxWidth: '420px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
+              <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+                {selectedUser ? 'Edit User Credentials' : 'Create Library User Account'}
+              </span>
+              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Full Name</label>
+                <label style={labelStyle}>Full Name</label>
                 <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                  placeholder="Jane Doe"
+                  type="text" required value={name} onChange={e => setName(e.target.value)}
+                  className="input-field" placeholder="Jane Doe"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
+                <label style={labelStyle}>Email Address</label>
                 <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                  placeholder="jane@college.edu"
+                  type="email" required value={email} onChange={e => setEmail(e.target.value)}
+                  className="input-field" placeholder="jane@college.edu"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">
+                <label style={labelStyle}>
                   Password {selectedUser && '(Leave blank to keep existing)'}
                 </label>
                 <input
-                  type="password"
-                  required={!selectedUser}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                  placeholder="••••••••"
+                  type="password" required={!selectedUser} value={password} onChange={e => setPassword(e.target.value)}
+                  className="input-field" placeholder="••••••••"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">System Role</label>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                  >
+                  <label style={labelStyle}>System Role</label>
+                  <select value={role} onChange={e => setRole(e.target.value)} className="input-field" style={{ appearance: 'none' }}>
                     <option value="student">Student</option>
                     <option value="teacher">Teacher</option>
                     <option value="librarian">Librarian</option>
@@ -301,32 +261,18 @@ const AdminUsers = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Status</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                  >
+                  <label style={labelStyle}>Status</label>
+                  <select value={status} onChange={e => setStatus(e.target.value)} className="input-field" style={{ appearance: 'none' }}>
                     <option value="active">Active</option>
                     <option value="suspended">Suspended</option>
                   </select>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-650 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-350"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 bg-primary-600 hover:bg-primary-700 rounded-lg text-white font-bold disabled:opacity-50"
-                >
-                  {saving ? 'Saving...' : 'Save User'}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.625rem', paddingTop: '0.25rem', borderTop: '1px solid var(--border)', marginTop: '0.25rem' }}>
+                <button type="button" onClick={() => setShowModal(false)} className="btn btn-ghost">Cancel</button>
+                <button type="submit" disabled={saving} className="btn btn-primary">
+                  {saving ? <span className="spinner-sm" /> : 'Save User'}
                 </button>
               </div>
             </form>

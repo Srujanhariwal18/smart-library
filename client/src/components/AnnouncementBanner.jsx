@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiGet } from '../utils/api.js';
-import { X, Megaphone } from 'lucide-react';
+import { X, Megaphone, Volume2 } from 'lucide-react';
 
 const DISMISS_KEY = 'lib_dismissed_announcements';
 
@@ -21,12 +21,12 @@ const addDismissed = (id) => {
   }
 };
 
-const BANNER_STYLES = {
-  all:       'bg-indigo-600 border-indigo-700',
-  student:   'bg-blue-600 border-blue-700',
-  teacher:   'bg-purple-600 border-purple-700',
-  librarian: 'bg-emerald-600 border-emerald-700',
-  admin:     'bg-rose-600 border-rose-700',
+const ROLE_ACCENT = {
+  all:       { color: '#818cf8', bg: 'rgba(99,102,241,0.08)',  border: 'rgba(99,102,241,0.18)',  stripe: '#6366f1' },
+  student:   { color: '#60a5fa', bg: 'rgba(59,130,246,0.08)',  border: 'rgba(59,130,246,0.18)',  stripe: '#3b82f6' },
+  teacher:   { color: '#c084fc', bg: 'rgba(168,85,247,0.08)', border: 'rgba(168,85,247,0.18)', stripe: '#a855f7' },
+  librarian: { color: '#34d399', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.18)', stripe: '#10b981' },
+  admin:     { color: '#fbbf24', bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.18)',  stripe: '#f59e0b' },
 };
 
 const AnnouncementBanner = () => {
@@ -39,7 +39,6 @@ const AnnouncementBanner = () => {
     const fetchAnnouncements = async () => {
       try {
         const data = await apiGet('/announcements');
-        // Filter: target_role matches user's role or is 'all', not expired, not dismissed
         const now = new Date();
         const visible = (data || []).filter(a => {
           if (dismissed.includes(a.id)) return false;
@@ -63,23 +62,45 @@ const AnnouncementBanner = () => {
   if (!banners.length) return null;
 
   return (
-    <div className="space-y-1.5 mb-4">
-      {banners.map(banner => (
-        <div
-          key={banner.id}
-          className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-white text-sm ${BANNER_STYLES[banner.target_role] || BANNER_STYLES.all} shadow-lg`}
-        >
-          <Megaphone size={16} className="shrink-0 text-white/80" />
-          <p className="flex-1 font-medium leading-snug">{banner.message}</p>
-          <button
-            onClick={() => handleDismiss(banner.id)}
-            className="shrink-0 p-1 rounded-md hover:bg-white/20 transition"
-            title="Dismiss"
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+      {banners.map(banner => {
+        const accent = ROLE_ACCENT[banner.target_role] || ROLE_ACCENT.all;
+        return (
+          <div
+            key={banner.id}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              padding: '0.75rem 1rem',
+              borderRadius: '10px',
+              background: accent.bg,
+              border: `1px solid ${accent.border}`,
+              borderLeft: `3px solid ${accent.stripe}`,
+              backdropFilter: 'blur(12px)',
+            }}
           >
-            <X size={15} />
-          </button>
-        </div>
-      ))}
+            <Volume2 size={15} style={{ color: accent.color, flexShrink: 0 }} />
+            <p style={{ flex: 1, fontSize: '0.8rem', color: 'var(--text-primary)', fontWeight: 500, lineHeight: 1.4 }}>
+              {banner.message}
+            </p>
+            <button
+              onClick={() => handleDismiss(banner.id)}
+              title="Dismiss"
+              style={{
+                flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: '22px', height: '22px', borderRadius: '6px',
+                background: 'none', border: 'none', cursor: 'pointer',
+                color: accent.color, opacity: 0.7, transition: 'opacity 0.15s, background 0.15s',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
+              onMouseLeave={e => { e.currentTarget.style.opacity = '0.7'; e.currentTarget.style.background = 'none'; }}
+            >
+              <X size={13} />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 };

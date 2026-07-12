@@ -7,7 +7,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 const AdminReports = () => {
-  const [activeTab, setActiveTab] = useState('borrows'); // 'borrows' or 'fines'
+  const [activeTab, setActiveTab] = useState('borrows');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [reportData, setReportData] = useState([]);
@@ -17,10 +17,10 @@ const AdminReports = () => {
   const fetchReport = async () => {
     setLoading(true);
     try {
-      const endpoint = activeTab === 'borrows' 
+      const endpoint = activeTab === 'borrows'
         ? `/admin/reports/borrows?startDate=${startDate}&endDate=${endDate}`
         : `/admin/reports/fines?startDate=${startDate}&endDate=${endDate}`;
-        
+
       const data = await apiGet(endpoint);
       setReportData(data);
     } catch (err) {
@@ -30,16 +30,13 @@ const AdminReports = () => {
     }
   };
 
-  useEffect(() => {
-    fetchReport();
-  }, [activeTab]);
+  useEffect(() => { fetchReport(); }, [activeTab]);
 
   const handleFilterSubmit = (e) => {
     e.preventDefault();
     fetchReport();
   };
 
-  // ── NEW FEATURE: Export Reports ───────────────────────────────────────────────
   const handleExportCSV = () => {
     if (reportData.length === 0) { addToast('No data to export', 'warning'); return; }
     const csv = Papa.unparse(reportData.map(row => ({
@@ -91,182 +88,149 @@ const AdminReports = () => {
     addToast('PDF exported successfully!', 'success');
   };
 
-  // Computations
   const totalFineCollected = reportData.reduce((acc, row) => acc + (row.fine_amount || 0), 0);
 
+  const filterInputStyle = {
+    padding: '0.45rem 0.75rem', borderRadius: '8px',
+    background: 'var(--bg-elevated)', border: '1px solid var(--border-md)',
+    color: 'var(--text-secondary)', fontSize: '0.8rem', outline: 'none',
+  };
+
   return (
-    <div className="space-y-6">
-      
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-2">
-            <BarChart3 className="text-primary-500" />
-            Financial &amp; Circulation Reports
+          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <BarChart3 size={22} style={{ color: '#818cf8' }} />
+            Reports Manager
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Analyze library checkout frequency, aggregate fine balances, and filter activity logs by date parameters.
-          </p>
+          <p className="page-subtitle">Analyze checkout frequencies, fine collections, and custom parameters logs.</p>
         </div>
-        {/* Export Buttons — Feature 8 */}
-        <div className="flex gap-2 self-start">
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/40 transition"
-          >
-            <FileText size={14} />
-            Export CSV
+        <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
+          <button onClick={handleExportCSV} className="btn" style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}>
+            <FileText size={14} /> Export CSV
           </button>
-          <button
-            onClick={handleExportPDF}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:text-rose-400 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/40 transition"
-          >
-            <Download size={14} />
-            Export PDF
+          <button onClick={handleExportPDF} className="btn" style={{ background: 'rgba(244,63,94,0.1)', color: '#fb7185', border: '1px solid rgba(244,63,94,0.2)' }}>
+            <Download size={14} /> Export PDF
           </button>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800">
-        <button
-          onClick={() => { setActiveTab('borrows'); setReportData([]); }}
-          className={`flex items-center gap-2 px-6 py-3.5 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'borrows'
-              ? 'border-primary-600 text-primary-650 dark:text-primary-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white'
-          }`}
-        >
-          <ClipboardList size={16} />
-          Borrowing reports
-        </button>
-        
-        <button
-          onClick={() => { setActiveTab('fines'); setReportData([]); }}
-          className={`flex items-center gap-2 px-6 py-3.5 text-sm font-bold border-b-2 transition-all ${
-            activeTab === 'fines'
-              ? 'border-primary-600 text-primary-650 dark:text-primary-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white'
-          }`}
-        >
-          <DollarSign size={16} />
-          Fine collection reports
-        </button>
+      <div style={{ display: 'flex', borderBottom: '1px solid var(--border)' }}>
+        {[
+          { key: 'borrows', label: 'Borrowing Reports', icon: ClipboardList },
+          { key: 'fines',   label: 'Fine Collection Reports', icon: DollarSign   },
+        ].map(({ key, label, icon: Icon }) => {
+          const isActive = activeTab === key;
+          return (
+            <button
+              key={key}
+              onClick={() => { setActiveTab(key); setReportData([]); }}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '0.5rem',
+                padding: '0.75rem 1.25rem',
+                fontSize: '0.8rem', fontWeight: 700,
+                color: isActive ? '#818cf8' : 'var(--text-muted)',
+                borderBottom: `2px solid ${isActive ? '#6366f1' : 'transparent'}`,
+                background: 'none', border: 'none',
+                cursor: 'pointer', transition: 'all 0.15s',
+                marginBottom: '-1px',
+              }}
+            >
+              <Icon size={14} /> {label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Date Filter Panel */}
-      <form onSubmit={handleFilterSubmit} className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow flex flex-wrap gap-4 items-end text-sm">
+      {/* Date filters */}
+      <form onSubmit={handleFilterSubmit} className="card" style={{ padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-end' }}>
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Start Date</label>
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100 outline-none focus:border-primary-500"
-          />
+          <label style={{ display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.375rem' }}>Start Date</label>
+          <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={filterInputStyle} />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">End Date</label>
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-slate-100 outline-none focus:border-primary-500"
-          />
+          <label style={{ display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.375rem' }}>End Date</label>
+          <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={filterInputStyle} />
         </div>
-        
-        <button
-          type="submit"
-          className="flex items-center gap-1.5 px-5 py-3 rounded-lg text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 shadow-md transition"
-        >
-          <Filter size={14} />
-          Apply Filter
+        <button type="submit" className="btn btn-primary">
+          <Filter size={13} /> Apply Filter
         </button>
       </form>
 
-      {/* Report Summary Cards */}
+      {/* Summary Cards */}
       {!loading && reportData.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl">
-          <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center gap-4">
-            <div className="p-3 bg-blue-50 dark:bg-blue-950/20 text-blue-500 rounded-lg">
-              <ClipboardList size={20} />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', maxWidth: '480px' }}>
+          <div className="card" style={{ padding: '0.875rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justify: 'center' }}>
+              <ClipboardList size={16} style={{ color: '#818cf8' }} />
             </div>
             <div>
-              <span className="text-xs text-slate-400 font-semibold block">Total Log entries</span>
-              <span className="text-xl font-bold text-slate-800 dark:text-white">{reportData.length} records</span>
+              <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', fontWeight: 600 }}>Total Records</span>
+              <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>{reportData.length} records</span>
             </div>
           </div>
-
-          <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center gap-4">
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/20 text-rose-500 rounded-lg">
-              <DollarSign size={20} />
+          <div className="card" style={{ padding: '0.875rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(244,63,94,0.08)', border: '1px solid rgba(244,63,94,0.15)', display: 'flex', alignItems: 'center', justify: 'center' }}>
+              <DollarSign size={16} style={{ color: '#fb7185' }} />
             </div>
             <div>
-              <span className="text-xs text-slate-400 font-semibold block">Total Fines in Period</span>
-              <span className="text-xl font-bold text-slate-800 dark:text-white">${totalFineCollected.toFixed(2)}</span>
+              <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', fontWeight: 600 }}>Total Fines</span>
+              <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>${totalFineCollected.toFixed(2)}</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Report Table */}
+      {/* Reports Table */}
       {loading ? (
-        <div className="min-h-[200px] flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+        <div style={{ minHeight: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="spinner" />
         </div>
       ) : reportData.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-850 rounded-2xl">
-          <Calendar size={48} className="mx-auto text-slate-350 dark:text-slate-700 mb-4" />
-          <h3 className="text-base font-bold text-slate-750 dark:text-slate-300">No report records</h3>
-          <p className="text-xs text-slate-400 mt-1">Select date bounds and trigger filter options.</p>
+        <div className="card empty-state" style={{ padding: '3rem' }}>
+          <div className="empty-state-icon"><Calendar size={22} /></div>
+          <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1rem' }}>No records found</h3>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Select dates and click "Apply Filter" to retrieve logs.</p>
         </div>
       ) : activeTab === 'borrows' ? (
-        // Borrowing reports table
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase border-b border-slate-200 dark:border-slate-800">
-                  <th className="p-4">Student</th>
-                  <th className="p-4">Book Title</th>
-                  <th className="p-4">ISBN</th>
-                  <th className="p-4">Borrow Date</th>
-                  <th className="p-4">Due Date</th>
-                  <th className="p-4">Return Date</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4">Fine ($)</th>
+                <tr>
+                  <th>Student</th>
+                  <th>Book Title</th>
+                  <th>ISBN</th>
+                  <th>Borrow Date</th>
+                  <th>Due Date</th>
+                  <th>Return Date</th>
+                  <th>Status</th>
+                  <th>Fine</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody>
                 {reportData.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/10 transition-colors">
-                    <td className="p-4">
-                      <p className="font-semibold text-slate-800 dark:text-slate-200">{row.user_name}</p>
-                      <span className="text-xs text-slate-400">{row.user_email}</span>
+                  <tr key={row.id}>
+                    <td>
+                      <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)' }}>{row.user_name}</p>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{row.user_email}</span>
                     </td>
-                    <td className="p-4 font-semibold text-slate-850 dark:text-slate-250 truncate max-w-[200px]">{row.title}</td>
-                    <td className="p-4 text-xs text-slate-400 font-bold">{row.isbn}</td>
-                    <td className="p-4 text-slate-550 dark:text-slate-400 font-semibold">
-                      {new Date(row.borrow_date).toLocaleDateString()}
-                    </td>
-                    <td className="p-4 text-slate-550 dark:text-slate-400 font-semibold">
-                      {new Date(row.due_date).toLocaleDateString()}
-                    </td>
-                    <td className="p-4 text-slate-500 font-medium">
+                    <td style={{ fontWeight: 600, maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.title}</td>
+                    <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{row.isbn}</td>
+                    <td>{new Date(row.borrow_date).toLocaleDateString()}</td>
+                    <td>{new Date(row.due_date).toLocaleDateString()}</td>
+                    <td style={{ color: row.return_date ? undefined : '#818cf8', fontWeight: row.return_date ? undefined : 600 }}>
                       {row.return_date ? new Date(row.return_date).toLocaleDateString() : 'Active'}
                     </td>
-                    <td className="p-4">
-                      <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full ${
-                        row.status === 'returned'
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-400'
-                          : row.status === 'overdue'
-                          ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/20 dark:text-rose-400'
-                          : 'bg-blue-100 text-blue-800 dark:bg-blue-950/20 dark:text-blue-400'
-                      }`}>
+                    <td>
+                      <span className={`badge ${row.status === 'returned' ? 'badge-emerald' : row.status === 'overdue' ? 'badge-rose' : 'badge-indigo'}`}>
                         {row.status}
                       </span>
                     </td>
-                    <td className="p-4 font-bold text-slate-700 dark:text-slate-350">
+                    <td style={{ fontWeight: 700, color: row.fine_amount > 0 ? '#fb7185' : 'var(--text-muted)' }}>
                       {row.fine_amount > 0 ? `$${row.fine_amount.toFixed(2)}` : '—'}
                     </td>
                   </tr>
@@ -276,30 +240,27 @@ const AdminReports = () => {
           </div>
         </div>
       ) : (
-        // Fine reports table
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase border-b border-slate-200 dark:border-slate-800">
-                  <th className="p-4">Student</th>
-                  <th className="p-4">Book Title</th>
-                  <th className="p-4">Return Date</th>
-                  <th className="p-4">Fine Collected</th>
+                <tr>
+                  <th>Student</th>
+                  <th>Book Title</th>
+                  <th>Return Date</th>
+                  <th>Fine Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody>
                 {reportData.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/10 transition-colors">
-                    <td className="p-4">
-                      <p className="font-semibold text-slate-800 dark:text-slate-200">{row.user_name}</p>
-                      <span className="text-xs text-slate-400">{row.user_email}</span>
+                  <tr key={row.id}>
+                    <td>
+                      <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)' }}>{row.user_name}</p>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{row.user_email}</span>
                     </td>
-                    <td className="p-4 font-semibold text-slate-850 dark:text-slate-200">{row.title}</td>
-                    <td className="p-4 text-slate-550 dark:text-slate-400 font-semibold">
-                      {new Date(row.return_date).toLocaleDateString()}
-                    </td>
-                    <td className="p-4 font-extrabold text-rose-550 dark:text-rose-400">
+                    <td style={{ fontWeight: 600 }}>{row.title}</td>
+                    <td>{new Date(row.return_date).toLocaleDateString()}</td>
+                    <td style={{ fontWeight: 900, color: '#fb7185' }}>
                       ${row.fine_amount.toFixed(2)}
                     </td>
                   </tr>

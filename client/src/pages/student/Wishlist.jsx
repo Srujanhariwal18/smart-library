@@ -21,12 +21,10 @@ const StudentWishlist = () => {
     }
   };
 
-  useEffect(() => {
-    fetchWishlist();
-  }, []);
+  useEffect(() => { fetchWishlist(); }, []);
 
   const handleRemove = async (e, bookId) => {
-    e.stopPropagation(); // Avoid triggering card navigation
+    e.stopPropagation();
     try {
       const res = await apiPost('/wishlist/toggle', { bookId });
       addToast(res.message, 'success');
@@ -37,71 +35,66 @@ const StudentWishlist = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
-        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-2">
-          <Heart className="text-rose-500" fill="currentColor" />
-          My Saved Wishlist
+        <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Heart size={22} style={{ color: '#fb7185', fill: '#fb7185' }} />
+          My Wishlist
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Your saved library catalog entries for quick access and tracking.
-        </p>
+        <p className="page-subtitle">Your saved library catalog entries for quick access and tracking.</p>
       </div>
 
       {loading ? (
-        <div className="min-h-[300px] flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+        <div style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="spinner" />
         </div>
       ) : wishlist.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl">
-          <Heart size={48} className="mx-auto text-slate-300 dark:text-slate-700 mb-4" />
-          <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">Wishlist is empty</h3>
-          <p className="text-sm text-slate-400 mt-1">Browse the catalog to add items to your wishlist.</p>
+        <div className="card empty-state">
+          <div className="empty-state-icon"><Heart size={24} /></div>
+          <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1rem' }}>Wishlist is empty</h3>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Browse the catalog to save books you want to read.</p>
+          <button onClick={() => navigate('/')} className="btn btn-primary" style={{ marginTop: '0.5rem' }}>
+            Browse Catalog
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.875rem' }}>
           {wishlist.map((book) => {
             const coverUrl = getCoverUrl(book.cover_image);
-
             return (
               <div
                 key={book.id}
                 onClick={() => navigate(`/books/${book.id}`)}
-                className="flex items-center gap-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800/85 p-4 hover:shadow-lg transition-all duration-300 cursor-pointer group"
+                className="card card-hover"
+                style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', padding: '0.875rem', cursor: 'pointer' }}
               >
                 <img
-                  src={coverUrl}
-                  alt={book.title}
-                  onError={(e) => {
-                    e.target.src = getCoverUrl(null);
-                  }}
-                  className="w-16 h-20 object-cover rounded bg-slate-100 shrink-0"
+                  src={coverUrl} alt={book.title}
+                  onError={e => { e.target.src = getCoverUrl(null); }}
+                  style={{ width: '54px', height: '68px', objectFit: 'cover', borderRadius: '7px', background: '#060a12', flexShrink: 0, border: '1px solid var(--border)' }}
                 />
-                
-                <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-extrabold uppercase text-primary-500">
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#818cf8', display: 'block', marginBottom: '0.2rem' }}>
                     {book.category_name}
                   </span>
-                  <h3 className="font-bold text-slate-850 dark:text-white truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                  <h3 style={{ fontWeight: 700, fontSize: '0.8375rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '0.15rem' }}>
                     {book.title}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '0.5rem' }}>
                     by {book.author_name}
                   </p>
-
-                  <div className="flex gap-4 mt-3">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <button
-                      onClick={(e) => handleRemove(e, book.id)}
-                      className="text-xs text-rose-500 hover:text-rose-600 font-semibold flex items-center gap-1"
-                      title="Remove from wishlist"
+                      onClick={e => handleRemove(e, book.id)}
+                      className="btn-danger"
+                      style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.2rem 0.5rem', borderRadius: '5px', fontSize: '0.7rem', fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', color: '#fb7185', transition: 'color 0.15s' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#f43f5e'; }}
+                      onMouseLeave={e => { e.currentTarget.style.color = '#fb7185'; }}
                     >
-                      <Trash2 size={12} />
-                      Remove
+                      <Trash2 size={11} /> Remove
                     </button>
-                    
-                    <span className="text-[10px] font-bold uppercase text-slate-400 ml-auto flex items-center gap-0.5 group-hover:text-slate-800 dark:group-hover:text-white transition-colors">
-                      View details
-                      <ArrowRight size={10} />
+                    <span style={{ fontSize: '0.625rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                      View details <ArrowRight size={10} />
                     </span>
                   </div>
                 </div>

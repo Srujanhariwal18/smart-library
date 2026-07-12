@@ -6,6 +6,13 @@ import Papa from 'papaparse';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
+const ROLE_BADGE = {
+  student:   'badge-indigo',
+  teacher:   'badge-purple',
+  librarian: 'badge-emerald',
+  admin:     'badge-amber',
+};
+
 const AdminLogs = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,9 +30,7 @@ const AdminLogs = () => {
     }
   };
 
-  useEffect(() => {
-    fetchLogs();
-  }, []);
+  useEffect(() => { fetchLogs(); }, []);
 
   const filteredLogs = logs.filter((log) => {
     const term = searchTerm.toLowerCase();
@@ -84,129 +89,83 @@ const AdminLogs = () => {
   };
 
   return (
-    <div className="space-y-6">
-      
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-2">
-            <Activity className="text-primary-500" />
+          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Activity size={22} style={{ color: '#818cf8' }} />
             Full System Activity Logs
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Audit database modifications, check user logins, and track actions taken by students and librarians.
-          </p>
+          <p className="page-subtitle">Audit database modifications, check user logins, and track actions taken by students and staff.</p>
         </div>
-        {/* Export Buttons — Feature 8 */}
-        <div className="flex gap-2 self-start">
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/40 transition"
-          >
-            <FileText size={14} />
-            Export CSV
+        <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
+          <button onClick={handleExportCSV} className="btn" style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}>
+            <FileText size={14} /> Export CSV
           </button>
-          <button
-            onClick={handleExportPDF}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 dark:text-rose-400 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/40 transition"
-          >
-            <Download size={14} />
-            Export PDF
+          <button onClick={handleExportPDF} className="btn" style={{ background: 'rgba(244,63,94,0.1)', color: '#fb7185', border: '1px solid rgba(244,63,94,0.2)' }}>
+            <Download size={14} /> Export PDF
           </button>
         </div>
       </div>
 
-      {/* Search filter */}
-      <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
-        <div className="relative">
+      {/* Filter bar */}
+      <div className="card" style={{ padding: '0.875rem', display: 'flex', alignItems: 'center' }}>
+        <div style={{ position: 'relative', flex: 1 }}>
+          <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
           <input
-            type="text"
-            placeholder="Filter logs by user name, action, or log details..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 text-sm rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-primary-500 outline-none text-slate-750 dark:text-slate-150"
+            type="text" placeholder="Filter logs by user name, action, or details…"
+            value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+            className="input-field" style={{ paddingLeft: '2.25rem' }}
           />
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>
       </div>
 
       {/* Logs Table */}
       {loading ? (
-        <div className="min-h-[300px] flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+        <div style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="spinner" />
         </div>
       ) : filteredLogs.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-          <ShieldAlert size={48} className="mx-auto text-slate-350 dark:text-slate-700 mb-4" />
-          <h3 className="text-lg font-bold text-slate-755 dark:text-slate-300">No logs found</h3>
-          <p className="text-sm text-slate-400 mt-1">No activities match your filtering keywords.</p>
+        <div className="card empty-state">
+          <div className="empty-state-icon"><ShieldAlert size={22} /></div>
+          <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1rem' }}>No logs found</h3>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>No activities match your filtering keywords.</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data-table">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase border-b border-slate-200 dark:border-slate-850">
-                  <th className="p-4 w-1/4">User Account</th>
-                  <th className="p-4 w-1/6">System Role</th>
-                  <th className="p-4 w-1/6">Action Triggered</th>
-                  <th className="p-4 w-1/3">Detailed Description</th>
-                  <th className="p-4">Timestamp</th>
+                <tr>
+                  <th>User Account</th>
+                  <th>System Role</th>
+                  <th>Action Triggered</th>
+                  <th>Detailed Description</th>
+                  <th>Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody>
                 {filteredLogs.map((log) => {
-                  let roleBadge = (
-                    <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                      Guest
-                    </span>
-                  );
-                  if (log.user_role === 'student') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-primary-100 text-primary-800 dark:bg-primary-950/40 dark:text-primary-400">
-                        {log.user_role}
-                      </span>
-                    );
-                  } else if (log.user_role === 'teacher') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-400">
-                        {log.user_role}
-                      </span>
-                    );
-                  } else if (log.user_role === 'librarian') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">
-                        {log.user_role}
-                      </span>
-                    );
-                  } else if (log.user_role === 'admin') {
-                    roleBadge = (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400">
-                        {log.user_role}
-                      </span>
-                    );
-                  }
-
+                  const roleCls = ROLE_BADGE[log.user_role] || 'badge-slate';
                   return (
-                    <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/10 transition-colors">
-                      <td className="p-4">
-                        <p className="font-semibold text-slate-800 dark:text-slate-200">
-                          {log.user_name || 'System Auto'}
-                        </p>
-                        {log.user_email && (
-                          <span className="text-xs text-slate-400 font-medium">{log.user_email}</span>
-                        )}
+                    <tr key={log.id}>
+                      <td style={{ minWidth: '160px' }}>
+                        <p style={{ fontWeight: 650, color: 'var(--text-primary)', fontSize: '0.8rem' }}>{log.user_name || 'System Auto'}</p>
+                        {log.user_email && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{log.user_email}</span>}
                       </td>
-                      <td className="p-4">{roleBadge}</td>
-                      <td className="p-4">
-                        <span className="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                      <td>
+                        <span className={`badge ${roleCls}`}>{log.user_role || 'Guest'}</span>
+                      </td>
+                      <td>
+                        <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)' }}>
                           {log.action}
                         </span>
                       </td>
-                      <td className="p-4 text-xs text-slate-500 dark:text-slate-400 font-medium max-w-sm leading-relaxed">
+                      <td style={{ minWidth: '220px', maxWidth: '380px', whiteSpace: 'normal', fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                         {log.details}
                       </td>
-                      <td className="p-4 text-xs text-slate-400 font-semibold">
+                      <td style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                         {new Date(log.timestamp).toLocaleString()}
                       </td>
                     </tr>

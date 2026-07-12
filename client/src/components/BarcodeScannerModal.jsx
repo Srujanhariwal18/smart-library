@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Camera, ScanLine, AlertCircle } from 'lucide-react';
+import { X, ScanLine, AlertCircle, Camera } from 'lucide-react';
 
 let BrowserMultiFormatReader;
 
@@ -63,79 +63,136 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-5 relative">
-        {/* Close */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white z-10"
-        >
-          <X size={20} />
-        </button>
-
-        {/* Title */}
-        <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 bg-primary-100 dark:bg-primary-950/40 text-primary-600 dark:text-primary-400 rounded-lg">
-            <ScanLine size={18} />
+    <div className="modal-overlay">
+      <div className="modal-card" style={{ maxWidth: '380px' }}>
+        {/* Header */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '1rem 1.25rem',
+          borderBottom: '1px solid var(--border)',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <div style={{
+              width: '32px', height: '32px', borderRadius: '8px',
+              background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <ScanLine size={16} style={{ color: '#818cf8' }} />
+            </div>
+            <div>
+              <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>ISBN Barcode Scanner</h3>
+              <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Point camera at barcode to auto-fill</p>
+            </div>
           </div>
-          <div>
-            <h3 className="font-bold text-slate-800 dark:text-white">ISBN Barcode Scanner</h3>
-            <p className="text-xs text-slate-400">Point camera at barcode to auto-fill</p>
-          </div>
+          <button
+            onClick={onClose}
+            style={{
+              width: '28px', height: '28px', borderRadius: '7px',
+              background: 'none', border: 'none', cursor: 'pointer',
+              color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              transition: 'all 0.15s',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text-muted)'; }}
+          >
+            <X size={16} />
+          </button>
         </div>
 
-        {/* Camera View */}
-        <div className="relative rounded-xl overflow-hidden bg-black aspect-video mb-4">
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-white text-xs font-medium">Starting camera...</p>
+        {/* Camera view */}
+        <div style={{ padding: '1rem 1.25rem' }}>
+          <div style={{
+            position: 'relative',
+            borderRadius: '12px',
+            overflow: 'hidden',
+            background: '#000',
+            aspectRatio: '16/9',
+            marginBottom: '1rem',
+            border: '1px solid var(--border-md)',
+          }}>
+            {loading && (
+              <div style={{
+                position: 'absolute', inset: 0,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                gap: '0.75rem', background: '#060a12',
+              }}>
+                <div className="spinner" />
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Starting camera…</p>
               </div>
-            </div>
-          )}
+            )}
 
-          {error ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-900 p-4">
-              <div className="text-center">
-                <AlertCircle size={32} className="mx-auto text-rose-500 mb-2" />
-                <p className="text-white text-sm font-semibold">{error}</p>
-                <p className="text-slate-400 text-xs mt-1">Try granting camera access in browser settings.</p>
+            {error && (
+              <div style={{
+                position: 'absolute', inset: 0,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                gap: '0.5rem', padding: '1.5rem', background: '#060a12', textAlign: 'center',
+              }}>
+                <AlertCircle size={28} style={{ color: '#fb7185' }} />
+                <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)' }}>{error}</p>
+                <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Try granting camera access in browser settings.</p>
               </div>
-            </div>
-          ) : null}
+            )}
 
-          <video
-            ref={videoRef}
-            className="w-full h-full object-cover"
-            style={{ display: loading || error ? 'none' : 'block' }}
-          />
+            <video
+              ref={videoRef}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: loading || error ? 'none' : 'block' }}
+            />
 
-          {/* Scan indicator overlay */}
-          {scanning && !error && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-48 h-24 border-2 border-primary-400 rounded-lg relative">
-                <div className="absolute left-0 right-0 top-1/2 h-0.5 bg-primary-400/70 animate-pulse" />
-                <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary-400 rounded-tl" />
-                <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-primary-400 rounded-tr" />
-                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-primary-400 rounded-bl" />
-                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary-400 rounded-br" />
+            {/* Scanner overlay */}
+            {scanning && !error && (
+              <div style={{
+                position: 'absolute', inset: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                pointerEvents: 'none',
+              }}>
+                <div style={{ position: 'relative', width: '180px', height: '80px' }}>
+                  {/* Corner brackets */}
+                  {[
+                    { top: 0, left: 0, borderTop: true, borderLeft: true },
+                    { top: 0, right: 0, borderTop: true, borderRight: true },
+                    { bottom: 0, left: 0, borderBottom: true, borderLeft: true },
+                    { bottom: 0, right: 0, borderBottom: true, borderRight: true },
+                  ].map((corner, i) => (
+                    <div key={i} style={{
+                      position: 'absolute',
+                      width: '16px', height: '16px',
+                      ...corner,
+                      borderTopWidth: corner.borderTop ? '2px' : 0,
+                      borderBottomWidth: corner.borderBottom ? '2px' : 0,
+                      borderLeftWidth: corner.borderLeft ? '2px' : 0,
+                      borderRightWidth: corner.borderRight ? '2px' : 0,
+                      borderStyle: 'solid',
+                      borderColor: '#6366f1',
+                      borderRadius: corner.borderTop && corner.borderLeft ? '4px 0 0 0'
+                        : corner.borderTop && corner.borderRight ? '0 4px 0 0'
+                        : corner.borderBottom && corner.borderLeft ? '0 0 0 4px'
+                        : '0 0 4px 0',
+                    }} />
+                  ))}
+                  {/* Scan line */}
+                  <div style={{
+                    position: 'absolute', left: '4px', right: '4px', top: '50%',
+                    height: '1.5px', background: 'rgba(99,102,241,0.7)',
+                    boxShadow: '0 0 8px rgba(99,102,241,0.5)',
+                    animation: 'pulseRing 1.5s ease-in-out infinite',
+                  }} />
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center', marginBottom: '1rem' }}>
+            Hold the ISBN barcode steady within the frame. Scan happens automatically.
+          </p>
+
+          <button
+            onClick={onClose}
+            className="btn btn-ghost"
+            style={{ width: '100%', justifyContent: 'center' }}
+          >
+            Cancel
+          </button>
         </div>
-
-        {/* Instructions */}
-        <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
-          Hold the ISBN barcode steady within the frame. Scan happens automatically.
-        </p>
-
-        <button
-          onClick={onClose}
-          className="mt-4 w-full py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
-        >
-          Cancel
-        </button>
       </div>
     </div>
   );

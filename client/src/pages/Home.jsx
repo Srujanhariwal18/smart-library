@@ -11,43 +11,32 @@ const Home = () => {
   const { user } = useAuth();
   const { addToast } = useToast();
 
-  // Search filter states
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [authors, setAuthors] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Feature 2: Ratings
-  const [ratingsMap, setRatingsMap] = useState({}); // book_id -> { avg_rating, review_count }
-  const [ratingModal, setRatingModal] = useState(null); // { bookId, bookTitle }
+  const [ratingsMap, setRatingsMap] = useState({});
+  const [ratingModal, setRatingModal] = useState(null);
   const [ratingValue, setRatingValue] = useState(5);
   const [ratingComment, setRatingComment] = useState('');
   const [submittingRating, setSubmittingRating] = useState(false);
   const [returnedBookIds, setReturnedBookIds] = useState(new Set());
 
-  // Feature 3: Advanced Client-side Filters
   const [advFiltersOpen, setAdvFiltersOpen] = useState(false);
   const [minYear, setMinYear] = useState('');
   const [maxYear, setMaxYear] = useState('');
   const [minRating, setMinRating] = useState(0);
 
-  // Pagination states
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 6,
-    totalItems: 0,
-    totalPages: 1
-  });
+  const [pagination, setPagination] = useState({ page: 1, limit: 6, totalItems: 0, totalPages: 1 });
 
-  // Read URL search params
-  const searchVal = searchParams.get('search') || '';
+  const searchVal   = searchParams.get('search')   || '';
   const categoryVal = searchParams.get('category') || '';
-  const authorVal = searchParams.get('author') || '';
-  const statusVal = searchParams.get('status') || '';
-  const pageVal = parseInt(searchParams.get('page')) || 1;
+  const authorVal   = searchParams.get('author')   || '';
+  const statusVal   = searchParams.get('status')   || '';
+  const pageVal     = parseInt(searchParams.get('page')) || 1;
 
   useEffect(() => {
-    // Fetch metadata (categories/authors) on load
     const fetchMetadata = async () => {
       try {
         const data = await apiGet('/books/meta');
@@ -61,18 +50,16 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    // Fetch catalog books matching parameters
     const fetchBooks = async () => {
       setLoading(true);
       try {
         const query = new URLSearchParams();
-        if (searchVal) query.append('search', searchVal);
+        if (searchVal)   query.append('search',   searchVal);
         if (categoryVal) query.append('category', categoryVal);
-        if (authorVal) query.append('author', authorVal);
-        if (statusVal) query.append('status', statusVal);
-        query.append('page', pageVal.toString());
-        query.append('limit', '6'); // 6 books per page
-
+        if (authorVal)   query.append('author',   authorVal);
+        if (statusVal)   query.append('status',   statusVal);
+        query.append('page',  pageVal.toString());
+        query.append('limit', '6');
         const data = await apiGet(`/books?${query.toString()}`);
         setBooks(data.books);
         setPagination(data.pagination);
@@ -85,7 +72,6 @@ const Home = () => {
     fetchBooks();
   }, [searchVal, categoryVal, authorVal, statusVal, pageVal]);
 
-  // Fetch avg ratings (Feature 2)
   useEffect(() => {
     const fetchRatings = async () => {
       try {
@@ -98,15 +84,12 @@ const Home = () => {
     fetchRatings();
   }, []);
 
-  // Fetch user's returned book IDs for rating eligibility (Feature 2)
   useEffect(() => {
     if (!user || user.role !== 'student') return;
     const fetchReturned = async () => {
       try {
         const history = await apiGet('/borrows/history');
-        const ids = new Set(
-          history.filter(b => b.status === 'returned').map(b => b.book_id)
-        );
+        const ids = new Set(history.filter(b => b.status === 'returned').map(b => b.book_id));
         setReturnedBookIds(ids);
       } catch { /* silent */ }
     };
@@ -120,7 +103,6 @@ const Home = () => {
       await apiPost(`/books/${ratingModal.bookId}/review`, { rating: ratingValue, comment: ratingComment });
       addToast('Review submitted!', 'success');
       setRatingModal(null); setRatingComment(''); setRatingValue(5);
-      // Refresh ratings
       const data = await apiGet('/catalog/ratings');
       const map = {};
       for (const r of (data || [])) map[r.book_id] = r;
@@ -132,7 +114,6 @@ const Home = () => {
     }
   };
 
-  // Feature 3: Derive filtered books client-side
   const filteredBooks = books.filter(book => {
     if (minYear && book.publication_year && book.publication_year < parseInt(minYear)) return false;
     if (maxYear && book.publication_year && book.publication_year > parseInt(maxYear)) return false;
@@ -147,12 +128,8 @@ const Home = () => {
 
   const updateFilters = (key, value) => {
     const newParams = new URLSearchParams(searchParams);
-    if (value) {
-      newParams.set(key, value);
-    } else {
-      newParams.delete(key);
-    }
-    newParams.set('page', '1'); // reset page to 1
+    if (value) { newParams.set(key, value); } else { newParams.delete(key); }
+    newParams.set('page', '1');
     setSearchParams(newParams);
   };
 
@@ -163,132 +140,126 @@ const Home = () => {
     setSearchParams(newParams);
   };
 
-  // Star rating render helper
-  const renderStars = (avg, size = 14) => (
-    <span className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map(n => (
-        <Star
-          key={n}
-          size={size}
-          className={n <= Math.round(avg) ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-700'}
-        />
+  const renderStars = (avg, size = 13) => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1px' }}>
+      {[1,2,3,4,5].map(n => (
+        <Star key={n} size={size} style={{ color: n <= Math.round(avg) ? '#fbbf24' : 'rgba(255,255,255,0.12)', fill: n <= Math.round(avg) ? '#fbbf24' : 'rgba(255,255,255,0.08)' }} />
       ))}
     </span>
   );
 
+  const selectStyle = {
+    padding: '0.45rem 0.75rem',
+    borderRadius: '8px',
+    background: 'var(--bg-elevated)',
+    border: '1px solid var(--border-md)',
+    color: 'var(--text-secondary)',
+    fontSize: '0.8rem',
+    outline: 'none',
+    cursor: 'pointer',
+  };
+
   return (
-    <div className="space-y-6">
-      
-      {/* Title section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white">
-            Library Catalog
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Browse and search academic references, literature novels, study guides and digital publications.
-          </p>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Page header */}
+      <div>
+        <h1 style={{ fontSize: '1.4rem', fontWeight: 800, letterSpacing: '-0.025em', color: 'var(--text-primary)' }}>
+          Library Catalog
+        </h1>
+        <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+          Browse and search academic references, literature, study guides and digital publications.
+        </p>
       </div>
 
-      {/* Filter panel */}
-      <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 shadow-md flex flex-wrap gap-4 items-center">
-        
-        {/* Category filter */}
-        <div className="flex items-center gap-2">
-          <Layers size={16} className="text-slate-400" />
-          <select
-            value={categoryVal}
-            onChange={(e) => updateFilters('category', e.target.value)}
-            className="px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-primary-500 transition text-slate-700 dark:text-slate-300"
-          >
+      {/* Filter bar */}
+      <div style={{
+        background: 'var(--bg-surface)',
+        border: '1px solid var(--border)',
+        borderRadius: '12px',
+        padding: '0.75rem 1rem',
+        display: 'flex', flexWrap: 'wrap', gap: '0.625rem', alignItems: 'center',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <Layers size={14} style={{ color: 'var(--text-muted)' }} />
+          <select value={categoryVal} onChange={e => updateFilters('category', e.target.value)} style={selectStyle}>
             <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
+            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
 
-        {/* Author filter */}
-        <div className="flex items-center gap-2">
-          <User size={16} className="text-slate-400" />
-          <select
-            value={authorVal}
-            onChange={(e) => updateFilters('author', e.target.value)}
-            className="px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-primary-500 transition text-slate-700 dark:text-slate-300"
-          >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <User size={14} style={{ color: 'var(--text-muted)' }} />
+          <select value={authorVal} onChange={e => updateFilters('author', e.target.value)} style={selectStyle}>
             <option value="">All Authors</option>
-            {authors.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
+            {authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
         </div>
 
-        {/* Status filter */}
-        <div className="flex items-center gap-2">
-          <BookOpen size={16} className="text-slate-400" />
-          <select
-            value={statusVal}
-            onChange={(e) => updateFilters('status', e.target.value)}
-            className="px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-primary-500 transition text-slate-700 dark:text-slate-300"
-          >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <BookOpen size={14} style={{ color: 'var(--text-muted)' }} />
+          <select value={statusVal} onChange={e => updateFilters('status', e.target.value)} style={selectStyle}>
             <option value="">All Availability</option>
             <option value="available">Available Now</option>
             <option value="unavailable">Reserved / Checked Out</option>
           </select>
         </div>
 
-        {/* Clear Filters helper */}
         {(searchVal || categoryVal || authorVal || statusVal) && (
           <button
             onClick={() => setSearchParams(new URLSearchParams())}
-            className="text-xs font-bold text-rose-500 hover:text-rose-600 hover:underline px-2 py-1 ml-auto"
+            style={{
+              display: 'flex', alignItems: 'center', gap: '0.3rem',
+              fontSize: '0.75rem', fontWeight: 700, color: '#fb7185',
+              background: 'none', border: 'none', cursor: 'pointer', marginLeft: 'auto',
+            }}
           >
-            Clear All Filters
+            <X size={12} /> Clear All
           </button>
         )}
 
-        {/* Feature 3: Advanced Filters Toggle */}
         <button
           onClick={() => setAdvFiltersOpen(v => !v)}
-          className={`flex items-center gap-1.5 ml-auto px-3 py-2 rounded-lg text-xs font-bold border transition-all ${
-            advFiltersOpen || hasAdvFilters
-              ? 'bg-primary-100 text-primary-700 border-primary-300 dark:bg-primary-950/40 dark:text-primary-400 dark:border-primary-900/50'
-              : 'text-slate-500 border-slate-200 dark:border-slate-700 hover:border-primary-400 hover:text-primary-600'
-          }`}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '0.4rem',
+            padding: '0.45rem 0.75rem', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 700,
+            background: advFiltersOpen || hasAdvFilters ? 'rgba(99,102,241,0.1)' : 'var(--bg-elevated)',
+            color: advFiltersOpen || hasAdvFilters ? '#818cf8' : 'var(--text-muted)',
+            border: `1px solid ${advFiltersOpen || hasAdvFilters ? 'rgba(99,102,241,0.25)' : 'var(--border-md)'}`,
+            cursor: 'pointer', transition: 'all 0.15s',
+            marginLeft: (searchVal || categoryVal || authorVal || statusVal) ? '0' : 'auto',
+          }}
         >
           <SlidersHorizontal size={13} />
-          Advanced Filters {hasAdvFilters ? '●' : ''}
+          Advanced {hasAdvFilters ? '●' : ''}
         </button>
       </div>
 
-      {/* Feature 3: Advanced Filter Panel */}
+      {/* Advanced Filter Panel */}
       {advFiltersOpen && (
-        <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-primary-200 dark:border-primary-900/40 shadow-md flex flex-wrap gap-4 items-end">
+        <div style={{
+          background: 'var(--bg-surface)',
+          border: '1px solid rgba(99,102,241,0.15)',
+          borderRadius: '12px',
+          padding: '0.875rem 1rem',
+          display: 'flex', flexWrap: 'wrap', gap: '0.875rem', alignItems: 'flex-end',
+        }}>
+          {[
+            { label: 'Min Year', val: minYear, set: setMinYear, placeholder: '2000' },
+            { label: 'Max Year', val: maxYear, set: setMaxYear, placeholder: String(new Date().getFullYear()) },
+          ].map(({ label, val, set, placeholder }) => (
+            <div key={label}>
+              <label style={{ display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>{label}</label>
+              <input
+                type="number" min="1900" max={new Date().getFullYear()}
+                value={val} onChange={e => set(e.target.value)} placeholder={placeholder}
+                className="input-field"
+                style={{ width: '110px' }}
+              />
+            </div>
+          ))}
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Min Year</label>
-            <input
-              type="number" min="1900" max={new Date().getFullYear()}
-              value={minYear} onChange={e => setMinYear(e.target.value)}
-              placeholder="e.g. 2000"
-              className="w-28 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 outline-none focus:border-primary-500"
-            />
-          </div>
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Max Year</label>
-            <input
-              type="number" min="1900" max={new Date().getFullYear()}
-              value={maxYear} onChange={e => setMaxYear(e.target.value)}
-              placeholder={String(new Date().getFullYear())}
-              className="w-28 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 outline-none focus:border-primary-500"
-            />
-          </div>
-          <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Min Rating</label>
-            <select
-              value={minRating} onChange={e => setMinRating(Number(e.target.value))}
-              className="px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 outline-none focus:border-primary-500"
-            >
+            <label style={{ display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>Min Rating</label>
+            <select value={minRating} onChange={e => setMinRating(Number(e.target.value))} className="input-field" style={{ width: '110px' }}>
               <option value={0}>Any Rating</option>
               {[1,2,3,4].map(n => <option key={n} value={n}>{n}+ Stars</option>)}
             </select>
@@ -296,7 +267,7 @@ const Home = () => {
           {hasAdvFilters && (
             <button
               onClick={() => { setMinYear(''); setMaxYear(''); setMinRating(0); }}
-              className="text-xs font-bold text-rose-500 hover:text-rose-600 px-2 py-2"
+              style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fb7185', background: 'none', border: 'none', cursor: 'pointer', paddingBottom: '0.35rem' }}
             >
               Clear
             </button>
@@ -306,19 +277,29 @@ const Home = () => {
 
       {/* Book Grid */}
       {loading ? (
-        <div className="min-h-[400px] flex items-center justify-center">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+          {[...Array(6)].map((_, i) => (
+            <div key={i} style={{ borderRadius: '12px', overflow: 'hidden', background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+              <div className="skeleton" style={{ aspectRatio: '4/5' }} />
+              <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div className="skeleton" style={{ height: '12px', width: '40%' }} />
+                <div className="skeleton" style={{ height: '16px', width: '80%' }} />
+                <div className="skeleton" style={{ height: '12px', width: '55%' }} />
+              </div>
+            </div>
+          ))}
         </div>
       ) : filteredBooks.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 rounded-2xl">
-          <BookOpen size={48} className="mx-auto text-slate-300 dark:text-slate-700 mb-4" />
-          <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">No books found</h3>
-          <p className="text-sm text-slate-400 mt-1">Try modifying your search queries or filter attributes.</p>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '5rem 2rem', textAlign: 'center' }}>
+          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'var(--bg-elevated)', border: '1px solid var(--border-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <BookOpen size={24} style={{ color: 'var(--text-muted)' }} />
+          </div>
+          <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '0.375rem' }}>No books found</h3>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Try modifying your search queries or filter attributes.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '1rem' }}>
           {filteredBooks.map((book) => {
-            const hasEbook = !!book.ebook_path;
             const isAvailable = book.available_copies > 0;
             const coverUrl = getCoverUrl(book.cover_image);
             const bookRating = ratingsMap[book.id];
@@ -327,88 +308,93 @@ const Home = () => {
             return (
               <div
                 key={book.id}
-                className="flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800/80 overflow-hidden hover:shadow-xl dark:hover:shadow-black/20 hover:-translate-y-0.5 transition-all duration-300 group"
+                className="card card-hover"
+                style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer' }}
+                onClick={() => navigate(`/books/${book.id}`)}
               >
-                {/* Image & Badges */}
-                <div className="relative aspect-[4/5] w-full bg-slate-100 dark:bg-slate-950 overflow-hidden flex items-center justify-center">
+                {/* Cover */}
+                <div style={{ position: 'relative', aspectRatio: '3/4', overflow: 'hidden', background: '#060a12' }}>
                   <img
                     src={coverUrl}
                     alt={book.title}
-                    onError={(e) => {
-                      e.target.src = getCoverUrl(null);
-                    }}
-                    className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                    onError={e => { e.target.src = getCoverUrl(null); }}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
+                    onMouseEnter={e => { e.target.style.transform = 'scale(1.06)'; }}
+                    onMouseLeave={e => { e.target.style.transform = 'scale(1)'; }}
                   />
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    {/* Availability indicator */}
-                    {isAvailable ? (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/90 text-white shadow-sm">
-                        Available
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/90 text-white shadow-sm">
-                        Reserved Only
-                      </span>
-                    )}
-
-                    {/* PDF E-book badge */}
-                    {hasEbook && (
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/90 text-white shadow-sm">
-                        E-BOOK PDF
+                  {/* Availability badge */}
+                  <div style={{ position: 'absolute', top: '0.625rem', left: '0.625rem', display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
+                    <span style={{
+                      padding: '2px 8px', borderRadius: '9999px', fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em',
+                      background: isAvailable ? 'rgba(16,185,129,0.9)' : 'rgba(244,63,94,0.9)', color: '#fff',
+                    }}>
+                      {isAvailable ? 'Available' : 'Checked Out'}
+                    </span>
+                    {book.ebook_path && (
+                      <span style={{ padding: '2px 8px', borderRadius: '9999px', fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', background: 'rgba(59,130,246,0.9)', color: '#fff' }}>
+                        E-Book
                       </span>
                     )}
                   </div>
-                  <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm text-white px-2 py-1 rounded text-[10px] font-bold tracking-wider">
+                  {/* Location */}
+                  <div style={{ position: 'absolute', bottom: '0.5rem', right: '0.5rem', background: 'rgba(6,10,18,0.8)', backdropFilter: 'blur(4px)', color: 'rgba(255,255,255,0.7)', fontSize: '0.625rem', fontWeight: 700, padding: '2px 7px', borderRadius: '5px' }}>
                     {book.location || 'Library Stock'}
                   </div>
                 </div>
 
                 {/* Info */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-primary-500 dark:text-primary-400 tracking-wider">
-                      {book.category_name || 'General Category'}
-                    </span>
-                    <h3 className="font-bold text-slate-850 dark:text-white mt-1 line-clamp-1 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                      {book.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                      by {book.author_name || 'Unknown Author'}
+                <div style={{ padding: '0.875rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#818cf8', display: 'block', marginBottom: '0.3rem' }}>
+                    {book.category_name || 'General'}
+                  </span>
+                  <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', marginBottom: '0.2rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {book.title}
+                  </h3>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
+                    by {book.author_name || 'Unknown Author'}
+                  </p>
+                  {book.description && (
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.5, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', marginBottom: '0.5rem' }}>
+                      {book.description}
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-                      {book.description || 'No description available for this catalog entry.'}
-                    </p>
-                    {/* Feature 2: Show avg rating */}
-                    {bookRating && (
-                      <div className="flex items-center gap-1.5 mt-2">
-                        {renderStars(bookRating.avg_rating)}
-                        <span className="text-[10px] font-semibold text-slate-400">
-                          {bookRating.avg_rating.toFixed(1)} ({bookRating.review_count})
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                  )}
+                  {bookRating && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
+                      {renderStars(bookRating.avg_rating)}
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                        {bookRating.avg_rating.toFixed(1)} ({bookRating.review_count})
+                      </span>
+                    </div>
+                  )}
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                      {book.available_copies} / {book.total_copies} copies left
+                  {/* Footer */}
+                  <div style={{ marginTop: 'auto', paddingTop: '0.625rem', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                      {book.available_copies}/{book.total_copies} copies
                     </span>
-                    <div className="flex gap-2">
-                      {/* Feature 2: Rate button for eligible students */}
+                    <div style={{ display: 'flex', gap: '0.375rem' }} onClick={e => e.stopPropagation()}>
                       {canRate && (
                         <button
                           onClick={() => setRatingModal({ bookId: book.id, bookTitle: book.title })}
-                          className="px-3 py-2 text-xs font-bold rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 dark:text-amber-400 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 transition flex items-center gap-1"
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: '0.25rem',
+                            padding: '0.3rem 0.6rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700,
+                            background: 'rgba(245,158,11,0.1)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.2)',
+                            cursor: 'pointer',
+                          }}
                         >
-                          <Star size={11} className="fill-amber-400 text-amber-400" />
-                          Rate
+                          <Star size={10} style={{ fill: '#fbbf24' }} /> Rate
                         </button>
                       )}
                       <button
                         onClick={() => navigate(`/books/${book.id}`)}
-                        className="px-4 py-2 text-xs font-bold rounded-lg text-white bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700/80 transition-colors"
+                        style={{
+                          padding: '0.3rem 0.6rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700,
+                          background: 'rgba(99,102,241,0.1)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.2)',
+                          cursor: 'pointer',
+                        }}
                       >
-                        View Details
+                        Details
                       </button>
                     </div>
                   </div>
@@ -419,86 +405,73 @@ const Home = () => {
         </div>
       )}
 
-      {/* Pagination Footer */}
+      {/* Pagination */}
       {!loading && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/50">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
           <button
             onClick={() => handlePageChange(pagination.page - 1)}
             disabled={pagination.page === 1}
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-50 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+            className="btn btn-ghost"
+            style={{ padding: '0.4rem 0.6rem' }}
           >
             <ChevronLeft size={16} />
           </button>
-          
-          <span className="text-sm font-semibold text-slate-600 dark:text-slate-400 px-4">
+          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', padding: '0 0.75rem' }}>
             Page {pagination.page} of {pagination.totalPages}
           </span>
-
           <button
             onClick={() => handlePageChange(pagination.page + 1)}
             disabled={pagination.page === pagination.totalPages}
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 disabled:opacity-50 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+            className="btn btn-ghost"
+            style={{ padding: '0.4rem 0.6rem' }}
           >
             <ChevronRight size={16} />
           </button>
         </div>
       )}
 
-      {/* Feature 2: Rate Book Modal */}
+      {/* Rating Modal */}
       {ratingModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
-            <button
-              onClick={() => setRatingModal(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 dark:hover:text-white"
-            >
-              <X size={20} />
-            </button>
-            <h3 className="text-base font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 mb-4 flex items-center gap-2">
-              <Star size={16} className="text-amber-400 fill-amber-400" />
-              Rate: {ratingModal.bookTitle}
-            </h3>
-
-            {/* Star picker */}
-            <div className="flex justify-center gap-2 mb-4">
-              {[1,2,3,4,5].map(n => (
-                <button
-                  key={n}
-                  onClick={() => setRatingValue(n)}
-                  className="focus:outline-none transition-transform hover:scale-110"
-                >
-                  <Star
-                    size={32}
-                    className={n <= ratingValue ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-600'}
-                  />
-                </button>
-              ))}
+        <div className="modal-overlay">
+          <div className="modal-card" style={{ maxWidth: '380px' }}>
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Star size={15} style={{ color: '#fbbf24', fill: '#fbbf24' }} />
+                <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Rate Book</span>
+              </div>
+              <button onClick={() => setRatingModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                <X size={16} />
+              </button>
             </div>
-            <p className="text-center text-xs font-semibold text-slate-400 mb-4">{ratingValue} / 5 stars</p>
-
-            <textarea
-              rows={3}
-              value={ratingComment}
-              onChange={e => setRatingComment(e.target.value)}
-              placeholder="Write a short review (optional)..."
-              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-100 resize-none outline-none focus:border-primary-500 mb-4"
-            />
-
-            <div className="flex gap-3 justify-end">
-              <button
-                onClick={() => setRatingModal(null)}
-                className="px-4 py-2 text-sm border rounded-xl text-slate-600 dark:text-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSubmitRating}
-                disabled={submittingRating}
-                className="px-5 py-2 rounded-xl text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 shadow-md shadow-amber-500/20 disabled:opacity-50 flex items-center gap-2"
-              >
-                {submittingRating ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Star size={14} className="fill-white" />}
-                Submit Review
-              </button>
+            <div style={{ padding: '1.25rem' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '1rem', fontWeight: 600 }}>{ratingModal.bookTitle}</p>
+              {/* Star picker */}
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                {[1,2,3,4,5].map(n => (
+                  <button key={n} onClick={() => setRatingValue(n)} style={{ background: 'none', border: 'none', cursor: 'pointer', transition: 'transform 0.1s', padding: 0 }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.2)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
+                  >
+                    <Star size={30} style={{ color: n <= ratingValue ? '#fbbf24' : 'rgba(255,255,255,0.15)', fill: n <= ratingValue ? '#fbbf24' : 'transparent', transition: 'all 0.1s' }} />
+                  </button>
+                ))}
+              </div>
+              <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>{ratingValue} / 5 stars</p>
+              <textarea
+                rows={3}
+                value={ratingComment}
+                onChange={e => setRatingComment(e.target.value)}
+                placeholder="Write a short review (optional)…"
+                className="input-field"
+                style={{ resize: 'none', marginBottom: '1rem' }}
+              />
+              <div style={{ display: 'flex', gap: '0.625rem', justifyContent: 'flex-end' }}>
+                <button onClick={() => setRatingModal(null)} className="btn btn-ghost">Cancel</button>
+                <button onClick={handleSubmitRating} disabled={submittingRating} className="btn btn-primary">
+                  {submittingRating ? <span className="spinner-sm" /> : <><Star size={13} style={{ fill: '#fff' }} /> Submit</>}
+                </button>
+              </div>
             </div>
           </div>
         </div>

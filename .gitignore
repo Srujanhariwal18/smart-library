@@ -52,3 +52,8 @@ temp/
 tmp/
 .parcel-cache
 .turbo/
+.npm/
+.vite/
+.vercel/
+.next/
+

@@ -8,7 +8,6 @@ const LibraryCard = () => {
   const canvasRef = useRef(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [cardId] = useState(() => {
-    // Use Clerk user ID if available, otherwise generate a stable ID from user data
     const storedId = localStorage.getItem(`lib_card_id_${user?.id}`);
     if (storedId) return storedId;
     const newId = user?.id
@@ -21,17 +20,11 @@ const LibraryCard = () => {
   useEffect(() => {
     if (!user) return;
     const qrPayload = JSON.stringify({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      cardId,
-      issued: new Date().toISOString().split('T')[0]
+      id: user.id, name: user.name, email: user.email,
+      role: user.role, cardId, issued: new Date().toISOString().split('T')[0]
     });
-
     QRCode.toDataURL(qrPayload, {
-      width: 200,
-      margin: 2,
+      width: 200, margin: 2,
       color: { dark: '#1e1b4b', light: '#ffffff' }
     }).then(setQrDataUrl).catch(console.error);
   }, [user, cardId]);
@@ -39,172 +32,152 @@ const LibraryCard = () => {
   if (!user) return null;
 
   const handlePrint = () => window.print();
-
-  const roleColors = {
-    student: 'from-indigo-600 via-purple-600 to-blue-600',
-    teacher: 'from-emerald-600 via-teal-600 to-cyan-600',
-    librarian: 'from-amber-500 via-orange-500 to-red-500',
-    admin: 'from-rose-600 via-pink-600 to-fuchsia-600',
-  };
-
-  const gradientClass = roleColors[user.role] || roleColors.student;
   const joinYear = new Date(user.created_at || Date.now()).getFullYear();
   const expiryYear = joinYear + 4;
 
+  const ROLE_GRAD = {
+    student:   'linear-gradient(135deg, #4338ca 0%, #6366f1 50%, #3b82f6 100%)',
+    teacher:   'linear-gradient(135deg, #059669 0%, #10b981 50%, #06b6d4 100%)',
+    librarian: 'linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #ef4444 100%)',
+    admin:     'linear-gradient(135deg, #9333ea 0%, #ec4899 50%, #8b5cf6 100%)',
+  };
+  const cardGradient = ROLE_GRAD[user.role] || ROLE_GRAD.student;
+
   return (
-    <div className="space-y-8">
-      {/* Page Title */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div>
-        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-2">
-          <CreditCard className="text-primary-500" />
+        <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <CreditCard size={22} style={{ color: '#818cf8' }} />
           Digital Library Card
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Your personal smart library identification card with QR code for in-campus access.
-        </p>
+        <p className="page-subtitle">Your personal smart library identification card with QR code for in-campus access.</p>
       </div>
 
-      {/* Card Preview + Actions */}
-      <div className="flex flex-col lg:flex-row gap-10 items-start">
+      <div style={{ display: 'flex', flexDirection: 'row', gap: '2rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        {/* The Card (Printable) */}
+        <div id="library-card-print" style={{ flexShrink: 0 }}>
+          <div style={{
+            position: 'relative',
+            width: '380px',
+            height: '220px',
+            borderRadius: '18px',
+            background: cardGradient,
+            boxShadow: '0 16px 48px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3)',
+            overflow: 'hidden',
+            userSelect: 'none',
+            fontFamily: "'Inter', sans-serif",
+          }}>
+            {/* Decorative circles */}
+            <div style={{ position: 'absolute', top: '-40px', right: '-40px', width: '200px', height: '200px', borderRadius: '50%', background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', bottom: '-60px', left: '-30px', width: '180px', height: '180px', borderRadius: '50%', background: 'rgba(255,255,255,0.05)', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', top: '16px', right: '16px', width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
 
-        {/* The Printable Card */}
-        <div id="library-card-print" className="flex-shrink-0">
-          {/* Card Face */}
-          <div
-            className={`relative w-[380px] h-[220px] rounded-2xl bg-gradient-to-br ${gradientClass} shadow-2xl overflow-hidden select-none`}
-            style={{ fontFamily: "'Inter', sans-serif" }}
-          >
-            {/* Background decorative circles */}
-            <div className="absolute -top-10 -right-10 w-52 h-52 rounded-full bg-white/10 pointer-events-none" />
-            <div className="absolute -bottom-16 -left-8 w-48 h-48 rounded-full bg-white/5 pointer-events-none" />
-            <div className="absolute top-4 right-4 w-20 h-20 rounded-full bg-white/10 pointer-events-none" />
-
-            {/* Card Content */}
-            <div className="absolute inset-0 p-6 flex flex-col justify-between">
-              {/* Top Row: Institution + Logo */}
-              <div className="flex items-start justify-between">
+            {/* Content */}
+            <div style={{ position: 'absolute', inset: 0, padding: '1.25rem 1.375rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              {/* Top row */}
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                 <div>
-                  <p className="text-white/70 text-[9px] font-extrabold uppercase tracking-[0.2em]">Smart Library</p>
-                  <p className="text-white font-black text-sm tracking-wide leading-tight">College Management System</p>
-                  <p className="text-white/60 text-[9px] mt-0.5 font-semibold uppercase tracking-widest">Student Identification Card</p>
+                  <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.2em' }}>Smart Library</p>
+                  <p style={{ color: '#fff', fontWeight: 900, fontSize: '13px', letterSpacing: '0.04em', lineHeight: 1.2 }}>College Management System</p>
+                  <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '8px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em', marginTop: '2px' }}>
+                    {user.role} Identification Card
+                  </p>
                 </div>
-                <div className="bg-white/20 backdrop-blur-sm rounded-xl p-2">
-                  <QrCode size={22} className="text-white" />
+                <div style={{ background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', borderRadius: '10px', padding: '7px' }}>
+                  <QrCode size={20} style={{ color: '#fff' }} />
                 </div>
               </div>
 
-              {/* Middle: Name + Details */}
-              <div className="flex items-end justify-between">
-                <div className="flex-1 min-w-0">
-                  <p className="text-white/60 text-[9px] font-bold uppercase tracking-widest mb-0.5">Card Holder</p>
-                  <p className="text-white font-black text-lg leading-tight truncate">{user.name}</p>
-                  <p className="text-white/70 text-[10px] font-semibold truncate mt-0.5">{user.email}</p>
-
-                  <div className="flex items-center gap-3 mt-3">
-                    <div>
-                      <p className="text-white/50 text-[8px] font-bold uppercase tracking-wider">Card ID</p>
-                      <p className="text-white font-black text-[10px] tracking-widest">{cardId}</p>
-                    </div>
-                    <div className="w-px h-6 bg-white/30" />
-                    <div>
-                      <p className="text-white/50 text-[8px] font-bold uppercase tracking-wider">Valid Until</p>
-                      <p className="text-white font-black text-[10px]">{expiryYear}</p>
-                    </div>
-                    <div className="w-px h-6 bg-white/30" />
-                    <div>
-                      <p className="text-white/50 text-[8px] font-bold uppercase tracking-wider">Role</p>
-                      <p className="text-white font-black text-[10px] uppercase">{user.role}</p>
-                    </div>
+              {/* Bottom row */}
+              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: '2px' }}>Card Holder</p>
+                  <p style={{ color: '#fff', fontWeight: 900, fontSize: '17px', lineHeight: 1.15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</p>
+                  <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '9px', fontWeight: 600, marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
+                    {[
+                      { lbl: 'Card ID', val: cardId },
+                      { lbl: 'Valid Until', val: String(expiryYear) },
+                      { lbl: 'Role', val: user.role.toUpperCase() },
+                    ].map(({ lbl, val }, i) => (
+                      <React.Fragment key={lbl}>
+                        {i > 0 && <div style={{ width: '1px', height: '22px', background: 'rgba(255,255,255,0.25)' }} />}
+                        <div>
+                          <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '7px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{lbl}</p>
+                          <p style={{ color: '#fff', fontWeight: 900, fontSize: '9px', letterSpacing: '0.06em' }}>{val}</p>
+                        </div>
+                      </React.Fragment>
+                    ))}
                   </div>
                 </div>
 
-                {/* QR Code */}
                 {qrDataUrl && (
-                  <div className="ml-4 bg-white p-1.5 rounded-xl shadow-lg shrink-0">
-                    <img src={qrDataUrl} alt="Library Card QR Code" className="w-16 h-16 rounded" />
+                  <div style={{ marginLeft: '1rem', background: '#fff', padding: '5px', borderRadius: '10px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', flexShrink: 0 }}>
+                    <img src={qrDataUrl} alt="Library Card QR Code" style={{ width: '64px', height: '64px', borderRadius: '6px' }} />
                   </div>
                 )}
               </div>
             </div>
 
             {/* Bottom stripe */}
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/30" />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.3)' }} />
           </div>
-
-          {/* Card Back Hint */}
-          <p className="text-xs text-slate-400 text-center mt-2">This card is digitally verified and bound to your account.</p>
+          <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: 'center', marginTop: '0.5rem' }}>
+            This card is digitally verified and bound to your account.
+          </p>
         </div>
 
-        {/* Card Info Panel */}
-        <div className="flex-1 space-y-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-lg">
-            <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <User size={16} className="text-primary-500" />
-              Card Details
+        {/* Info panel */}
+        <div style={{ flex: 1, minWidth: '260px', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {/* Details card */}
+          <div className="card" style={{ padding: '1.25rem' }}>
+            <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.875rem' }}>
+              <User size={14} style={{ color: '#818cf8' }} /> Card Details
             </h3>
-
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="space-y-1">
-                <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Full Name</p>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">{user.name}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Role</p>
-                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-primary-100 text-primary-800 dark:bg-primary-950/40 dark:text-primary-400">
-                  {user.role}
-                </span>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Card ID</p>
-                <p className="font-mono font-bold text-slate-700 dark:text-slate-300 text-xs">{cardId}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Valid Until</p>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">Dec 31, {expiryYear}</p>
-              </div>
-              <div className="col-span-2 space-y-1">
-                <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Registered Email</p>
-                <p className="font-semibold text-slate-700 dark:text-slate-300 text-sm">{user.email}</p>
-              </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem' }}>
+              {[
+                { label: 'Full Name', value: user.name },
+                { label: 'Role', value: user.role, badge: true },
+                { label: 'Card ID', value: cardId, mono: true },
+                { label: 'Valid Until', value: `Dec 31, ${expiryYear}` },
+                { label: 'Registered Email', value: user.email, span2: true },
+              ].map(({ label, value, badge, mono, span2 }) => (
+                <div key={label} style={{ gridColumn: span2 ? '1 / -1' : undefined }}>
+                  <p style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>{label}</p>
+                  {badge ? (
+                    <span className="badge badge-indigo">{value}</span>
+                  ) : (
+                    <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)', fontFamily: mono ? 'monospace' : undefined }}>{value}</p>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* QR Code Info */}
-          <div className="bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40 rounded-2xl p-4 text-sm">
-            <p className="text-indigo-800 dark:text-indigo-300 font-semibold text-xs flex items-center gap-1.5 mb-1">
-              <Hash size={12} />
-              About Your QR Code
+          {/* QR info */}
+          <div style={{ padding: '0.875rem', borderRadius: '10px', background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.15)' }}>
+            <p style={{ fontWeight: 700, fontSize: '0.75rem', color: '#818cf8', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
+              <Hash size={12} /> About Your QR Code
             </p>
-            <p className="text-indigo-700 dark:text-indigo-400 text-xs leading-relaxed">
-              Your QR code encodes your unique library identity — name, email, role, and card ID. 
-              Librarians can scan it at the circulation desk for quick access.
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Your QR code encodes your unique library identity — name, email, role, and card ID. Librarians can scan it at the circulation desk.
             </p>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3">
-            <button
-              onClick={handlePrint}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-500/20 transition-all"
-            >
-              <Printer size={16} />
-              Print Card
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <button onClick={handlePrint} className="btn btn-primary">
+              <Printer size={14} /> Print Card
             </button>
             {qrDataUrl && (
-              <a
-                href={qrDataUrl}
-                download={`library-card-${cardId}.png`}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow transition-all"
-              >
-                <Download size={16} />
-                Download QR
+              <a href={qrDataUrl} download={`library-card-${cardId}.png`} className="btn btn-ghost">
+                <Download size={14} /> Download QR
               </a>
             )}
           </div>
         </div>
       </div>
 
-      {/* Print Styles */}
       <style>{`
         @media print {
           body > * { display: none !important; }

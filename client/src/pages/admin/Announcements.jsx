@@ -2,23 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { apiGet, apiPost, apiDelete } from '../../utils/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Megaphone, Plus, Trash2, X, Clock, Users } from 'lucide-react';
+import { Megaphone, Plus, Trash2, X, Clock } from 'lucide-react';
 
 const ROLE_OPTIONS = [
-  { value: 'all', label: 'All Users' },
-  { value: 'student', label: 'Students Only' },
-  { value: 'teacher', label: 'Teachers Only' },
+  { value: 'all',       label: 'All Users'       },
+  { value: 'student',   label: 'Students Only'   },
+  { value: 'teacher',   label: 'Teachers Only'   },
   { value: 'librarian', label: 'Librarians Only' },
-  { value: 'admin', label: 'Admins Only' },
+  { value: 'admin',     label: 'Admins Only'     },
 ];
 
-const ROLE_BADGE = {
-  all:       'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  student:   'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
-  teacher:   'bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
-  librarian: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-  admin:     'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
+const ROLE_ACCENT = {
+  all:       { color: '#818cf8', bg: 'rgba(99,102,241,0.08)',  border: 'rgba(99,102,241,0.18)'  },
+  student:   { color: '#60a5fa', bg: 'rgba(59,130,246,0.08)',  border: 'rgba(59,130,246,0.18)'  },
+  teacher:   { color: '#c084fc', bg: 'rgba(168,85,247,0.08)', border: 'rgba(168,85,247,0.18)' },
+  librarian: { color: '#34d399', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.18)' },
+  admin:     { color: '#fbbf24', bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.18)'  },
 };
+
+const labelStyle = { display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.375rem' };
 
 const AdminAnnouncements = () => {
   const { user } = useAuth();
@@ -28,7 +30,6 @@ const AdminAnnouncements = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
-  // Form state
   const [message, setMessage] = useState('');
   const [targetRole, setTargetRole] = useState('all');
   const [expiresAt, setExpiresAt] = useState('');
@@ -52,7 +53,6 @@ const AdminAnnouncements = () => {
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!message.trim()) { addToast('Message cannot be empty', 'error'); return; }
-
     setSubmitting(true);
     try {
       await apiPost('/announcements', {
@@ -89,92 +89,61 @@ const AdminAnnouncements = () => {
   const isExpired = (expiresAt) => expiresAt && new Date(expiresAt) < new Date();
 
   return (
-    <div className="space-y-6">
-      {/* Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-800 dark:text-white flex items-center gap-2">
-            <Megaphone className="text-primary-500" />
+          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Megaphone size={22} style={{ color: '#818cf8' }} />
             In-App Announcements
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Broadcast messages to specific user groups. Banners appear on their dashboards.
-          </p>
+          <p className="page-subtitle">Broadcast system alerts and updates. Message banners appear on targeted users' dashboards.</p>
         </div>
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-primary-600 hover:bg-primary-700 shadow-lg shadow-primary-500/20 self-start transition"
-        >
-          <Plus size={16} />
-          New Announcement
+        <button onClick={() => setShowForm(true)} className="btn btn-primary" style={{ flexShrink: 0 }}>
+          <Plus size={15} /> New Announcement
         </button>
       </div>
 
-      {/* Create Announcement Modal */}
+      {/* Modal: Create Announcement */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 relative animate-toast">
-            <button
-              onClick={() => setShowForm(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white"
-            >
-              <X size={20} />
-            </button>
-
-            <h3 className="text-lg font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 mb-5 flex items-center gap-2">
-              <Megaphone className="text-primary-500" size={18} />
-              Create Announcement
-            </h3>
-
-            <form onSubmit={handleCreate} className="space-y-4 text-sm">
+        <div className="modal-overlay">
+          <div className="modal-card" style={{ maxWidth: '440px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Megaphone size={15} style={{ color: '#818cf8' }} />
+                <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Create Announcement</span>
+              </div>
+              <button onClick={() => setShowForm(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleCreate} style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Message</label>
+                <label style={labelStyle}>Announcement Message</label>
                 <textarea
-                  required
-                  rows={3}
-                  value={message}
-                  onChange={e => setMessage(e.target.value)}
-                  placeholder="Enter announcement message..."
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500 resize-none"
+                  required rows={3} value={message} onChange={e => setMessage(e.target.value)}
+                  placeholder="Enter broadcast message details…"
+                  className="input-field" style={{ resize: 'none' }}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Target Audience</label>
-                <select
-                  value={targetRole}
-                  onChange={e => setTargetRole(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                >
+                <label style={labelStyle}>Target Audience</label>
+                <select value={targetRole} onChange={e => setTargetRole(e.target.value)} className="input-field" style={{ appearance: 'none' }}>
                   {ROLE_OPTIONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Expires At (optional)</label>
-                <input
-                  type="datetime-local"
-                  value={expiresAt}
-                  onChange={e => setExpiresAt(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-primary-500"
-                />
+                <label style={labelStyle}>Expiration Date &amp; Time (optional)</label>
+                <input type="datetime-local" value={expiresAt} onChange={e => setExpiresAt(e.target.value)} className="input-field" />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="px-4 py-2 border rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 dark:border-slate-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 bg-primary-600 hover:bg-primary-700 rounded-lg text-white font-bold disabled:opacity-50 flex items-center gap-2"
-                >
-                  {submitting ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Plus size={14} />}
-                  Publish
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.625rem', paddingTop: '0.25rem', borderTop: '1px solid var(--border)', marginTop: '0.25rem' }}>
+                <button type="button" onClick={() => setShowForm(false)} className="btn btn-ghost">Cancel</button>
+                <button type="submit" disabled={submitting} className="btn btn-primary">
+                  {submitting ? <span className="spinner-sm" /> : <Plus size={13} />}
+                  Publish Alert
                 </button>
               </div>
             </form>
@@ -182,48 +151,60 @@ const AdminAnnouncements = () => {
         </div>
       )}
 
-      {/* Announcements List */}
+      {/* List */}
       {loading ? (
-        <div className="min-h-[200px] flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
+        <div style={{ minHeight: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="spinner" />
         </div>
       ) : announcements.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-          <Megaphone size={40} className="mx-auto text-slate-300 dark:text-slate-700 mb-3" />
-          <p className="text-slate-500 font-semibold">No announcements yet</p>
-          <p className="text-xs text-slate-400 mt-1">Create one to broadcast a message to users.</p>
+        <div className="card empty-state" style={{ padding: '3rem' }}>
+          <div className="empty-state-icon"><Megaphone size={22} /></div>
+          <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '1rem' }}>No announcements</h3>
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Publish updates to alert system users on their home dashboards.</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {announcements.map(a => (
-            <div
-              key={a.id}
-              className={`bg-white dark:bg-slate-900 border rounded-2xl p-5 shadow transition-all ${
-                isExpired(a.expires_at) ? 'opacity-50 border-slate-200 dark:border-slate-800' : 'border-primary-200/50 dark:border-slate-700'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${ROLE_BADGE[a.target_role]}`}>
-                      {ROLE_OPTIONS.find(r => r.value === a.target_role)?.label || a.target_role}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          {announcements.map(a => {
+            const expired = isExpired(a.expires_at);
+            const aud = ROLE_OPTIONS.find(r => r.value === a.target_role)?.label || a.target_role;
+            const accent = ROLE_ACCENT[a.target_role] || ROLE_ACCENT.all;
+            return (
+              <div
+                key={a.id}
+                className="card"
+                style={{
+                  padding: '1rem',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                  opacity: expired ? 0.5 : 1,
+                  borderLeft: `3px solid ${accent.color}`,
+                }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+                    <span style={{
+                      fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em',
+                      padding: '2px 8px', borderRadius: '9999px',
+                      background: accent.bg, color: accent.color, border: `1px solid ${accent.border}`,
+                    }}>
+                      {aud}
                     </span>
-                    {isExpired(a.expires_at) && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-500 dark:bg-slate-800">
+                    {expired && (
+                      <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', padding: '2px 8px', borderRadius: '9999px', background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)' }}>
                         Expired
                       </span>
                     )}
                   </div>
-                  <p className="text-slate-800 dark:text-slate-200 font-medium text-sm leading-relaxed">{a.message}</p>
-                  <div className="flex items-center gap-4 mt-2.5 text-xs text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock size={11} />
-                      Created: {new Date(a.created_at).toLocaleString()}
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-primary)', lineHeight: 1.55 }}>{a.message}</p>
+                  <div style={{ display: 'flex', gap: '0.875rem', marginTop: '0.625rem', flexWrap: 'wrap' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.675rem', color: 'var(--text-muted)' }}>
+                      <Clock size={11} /> Created: {new Date(a.created_at).toLocaleString()}
                     </span>
                     {a.expires_at && (
-                      <span className="flex items-center gap-1">
-                        <Clock size={11} />
-                        Expires: {new Date(a.expires_at).toLocaleString()}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.675rem', color: 'var(--text-muted)' }}>
+                        <Clock size={11} /> Expires: {new Date(a.expires_at).toLocaleString()}
                       </span>
                     )}
                   </div>
@@ -231,16 +212,19 @@ const AdminAnnouncements = () => {
                 <button
                   onClick={() => handleDelete(a.id)}
                   disabled={deletingId === a.id}
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 transition shrink-0"
+                  className="btn-danger-ghost"
+                  style={{
+                    width: '32px', height: '32px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    background: 'none', border: 'none', cursor: 'pointer', color: '#fb7185', flexShrink: 0, transition: 'all 0.15s'
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.color = '#f43f5e'; e.currentTarget.style.background = 'rgba(244,63,94,0.06)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = '#fb7185'; e.currentTarget.style.background = 'none'; }}
                 >
-                  {deletingId === a.id
-                    ? <div className="w-4 h-4 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
-                    : <Trash2 size={16} />
-                  }
+                  {deletingId === a.id ? <span className="spinner-sm" /> : <Trash2 size={13} />}
                 </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
