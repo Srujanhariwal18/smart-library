@@ -1,6 +1,16 @@
 # Smart Library - College Management System
 
-A premium, modern College Library Management System with rich analytics, glassmorphic dark mode styling, and dynamic user roles. The system features a robust **dual-mode architecture**: it runs automatically in local mock developer mode if database keys are unconfigured, and upgrades to live cloud serverless mode as soon as Clerk and Supabase environment variables are provided.
+A state-of-the-art College Library Management System with rich analytics, customized dark theme styling (Deep Navy/Indigo), and dynamic user roles. The system features a robust **dual-mode architecture**: it runs automatically in local mock developer mode if database keys are unconfigured, and upgrades to live cloud serverless mode as soon as Clerk and Supabase environment variables are provided.
+
+---
+
+## 🎨 Premium Dark UI/UX Redesign (New!)
+
+The user interface has been completely overhauled with a modern, high-fidelity dark navy aesthetic designed for visual excellence:
+- **Consistent Visual Language**: Deep indigo primaries coupled with custom slate/navy backgrounds.
+- **Glassmorphism**: Headers, drop-down cards, modals, and input fields utilize translucent glass borders and background blur filters.
+- **Micro-Animations**: Hover-scaling zoom effects, pulsing glow states, smooth transitions, and loading spinners.
+- **Tailored Badges**: Distinct role badges (Admin, Librarian, Teacher, Student) and status badges rendered in curated pastel-like borders.
 
 ---
 
