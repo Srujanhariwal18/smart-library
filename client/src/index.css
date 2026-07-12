@@ -354,3 +354,31 @@
   backdrop-filter: blur(20px);
   border: 1px solid var(--border);
 }
+
+/* ─── Clerk Auth Customization ──────────────────────────────────────────────── */
+/* Hide GitHub and Vercel OAuth provider buttons and icons from login/signup */
+.cl-socialButtonsBlockButton__github,
+.cl-socialButtonsBlockButton__oauth_github,
+.cl-socialButtonsIconButton__github,
+.cl-socialButtonsIconButton__oauth_github,
+.cl-socialButtonsBlockButton__vercel,
+.cl-socialButtonsBlockButton__oauth_vercel,
+.cl-socialButtonsIconButton__vercel,
+.cl-socialButtonsIconButton__oauth_vercel {
+  display: none !important;
+}
+
+/* Ensure Google OAuth button renders nicely as a full-width block button */
+.cl-socialButtonsBlockButton__google,
+.cl-socialButtonsBlockButton__oauth_google {
+  display: flex !important;
+  width: 100% !important;
+}
+
+/* Eliminate grid columns/spacing gaps if Clerk uses a grid/row for buttons */
+.cl-socialButtons {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.5rem !important;
+}
+

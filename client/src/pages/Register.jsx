@@ -95,6 +95,10 @@ const Register = () => {
               signInUrl="/login"
               fallbackRedirectUrl="/"
               appearance={{
+                layout: {
+                  socialButtonsVariant: 'blockButton',
+                  socialButtonsPlacement: 'top',
+                },
                 variables: {
                   colorPrimary: '#6366f1',
                   colorBackground: '#111726',
