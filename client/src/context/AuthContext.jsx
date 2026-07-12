@@ -68,7 +68,8 @@ export const ClerkAuthProvider = ({ children }) => {
           }
         }
 
-        const result = await apiClerkSync(clerkUser.id, email, name, null, supabaseToken);
+        const clerkRole = clerkUser.publicMetadata?.role || clerkUser.unsafeMetadata?.role || null;
+        const result = await apiClerkSync(clerkUser.id, email, name, clerkRole, supabaseToken);
 
         if (cancelled) return;
 

@@ -57,11 +57,32 @@ export const authenticateJWT = async (req, res, next) => {
               role = 'teacher';
             }
 
-            const { id } = await dbRun(
-              'INSERT INTO users (name, email, role, status, clerk_id) VALUES (?, ?, ?, ?, ?)',
-              [name, email, role, 'active', clerkUserId]
-            );
-            user = { id, email, role, status: 'active', clerk_id: clerkUserId };
+            let id;
+            try {
+              const dbRes = await dbRun(
+                'INSERT INTO users (name, email, role, status, clerk_id) VALUES (?, ?, ?, ?, ?)',
+                [name, email, role, 'active', clerkUserId]
+              );
+              id = dbRes.id;
+            } catch (insertErr) {
+              console.warn('Middleware sync failed, retrying with default role "student":', insertErr.message);
+              try {
+                const dbRes = await dbRun(
+                  'INSERT INTO users (name, email, role, status, clerk_id) VALUES (?, ?, ?, ?, ?)',
+                  [name, email, 'student', 'active', clerkUserId]
+                );
+                id = dbRes.id;
+                role = 'student';
+              } catch (retryErr) {
+                console.error('Middleware sync retry failed:', retryErr.message);
+                id = 9999;
+                role = 'student';
+                user = { id, email, role, status: 'active', clerk_id: clerkUserId, is_temp: true };
+              }
+            }
+            if (id && !user) {
+              user = { id, email, role, status: 'active', clerk_id: clerkUserId };
+            }
           }
         } catch (syncErr) {
           console.error('Clerk Sync Error:', syncErr.message);

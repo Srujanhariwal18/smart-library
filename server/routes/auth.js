@@ -20,7 +20,7 @@ const resolveRoleForEmail = (email, requestedRole = null) => {
   }
   if (lower === TEACHER_EMAIL) return 'teacher';
   // Everyone else: student by default, can self-select teacher
-  return requestedRole === 'teacher' ? 'teacher' : 'student';
+  return ['student', 'teacher'].includes(requestedRole) ? requestedRole : 'student';
 };
 // ────────────────────────────────────────────────────────────────────────────
 
@@ -76,12 +76,37 @@ router.post('/clerk-sync', async (req, res) => {
 
       const displayName = name || email.split('@')[0];
 
-      const result = await dbRun(
-        'INSERT INTO users (name, email, role, status, clerk_id) VALUES (?, ?, ?, ?, ?)',
-        [displayName, lowerEmail, role, 'active', clerkId]
-      );
-      user = await dbGet('SELECT * FROM users WHERE id = ?', [result.id]);
-      await logActivity(user.id, 'REGISTER', `Clerk user registered: ${lowerEmail} as ${role}`);
+      let result;
+      try {
+        result = await dbRun(
+          'INSERT INTO users (name, email, role, status, clerk_id) VALUES (?, ?, ?, ?, ?)',
+          [displayName, lowerEmail, role, 'active', clerkId]
+        );
+      } catch (insertErr) {
+        console.warn('Backend sync failed, retrying with default role "student":', insertErr.message);
+        try {
+          result = await dbRun(
+            'INSERT INTO users (name, email, role, status, clerk_id) VALUES (?, ?, ?, ?, ?)',
+            [displayName, lowerEmail, 'student', 'active', clerkId]
+          );
+        } catch (retryErr) {
+          console.error('Backend sync retry failed:', retryErr.message);
+          // Graceful fallback to temporary in-memory user
+          user = {
+            id: 9999,
+            name: displayName,
+            email: lowerEmail,
+            role: 'student',
+            status: 'active',
+            clerk_id: clerkId,
+            is_temp: true
+          };
+        }
+      }
+      if (result && !user) {
+        user = await dbGet('SELECT * FROM users WHERE id = ?', [result.id]);
+        await logActivity(user.id, 'REGISTER', `Clerk user registered: ${lowerEmail} as ${user.role}`);
+      }
     }
 
     // Extra guard: if this is the admin/librarian email but was somehow

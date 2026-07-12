@@ -1370,7 +1370,8 @@ const resolveRoleForEmail = (email, requestedRole = null) => {
     return ['admin', 'librarian'].includes(requestedRole) ? requestedRole : 'admin';
   }
   if (TEACHER_EMAILS.includes(lower)) return 'teacher';
-  return requestedRole === 'teacher' ? 'teacher' : 'student';
+  // Regular users can only request student or teacher roles
+  return ['student', 'teacher'].includes(requestedRole) ? requestedRole : 'student';
 };
 
 export const apiClerkSync = async (clerkId, email, name, requestedRole = null, supabaseAccessToken = null) => {
@@ -1447,23 +1448,70 @@ export const apiClerkSync = async (clerkId, email, name, requestedRole = null, s
       const displayName = name || email.split('@')[0];
 
       // FIX 2.4 - Use upsert instead of insert to avoid duplicate user conflicts
-      const { data: newUser, error: insertErr } = await client
-        .from('users')
-        .upsert({
-          clerk_id: clerkId,
-          email: lowerEmail,
-          name: displayName,
-          role: role,
-          status: 'active'
-        }, { onConflict: 'clerk_id' })
-        .select()
-        .single();
-
-      if (insertErr) {
-        console.error('Supabase user upsert error:', insertErr.message);
-        throw insertErr;
+      let upsertData = null;
+      let upsertErr = null;
+      try {
+        const { data, error } = await client
+          .from('users')
+          .upsert({
+            clerk_id: clerkId,
+            email: lowerEmail,
+            name: displayName,
+            role: role,
+            status: 'active'
+          }, { onConflict: 'clerk_id' })
+          .select()
+          .single();
+        upsertData = data;
+        upsertErr = error;
+      } catch (err) {
+        upsertErr = err;
       }
-      user = newUser;
+
+      if (upsertErr) {
+        console.warn('First upsert failed, retrying with default role "student":', upsertErr.message);
+        try {
+          const { data: fallbackUser, error: fallbackErr } = await client
+            .from('users')
+            .upsert({
+              clerk_id: clerkId,
+              email: lowerEmail,
+              name: displayName,
+              role: 'student',
+              status: 'active'
+            }, { onConflict: 'clerk_id' })
+            .select()
+            .single();
+
+          if (fallbackErr) {
+            console.error('Supabase user upsert retry failed:', fallbackErr.message);
+            user = {
+              id: 0,
+              clerk_id: clerkId,
+              email: lowerEmail,
+              name: displayName,
+              role: 'student',
+              status: 'active',
+              is_temp: true
+            };
+          } else {
+            user = fallbackUser;
+          }
+        } catch (retryCatchErr) {
+          console.error('Supabase user upsert retry catch failed:', retryCatchErr.message);
+          user = {
+            id: 0,
+            clerk_id: clerkId,
+            email: lowerEmail,
+            name: displayName,
+            role: 'student',
+            status: 'active',
+            is_temp: true
+          };
+        }
+      } else {
+        user = upsertData;
+      }
     }
 
     if (user && user.status === 'suspended') {
