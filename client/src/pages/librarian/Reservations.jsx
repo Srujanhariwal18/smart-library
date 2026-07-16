@@ -48,9 +48,10 @@ const LibrarianReservations = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Header */}
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Calendar size={22} style={{ color: '#fbbf24' }} />
+          <Calendar size={22} style={{ color: '#6C5DD3' }} />
           Waitlist &amp; Reservations Queue
         </h1>
         <p className="page-subtitle">Track reservations requested by students for checked-out books and monitor queue positions.</p>
@@ -93,15 +94,15 @@ const LibrarianReservations = () => {
                       <td style={{ minWidth: '220px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
                           <img
-                            src={coverUrl} alt={r.title}
-                            onError={e => { e.target.src = getCoverUrl(null); }}
-                            style={{ width: '32px', height: '42px', objectFit: 'cover', borderRadius: '4px', background: '#060a12', flexShrink: 0 }}
+                             src={coverUrl} alt={r.title}
+                             onError={e => { e.target.src = getCoverUrl(null); }}
+                             style={{ width: '32px', height: '42px', objectFit: 'cover', borderRadius: '4px', background: 'var(--bg-hover)', flexShrink: 0, border: '1px solid var(--border)' }}
                           />
                           <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</p>
                         </div>
                       </td>
                       <td>{new Date(r.reservation_date).toLocaleDateString()}</td>
-                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? '#fbbf24' : 'var(--text-muted)' }}>
+                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? '#d97706' : 'var(--text-muted)' }}>
                         {r.status === 'pending' ? `#${r.waitlist_position}` : '—'}
                       </td>
                       <td><ResvStatusBadge status={r.status} /></td>
@@ -116,7 +117,7 @@ const LibrarianReservations = () => {
                             {cancellingId === r.id ? <span className="spinner-sm" /> : <><Trash2 size={11} /> Cancel</>}
                           </button>
                         ) : (
-                          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', fontSize: '0.75rem', color: '#34d399', fontWeight: 700 }}>
+                          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', fontSize: '0.75rem', color: '#10b981', fontWeight: 700 }}>
                             <CheckCircle size={13} /> Completed
                           </span>
                         )}

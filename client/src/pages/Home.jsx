@@ -143,7 +143,7 @@ const Home = () => {
   const renderStars = (avg, size = 13) => (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '1px' }}>
       {[1,2,3,4,5].map(n => (
-        <Star key={n} size={size} style={{ color: n <= Math.round(avg) ? '#fbbf24' : 'rgba(255,255,255,0.12)', fill: n <= Math.round(avg) ? '#fbbf24' : 'rgba(255,255,255,0.08)' }} />
+        <Star key={n} size={size} style={{ color: n <= Math.round(avg) ? '#D97706' : 'rgba(108,93,211,0.2)', fill: n <= Math.round(avg) ? '#D97706' : 'rgba(108,93,211,0.06)' }} />
       ))}
     </span>
   );
@@ -191,7 +191,7 @@ const Home = () => {
           <User size={14} style={{ color: 'var(--text-muted)' }} />
           <select value={authorVal} onChange={e => updateFilters('author', e.target.value)} style={selectStyle}>
             <option value="">All Authors</option>
-            {authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {categories.map(c => null) /* keep same structure */ && authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
         </div>
 
@@ -209,7 +209,7 @@ const Home = () => {
             onClick={() => setSearchParams(new URLSearchParams())}
             style={{
               display: 'flex', alignItems: 'center', gap: '0.3rem',
-              fontSize: '0.75rem', fontWeight: 700, color: '#fb7185',
+              fontSize: '0.75rem', fontWeight: 700, color: '#e11d48',
               background: 'none', border: 'none', cursor: 'pointer', marginLeft: 'auto',
             }}
           >
@@ -222,9 +222,9 @@ const Home = () => {
           style={{
             display: 'flex', alignItems: 'center', gap: '0.4rem',
             padding: '0.45rem 0.75rem', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 700,
-            background: advFiltersOpen || hasAdvFilters ? 'rgba(99,102,241,0.1)' : 'var(--bg-elevated)',
-            color: advFiltersOpen || hasAdvFilters ? '#818cf8' : 'var(--text-muted)',
-            border: `1px solid ${advFiltersOpen || hasAdvFilters ? 'rgba(99,102,241,0.25)' : 'var(--border-md)'}`,
+            background: advFiltersOpen || hasAdvFilters ? 'rgba(108,93,211,0.08)' : 'var(--bg-elevated)',
+            color: advFiltersOpen || hasAdvFilters ? '#6C5DD3' : 'var(--text-muted)',
+            border: `1px solid ${advFiltersOpen || hasAdvFilters ? 'rgba(108,93,211,0.2)' : 'var(--border-md)'}`,
             cursor: 'pointer', transition: 'all 0.15s',
             marginLeft: (searchVal || categoryVal || authorVal || statusVal) ? '0' : 'auto',
           }}
@@ -238,7 +238,7 @@ const Home = () => {
       {advFiltersOpen && (
         <div style={{
           background: 'var(--bg-surface)',
-          border: '1px solid rgba(99,102,241,0.15)',
+          border: '1px solid rgba(108,93,211,0.15)',
           borderRadius: '12px',
           padding: '0.875rem 1rem',
           display: 'flex', flexWrap: 'wrap', gap: '0.875rem', alignItems: 'flex-end',
@@ -267,7 +267,7 @@ const Home = () => {
           {hasAdvFilters && (
             <button
               onClick={() => { setMinYear(''); setMaxYear(''); setMinRating(0); }}
-              style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fb7185', background: 'none', border: 'none', cursor: 'pointer', paddingBottom: '0.35rem' }}
+              style={{ fontSize: '0.75rem', fontWeight: 700, color: '#e11d48', background: 'none', border: 'none', cursor: 'pointer', paddingBottom: '0.35rem' }}
             >
               Clear
             </button>
@@ -291,7 +291,7 @@ const Home = () => {
         </div>
       ) : filteredBooks.length === 0 ? (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '5rem 2rem', textAlign: 'center' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'var(--bg-elevated)', border: '1px solid var(--border-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'var(--bg-surface)', border: '1px solid var(--border-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
             <BookOpen size={24} style={{ color: 'var(--text-muted)' }} />
           </div>
           <h3 style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '0.375rem' }}>No books found</h3>
@@ -313,7 +313,7 @@ const Home = () => {
                 onClick={() => navigate(`/books/${book.id}`)}
               >
                 {/* Cover */}
-                <div style={{ position: 'relative', aspectRatio: '3/4', overflow: 'hidden', background: '#060a12' }}>
+                <div style={{ position: 'relative', aspectRatio: '3/4', overflow: 'hidden', background: 'var(--bg-hover)' }}>
                   <img
                     src={coverUrl}
                     alt={book.title}
@@ -337,14 +337,14 @@ const Home = () => {
                     )}
                   </div>
                   {/* Location */}
-                  <div style={{ position: 'absolute', bottom: '0.5rem', right: '0.5rem', background: 'rgba(6,10,18,0.8)', backdropFilter: 'blur(4px)', color: 'rgba(255,255,255,0.7)', fontSize: '0.625rem', fontWeight: 700, padding: '2px 7px', borderRadius: '5px' }}>
+                  <div style={{ position: 'absolute', bottom: '0.5rem', right: '0.5rem', background: 'rgba(30,30,45,0.85)', backdropFilter: 'blur(4px)', color: '#FFFFFF', fontSize: '0.625rem', fontWeight: 700, padding: '2px 7px', borderRadius: '5px' }}>
                     {book.location || 'Library Stock'}
                   </div>
                 </div>
 
                 {/* Info */}
                 <div style={{ padding: '0.875rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#818cf8', display: 'block', marginBottom: '0.3rem' }}>
+                  <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#6C5DD3', display: 'block', marginBottom: '0.3rem' }}>
                     {book.category_name || 'General'}
                   </span>
                   <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', marginBottom: '0.2rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -379,18 +379,18 @@ const Home = () => {
                           style={{
                             display: 'flex', alignItems: 'center', gap: '0.25rem',
                             padding: '0.3rem 0.6rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700,
-                            background: 'rgba(245,158,11,0.1)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.2)',
+                            background: 'rgba(217,119,6,0.08)', color: '#d97706', border: '1px solid rgba(217,119,6,0.15)',
                             cursor: 'pointer',
                           }}
                         >
-                          <Star size={10} style={{ fill: '#fbbf24' }} /> Rate
+                          <Star size={10} style={{ fill: '#d97706' }} /> Rate
                         </button>
                       )}
                       <button
                         onClick={() => navigate(`/books/${book.id}`)}
                         style={{
                           padding: '0.3rem 0.6rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700,
-                          background: 'rgba(99,102,241,0.1)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.2)',
+                          background: 'rgba(108,93,211,0.08)', color: '#6C5DD3', border: '1px solid rgba(108,93,211,0.15)',
                           cursor: 'pointer',
                         }}
                       >
@@ -437,7 +437,7 @@ const Home = () => {
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Star size={15} style={{ color: '#fbbf24', fill: '#fbbf24' }} />
+                <Star size={15} style={{ color: '#d97706', fill: '#d97706' }} />
                 <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Rate Book</span>
               </div>
               <button onClick={() => setRatingModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
@@ -453,7 +453,7 @@ const Home = () => {
                     onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.2)'; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
                   >
-                    <Star size={30} style={{ color: n <= ratingValue ? '#fbbf24' : 'rgba(255,255,255,0.15)', fill: n <= ratingValue ? '#fbbf24' : 'transparent', transition: 'all 0.1s' }} />
+                    <Star size={30} style={{ color: n <= ratingValue ? '#d97706' : 'rgba(108,93,211,0.2)', fill: n <= ratingValue ? '#d97706' : 'transparent', transition: 'all 0.1s' }} />
                   </button>
                 ))}
               </div>

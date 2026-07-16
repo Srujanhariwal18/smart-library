@@ -8,10 +8,10 @@ import { SignIn } from '@clerk/clerk-react';
 
 const LogoMark = ({ size = 40 }) => (
   <svg width={size} height={size} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="40" height="40" rx="11" fill="rgba(99,102,241,0.15)" />
-    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(99,102,241,0.35)" />
-    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(99,102,241,0.6)"  />
-    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#6366f1" />
+    <rect width={40} height={40} rx="11" fill="rgba(108,93,211,0.15)" />
+    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(108,93,211,0.35)" />
+    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(108,93,211,0.6)"  />
+    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#6C5DD3" />
     <rect x="18" y="12" width="6"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="15.5" width="7" height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="19" width="4"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
@@ -69,27 +69,27 @@ const Login = () => {
       label: 'Admin / Librarian',
       email: 'srujanhariwal464@gmail.com',
       note: "You'll pick your role after sign-in",
-      accentColor: '#fbbf24',
-      accentBg: 'rgba(245,158,11,0.08)',
-      accentBorder: 'rgba(245,158,11,0.2)',
+      accentColor: '#d97706',
+      accentBg: 'rgba(217,119,6,0.08)',
+      accentBorder: 'rgba(217,119,6,0.2)',
     },
     {
       icon: GraduationCap,
       label: 'Teacher',
       email: 'srujanhariwal18@gmail.com',
       note: 'Automatically assigned Teacher role',
-      accentColor: '#c084fc',
-      accentBg: 'rgba(168,85,247,0.08)',
-      accentBorder: 'rgba(168,85,247,0.2)',
+      accentColor: '#7C3AED',
+      accentBg: 'rgba(124,58,237,0.08)',
+      accentBorder: 'rgba(124,58,237,0.2)',
     },
     {
       icon: User,
       label: 'Student',
       email: 'Any other Gmail',
       note: 'Open registration for all students',
-      accentColor: '#818cf8',
-      accentBg: 'rgba(99,102,241,0.08)',
-      accentBorder: 'rgba(99,102,241,0.2)',
+      accentColor: '#6C5DD3',
+      accentBg: 'rgba(108,93,211,0.08)',
+      accentBorder: 'rgba(108,93,211,0.2)',
     },
   ];
 
@@ -106,7 +106,7 @@ const Login = () => {
       overflow: 'hidden',
     }}>
       {/* Background radial glows */}
-      <div style={{ position: 'absolute', top: '-10%', left: '20%', width: '600px', height: '600px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 65%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '-10%', left: '20%', width: '600px', height: '600px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(108,93,211,0.08) 0%, transparent 65%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: '-10%', right: '15%', width: '500px', height: '500px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.04) 0%, transparent 65%)', pointerEvents: 'none' }} />
 
       {/* Header */}
@@ -120,7 +120,7 @@ const Login = () => {
         <p style={{ fontSize: '0.8375rem', color: 'var(--text-secondary)' }}>
           {isClerkEnabled
             ? 'Use your Google account or email to access the system'
-            : <>Or{' '}<Link to="/register" style={{ color: '#818cf8', fontWeight: 600, textDecoration: 'none' }}>register a new account</Link></>}
+            : <>Or{' '}<Link to="/register" style={{ color: '#6C5DD3', fontWeight: 600, textDecoration: 'none' }}>register a new account</Link></>}
         </p>
       </div>
 
@@ -132,18 +132,18 @@ const Login = () => {
             /* Sync Error Card */
             <div style={{
               background: 'var(--bg-surface)',
-              border: '1px solid rgba(244,63,94,0.2)',
+              border: '1px solid rgba(225,29,72,0.2)',
               borderRadius: '14px',
               padding: '1.5rem',
               boxShadow: 'var(--shadow-card)',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', borderBottom: '1px solid rgba(244,63,94,0.12)', paddingBottom: '0.875rem', marginBottom: '1rem' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '9px', background: 'rgba(244,63,94,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <AlertCircle size={18} style={{ color: '#fb7185' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', borderBottom: '1px solid rgba(225,29,72,0.12)', paddingBottom: '0.875rem', marginBottom: '1rem' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '9px', background: 'rgba(225,29,72,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <AlertCircle size={18} style={{ color: '#e11d48' }} />
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>Database Sync Failed</div>
-                  <div style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#fb7185' }}>Authentication Error</div>
+                  <div style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#e11d48' }}>Authentication Error</div>
                 </div>
               </div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '0.875rem' }}>
@@ -151,8 +151,8 @@ const Login = () => {
               </p>
               <div style={{
                 padding: '0.75rem', borderRadius: '8px',
-                background: 'rgba(244,63,94,0.06)', border: '1px solid rgba(244,63,94,0.12)',
-                fontFamily: 'monospace', fontSize: '0.75rem', color: '#fb7185',
+                background: 'rgba(225,29,72,0.06)', border: '1px solid rgba(225,29,72,0.12)',
+                fontFamily: 'monospace', fontSize: '0.75rem', color: '#e11d48',
                 wordBreak: 'break-words', marginBottom: '1.125rem',
               }}>
                 {syncError}
@@ -193,19 +193,19 @@ const Login = () => {
                     socialButtonsPlacement: 'top',
                   },
                   variables: {
-                    colorPrimary: '#6366f1',
-                    colorBackground: '#111726',
-                    colorText: '#f1f5f9',
-                    colorInputBackground: '#171f35',
-                    colorInputText: '#ffffff',
-                    colorTextSecondary: '#94a3b8',
+                    colorPrimary: '#6C5DD3',
+                    colorBackground: '#FFFFFF',
+                    colorText: '#1E1E2D',
+                    colorInputBackground: '#FFFFFF',
+                    colorInputText: '#1E1E2D',
+                    colorTextSecondary: '#5E5E72',
                     borderRadius: '10px',
                     fontFamily: 'Inter, system-ui, sans-serif',
                   },
                   elements: {
                     card: 'shadow-card-lg rounded-2xl',
                     headerTitle: 'font-extrabold',
-                    socialButtonsBlockButton: 'border-white/10 hover:bg-white/5',
+                    socialButtonsBlockButton: 'border-black/10 hover:bg-black/5',
                     formFieldInput: 'focus:ring-primary-500/30',
                     footerActionLink: 'font-bold',
                   },
@@ -226,11 +226,11 @@ const Login = () => {
             <div style={{
               display: 'flex', gap: '0.625rem', alignItems: 'flex-start',
               padding: '0.75rem', borderRadius: '9px', marginBottom: '1.5rem',
-              background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.15)',
+              background: 'rgba(217,119,6,0.06)', border: '1px solid rgba(217,119,6,0.15)',
             }}>
-              <AlertCircle size={15} style={{ color: '#fbbf24', flexShrink: 0, marginTop: '1px' }} />
+              <AlertCircle size={15} style={{ color: '#d97706', flexShrink: 0, marginTop: '1px' }} />
               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                <strong style={{ color: '#fbbf24' }}>Developer Mode:</strong> Add <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>VITE_CLERK_PUBLISHABLE_KEY</code> to <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>client/.env</code> to enable Clerk auth.
+                <strong style={{ color: '#d97706' }}>Developer Mode:</strong> Add <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>VITE_CLERK_PUBLISHABLE_KEY</code> to <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>client/.env</code> to enable Clerk auth.
               </p>
             </div>
 
@@ -279,10 +279,10 @@ const Login = () => {
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem' }}>
                 {[
-                  { label: 'Student',   email: 'student@library.com',   pass: 'studentpassword',   color: '#818cf8' },
-                  { label: 'Teacher',   email: 'teacher@library.com',   pass: 'teacherpassword',   color: '#c084fc' },
-                  { label: 'Librarian', email: 'librarian@library.com', pass: 'librarianpassword', color: '#34d399' },
-                  { label: 'Admin',     email: 'admin@library.com',     pass: 'adminpassword',     color: '#fbbf24' },
+                  { label: 'Student',   email: 'student@library.com',   pass: 'studentpassword',   color: '#6C5DD3' },
+                  { label: 'Teacher',   email: 'teacher@library.com',   pass: 'teacherpassword',   color: '#7C3AED' },
+                  { label: 'Librarian', email: 'librarian@library.com', pass: 'librarianpassword', color: '#10B981' },
+                  { label: 'Admin',     email: 'admin@library.com',     pass: 'adminpassword',     color: '#D97706' },
                 ].map((a) => (
                   <button
                     key={a.label}
@@ -292,13 +292,13 @@ const Login = () => {
                       padding: '0.5rem 0.5rem',
                       fontSize: '0.75rem', fontWeight: 700,
                       borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.03)',
+                      background: 'rgba(108,93,211,0.03)',
                       border: '1px solid var(--border-md)',
                       cursor: 'pointer', color: a.color,
                       transition: 'all 0.15s',
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(108,93,211,0.06)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'rgba(108,93,211,0.03)'; }}
                   >
                     {a.label}
                   </button>

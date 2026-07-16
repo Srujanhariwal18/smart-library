@@ -136,7 +136,7 @@ const LibrarianIssue = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Bookmark size={22} style={{ color: '#818cf8' }} />
+          <Bookmark size={22} style={{ color: '#6C5DD3' }} />
           Book Circulation Manager
         </h1>
         <p className="page-subtitle">Issue academic books to students and process returns with auto-fine calculations.</p>
@@ -154,10 +154,9 @@ const LibrarianIssue = () => {
                 display: 'flex', alignItems: 'center', gap: '0.5rem',
                 padding: '0.75rem 1.25rem',
                 fontSize: '0.8rem', fontWeight: 700,
-                color: isActive ? '#818cf8' : 'var(--text-muted)',
-                borderBottom: `2px solid ${isActive ? '#6366f1' : 'transparent'}`,
+                color: isActive ? '#6C5DD3' : 'var(--text-muted)',
+                borderBottom: `2px solid ${isActive ? '#6C5DD3' : 'transparent'}`,
                 background: 'none', border: 'none',
-                borderBottom: `2px solid ${isActive ? '#6366f1' : 'transparent'}`,
                 cursor: 'pointer', transition: 'all 0.15s',
                 marginBottom: '-1px',
               }}
@@ -257,7 +256,7 @@ const LibrarianIssue = () => {
                               <RotateCcw size={11} style={{ animation: returningId === b.id ? 'spin 1s linear infinite' : 'none' }} /> Mark Return
                             </button>
                           ) : (
-                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', fontSize: '0.75rem', color: '#34d399', fontWeight: 700 }}>
+                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', fontSize: '0.75rem', color: '#10b981', fontWeight: 700 }}>
                               <CheckCircle size={12} /> Processed
                             </span>
                           )}
@@ -308,7 +307,7 @@ const LibrarianIssue = () => {
                       <td>{new Date(r.borrow_date).toLocaleDateString()}</td>
                       <td style={{ textAlign: 'center' }}>
                         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                          <button onClick={() => handleApprove(r.id)} disabled={processingId === r.id} className="btn" style={{ fontSize: '0.75rem', padding: '0.3rem 0.625rem', background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)', cursor: 'pointer' }}>
+                          <button onClick={() => handleApprove(r.id)} disabled={processingId === r.id} className="btn" style={{ fontSize: '0.75rem', padding: '0.3rem 0.625rem', background: 'rgba(16,185,129,0.08)', color: '#10b981', border: '1px solid rgba(16,185,129,0.15)', cursor: 'pointer' }}>
                             <UserCheck size={11} /> Approve
                           </button>
                           <button onClick={() => handleReject(r.id)} disabled={processingId === r.id} className="btn btn-danger" style={{ fontSize: '0.75rem', padding: '0.3rem 0.625rem' }}>

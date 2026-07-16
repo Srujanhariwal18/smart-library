@@ -8,30 +8,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Primary accent — indigo
+        // Primary accent — indigo/purple
         primary: {
-          50:  '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
-          950: '#1e1b4b',
-        },
-        // Navy background scale
-        navy: {
-          950: '#060a12',
-          900: '#0b0f1a',
-          850: '#0d1220',
-          800: '#111726',
-          750: '#141c2e',
-          700: '#171f35',
-          600: '#1e2a45',
-          500: '#243352',
+          50:  '#f3f0ff',
+          100: '#e7e2ff',
+          200: '#d1c7ff',
+          300: '#b0a0ff',
+          400: '#8c73fb',
+          500: '#6c5dd3',
+          600: '#5849be',
+          700: '#4839a3',
+          800: '#3c2e88',
+          900: '#322672',
+          950: '#1c1447',
         },
       },
       fontFamily: {
@@ -43,11 +32,11 @@ export default {
         '3xl': '1.5rem',
       },
       boxShadow: {
-        'glow-sm':  '0 0 12px rgba(99,102,241,0.15)',
-        'glow':     '0 0 24px rgba(99,102,241,0.2)',
-        'glow-lg':  '0 0 40px rgba(99,102,241,0.25)',
-        'card':     '0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2)',
-        'card-lg':  '0 2px 8px rgba(0,0,0,0.4), 0 12px 40px rgba(0,0,0,0.3)',
+        'glow-sm':  '0 0 12px rgba(108,93,211,0.12)',
+        'glow':     '0 0 24px rgba(108,93,211,0.18)',
+        'glow-lg':  '0 0 40px rgba(108,93,211,0.22)',
+        'card':     '0 4px 20px -2px rgba(108, 93, 211, 0.08), 0 2px 6px -1px rgba(108, 93, 211, 0.04)',
+        'card-lg':  '0 20px 40px -4px rgba(108, 93, 211, 0.16), 0 8px 16px -2px rgba(108, 93, 211, 0.08)',
       },
       animation: {
         'fade-in':    'fadeIn 0.3s ease-out forwards',

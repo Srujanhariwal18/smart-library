@@ -36,7 +36,7 @@ const LibraryCard = () => {
   const expiryYear = joinYear + 4;
 
   const ROLE_GRAD = {
-    student:   'linear-gradient(135deg, #4338ca 0%, #6366f1 50%, #3b82f6 100%)',
+    student:   'linear-gradient(135deg, #6C5DD3 0%, #8574eb 50%, #a294f9 100%)',
     teacher:   'linear-gradient(135deg, #059669 0%, #10b981 50%, #06b6d4 100%)',
     librarian: 'linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #ef4444 100%)',
     admin:     'linear-gradient(135deg, #9333ea 0%, #ec4899 50%, #8b5cf6 100%)',
@@ -47,7 +47,7 @@ const LibraryCard = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <CreditCard size={22} style={{ color: '#818cf8' }} />
+          <CreditCard size={22} style={{ color: '#6C5DD3' }} />
           Digital Library Card
         </h1>
         <p className="page-subtitle">Your personal smart library identification card with QR code for in-campus access.</p>
@@ -62,7 +62,7 @@ const LibraryCard = () => {
             height: '220px',
             borderRadius: '18px',
             background: cardGradient,
-            boxShadow: '0 16px 48px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3)',
+            boxShadow: '0 16px 48px rgba(108,93,211,0.25), 0 4px 12px rgba(108,93,211,0.15)',
             overflow: 'hidden',
             userSelect: 'none',
             fontFamily: "'Inter', sans-serif",
@@ -132,7 +132,7 @@ const LibraryCard = () => {
           {/* Details card */}
           <div className="card" style={{ padding: '1.25rem' }}>
             <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.875rem' }}>
-              <User size={14} style={{ color: '#818cf8' }} /> Card Details
+              <User size={14} style={{ color: '#6C5DD3' }} /> Card Details
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem' }}>
               {[
@@ -155,8 +155,8 @@ const LibraryCard = () => {
           </div>
 
           {/* QR info */}
-          <div style={{ padding: '0.875rem', borderRadius: '10px', background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.15)' }}>
-            <p style={{ fontWeight: 700, fontSize: '0.75rem', color: '#818cf8', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
+          <div style={{ padding: '0.875rem', borderRadius: '10px', background: 'rgba(108,93,211,0.06)', border: '1px solid rgba(108,93,211,0.15)' }}>
+            <p style={{ fontWeight: 700, fontSize: '0.75rem', color: '#6C5DD3', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
               <Hash size={12} /> About Your QR Code
             </p>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>

@@ -69,7 +69,7 @@ const ExamPaperUpload = () => {
       <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <GraduationCap size={22} style={{ color: '#818cf8' }} />
+            <GraduationCap size={22} style={{ color: '#6C5DD3' }} />
             Exam Paper Archive
           </h1>
           <p className="page-subtitle">Upload past exam papers for students to browse and download.</p>
@@ -85,7 +85,7 @@ const ExamPaperUpload = () => {
           <div className="modal-card" style={{ maxWidth: '460px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <UploadCloud size={15} style={{ color: '#818cf8' }} />
+                <UploadCloud size={15} style={{ color: '#6C5DD3' }} />
                 <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Upload Exam Paper</span>
               </div>
               <button onClick={() => setShowForm(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
@@ -121,16 +121,16 @@ const ExamPaperUpload = () => {
               <div>
                 <label style={labelStyle}>PDF File</label>
                 <div style={{
-                  border: `1px dashed ${pdfFile ? 'rgba(99,102,241,0.5)' : 'var(--border-md)'}`,
+                  border: `1px dashed ${pdfFile ? 'rgba(108,93,211,0.5)' : 'var(--border-md)'}`,
                   borderRadius: '8px', padding: '0.875rem',
-                  background: pdfFile ? 'rgba(99,102,241,0.05)' : 'rgba(255,255,255,0.02)',
+                  background: pdfFile ? 'rgba(108,93,211,0.05)' : 'var(--bg-hover)',
                   display: 'flex', alignItems: 'center', gap: '0.625rem', transition: 'all 0.15s',
                 }}>
-                  <FileText size={16} style={{ color: pdfFile ? '#818cf8' : 'var(--text-muted)', flexShrink: 0 }} />
+                  <FileText size={16} style={{ color: pdfFile ? '#6C5DD3' : 'var(--text-muted)', flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <input type="file" accept="application/pdf" required id="pdf-upload"
                       onChange={e => setPdfFile(e.target.files[0])} style={{ display: 'none' }} />
-                    <label htmlFor="pdf-upload" style={{ cursor: 'pointer', fontSize: '0.8rem', color: pdfFile ? '#818cf8' : 'var(--text-muted)', fontWeight: 600 }}>
+                    <label htmlFor="pdf-upload" style={{ cursor: 'pointer', fontSize: '0.8rem', color: pdfFile ? '#6C5DD3' : 'var(--text-muted)', fontWeight: 600 }}>
                       {pdfFile ? pdfFile.name : 'Click to select PDF…'}
                     </label>
                     {pdfFile && (
@@ -196,9 +196,9 @@ const ExamPaperUpload = () => {
                         href={p.file_url} target="_blank" rel="noopener noreferrer"
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
-                          fontSize: '0.75rem', fontWeight: 700, color: '#818cf8',
+                          fontSize: '0.75rem', fontWeight: 700, color: '#6C5DD3',
                           padding: '0.25rem 0.625rem', borderRadius: '6px',
-                          background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)',
+                          background: 'rgba(108,93,211,0.08)', border: '1px solid rgba(108,93,211,0.15)',
                           textDecoration: 'none', transition: 'all 0.15s',
                         }}
                       >

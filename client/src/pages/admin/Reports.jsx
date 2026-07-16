@@ -99,19 +99,19 @@ const AdminReports = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {/* Header */}
-      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justify: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <BarChart3 size={22} style={{ color: '#818cf8' }} />
+            <BarChart3 size={22} style={{ color: '#6C5DD3' }} />
             Reports Manager
           </h1>
           <p className="page-subtitle">Analyze checkout frequencies, fine collections, and custom parameters logs.</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
-          <button onClick={handleExportCSV} className="btn" style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}>
+          <button onClick={handleExportCSV} className="btn" style={{ background: 'rgba(16,185,129,0.08)', color: '#10b981', border: '1px solid rgba(16,185,129,0.15)' }}>
             <FileText size={14} /> Export CSV
           </button>
-          <button onClick={handleExportPDF} className="btn" style={{ background: 'rgba(244,63,94,0.1)', color: '#fb7185', border: '1px solid rgba(244,63,94,0.2)' }}>
+          <button onClick={handleExportPDF} className="btn" style={{ background: 'rgba(225,29,72,0.08)', color: '#e11d48', border: '1px solid rgba(225,29,72,0.15)' }}>
             <Download size={14} /> Export PDF
           </button>
         </div>
@@ -132,8 +132,8 @@ const AdminReports = () => {
                 display: 'flex', alignItems: 'center', gap: '0.5rem',
                 padding: '0.75rem 1.25rem',
                 fontSize: '0.8rem', fontWeight: 700,
-                color: isActive ? '#818cf8' : 'var(--text-muted)',
-                borderBottom: `2px solid ${isActive ? '#6366f1' : 'transparent'}`,
+                color: isActive ? '#6C5DD3' : 'var(--text-muted)',
+                borderBottom: `2px solid ${isActive ? '#6C5DD3' : 'transparent'}`,
                 background: 'none', border: 'none',
                 cursor: 'pointer', transition: 'all 0.15s',
                 marginBottom: '-1px',
@@ -164,8 +164,8 @@ const AdminReports = () => {
       {!loading && reportData.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', maxWidth: '480px' }}>
           <div className="card" style={{ padding: '0.875rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justify: 'center' }}>
-              <ClipboardList size={16} style={{ color: '#818cf8' }} />
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(108,93,211,0.08)', border: '1px solid rgba(108,93,211,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ClipboardList size={16} style={{ color: '#6C5DD3' }} />
             </div>
             <div>
               <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', fontWeight: 600 }}>Total Records</span>
@@ -173,8 +173,8 @@ const AdminReports = () => {
             </div>
           </div>
           <div className="card" style={{ padding: '0.875rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(244,63,94,0.08)', border: '1px solid rgba(244,63,94,0.15)', display: 'flex', alignItems: 'center', justify: 'center' }}>
-              <DollarSign size={16} style={{ color: '#fb7185' }} />
+            <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(225,29,72,0.08)', border: '1px solid rgba(225,29,72,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <DollarSign size={16} style={{ color: '#e11d48' }} />
             </div>
             <div>
               <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', fontWeight: 600 }}>Total Fines</span>
@@ -222,7 +222,7 @@ const AdminReports = () => {
                     <td style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>{row.isbn}</td>
                     <td>{new Date(row.borrow_date).toLocaleDateString()}</td>
                     <td>{new Date(row.due_date).toLocaleDateString()}</td>
-                    <td style={{ color: row.return_date ? undefined : '#818cf8', fontWeight: row.return_date ? undefined : 600 }}>
+                    <td style={{ color: row.return_date ? undefined : '#6C5DD3', fontWeight: row.return_date ? undefined : 600 }}>
                       {row.return_date ? new Date(row.return_date).toLocaleDateString() : 'Active'}
                     </td>
                     <td>

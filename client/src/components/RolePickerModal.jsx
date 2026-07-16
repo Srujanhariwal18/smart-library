@@ -26,9 +26,9 @@ const RolePickerModal = () => {
       tagline: 'Full system access',
       description: 'Manage users, view reports, configure the library system, and oversee all operations.',
       icon: Shield,
-      accentColor: '#fbbf24',
-      accentBg: 'rgba(245,158,11,0.1)',
-      accentBorder: 'rgba(245,158,11,0.25)',
+      accentColor: '#d97706',
+      accentBg: 'rgba(217,119,6,0.08)',
+      accentBorder: 'rgba(217,119,6,0.2)',
     },
     {
       key: 'librarian',
@@ -36,9 +36,9 @@ const RolePickerModal = () => {
       tagline: 'Library operations',
       description: 'Issue books, manage reservations, add new titles, and maintain the library catalog.',
       icon: BookMarked,
-      accentColor: '#34d399',
-      accentBg: 'rgba(16,185,129,0.1)',
-      accentBorder: 'rgba(16,185,129,0.25)',
+      accentColor: '#10b981',
+      accentBg: 'rgba(16,185,129,0.08)',
+      accentBorder: 'rgba(16,185,129,0.2)',
     },
   ];
 
@@ -54,12 +54,12 @@ const RolePickerModal = () => {
   return (
     <div className="modal-overlay" style={{ zIndex: 9999 }}>
       {/* Ambient glows */}
-      <div style={{ position: 'absolute', top: '20%', left: '20%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '20%', left: '20%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,119,6,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: '20%', right: '20%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
       <div className="modal-card" style={{ maxWidth: '520px', position: 'relative', overflow: 'hidden' }}>
         {/* Top gradient strip */}
-        <div style={{ height: '3px', background: 'linear-gradient(90deg, #f59e0b, #6366f1, #10b981)' }} />
+        <div style={{ height: '3px', background: 'linear-gradient(90deg, #d97706, #6C5DD3, #10b981)' }} />
 
         <div style={{ padding: '2rem' }}>
           {/* Header */}
@@ -67,17 +67,17 @@ const RolePickerModal = () => {
             <div style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               width: '52px', height: '52px', borderRadius: '14px',
-              background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)',
+              background: 'rgba(108,93,211,0.08)', border: '1px solid rgba(108,93,211,0.15)',
               marginBottom: '1rem',
             }}>
-              <Sparkles size={24} style={{ color: '#818cf8' }} />
+              <Sparkles size={24} style={{ color: '#6C5DD3' }} />
             </div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
               Welcome, {pendingClerkData.name}!
             </h2>
             <p style={{ fontSize: '0.8375rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
               Your account{' '}
-              <span style={{ color: '#818cf8', fontWeight: 600 }}>{pendingClerkData.email}</span>
+              <span style={{ color: '#6C5DD3', fontWeight: 600 }}>{pendingClerkData.email}</span>
               {' '}has elevated access.
               <br />Choose the role you want to continue with.
             </p>
@@ -97,7 +97,7 @@ const RolePickerModal = () => {
                     textAlign: 'left',
                     padding: '1.125rem',
                     borderRadius: '12px',
-                    background: isSelected ? r.accentBg : 'rgba(255,255,255,0.025)',
+                    background: isSelected ? r.accentBg : 'rgba(108,93,211,0.02)',
                     border: `1px solid ${isSelected ? r.accentBorder : 'var(--border-md)'}`,
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -106,13 +106,13 @@ const RolePickerModal = () => {
                   }}
                   onMouseEnter={e => {
                     if (!isSelected) {
-                      e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
+                      e.currentTarget.style.background = 'var(--bg-hover)';
                       e.currentTarget.style.borderColor = 'var(--border-strong)';
                     }
                   }}
                   onMouseLeave={e => {
                     if (!isSelected) {
-                      e.currentTarget.style.background = 'rgba(255,255,255,0.025)';
+                      e.currentTarget.style.background = 'rgba(108,93,211,0.02)';
                       e.currentTarget.style.borderColor = 'var(--border-md)';
                     }
                   }}
@@ -169,9 +169,9 @@ const RolePickerModal = () => {
               cursor: selected && !confirming ? 'pointer' : 'not-allowed',
               border: 'none',
               transition: 'all 0.15s ease',
-              background: selected ? '#6366f1' : 'rgba(255,255,255,0.04)',
+              background: selected ? '#6C5DD3' : 'var(--bg-hover)',
               color: selected ? '#fff' : 'var(--text-muted)',
-              boxShadow: selected ? '0 2px 8px rgba(99,102,241,0.3)' : 'none',
+              boxShadow: selected ? '0 4px 12px rgba(108,93,211,0.2)' : 'none',
               opacity: confirming ? 0.7 : 1,
             }}
           >

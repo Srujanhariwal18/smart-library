@@ -37,7 +37,7 @@ export const ThemeProvider = ({ children }) => {
   const [darkMode, setDarkMode] = useState(() => {
     // Read from localStorage immediately to avoid flash
     const saved = localStorage.getItem('lib_theme');
-    return saved ? saved === 'dark' : true;
+    return saved ? saved === 'dark' : false;
   });
 
   const [currentUserId, setCurrentUserId] = useState(null);

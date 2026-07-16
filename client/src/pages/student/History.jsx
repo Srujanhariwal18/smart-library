@@ -69,7 +69,7 @@ const StudentHistory = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <History size={22} style={{ color: '#818cf8' }} />
+          <History size={22} style={{ color: '#6C5DD3' }} />
           Borrowing History
         </h1>
         <p className="page-subtitle">Track your borrowed books, upcoming due dates, fines, and renew items.</p>
@@ -110,7 +110,7 @@ const StudentHistory = () => {
                           <img
                             src={coverUrl} alt={b.title}
                             onError={e => { e.target.src = getCoverUrl(null); }}
-                            style={{ width: '38px', height: '48px', objectFit: 'cover', borderRadius: '5px', background: '#060a12', flexShrink: 0 }}
+                            style={{ width: '38px', height: '48px', objectFit: 'cover', borderRadius: '5px', background: 'var(--bg-hover)', flexShrink: 0, border: '1px solid var(--border)' }}
                           />
                           <div style={{ minWidth: 0 }}>
                             <p style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</p>
@@ -122,7 +122,7 @@ const StudentHistory = () => {
                       <td>{b.status === 'pending_borrow' ? '—' : new Date(b.due_date).toLocaleDateString()}</td>
                       <td>{b.return_date ? new Date(b.return_date).toLocaleDateString() : '—'}</td>
                       <td><StatusBadge status={b.status} /></td>
-                      <td style={{ fontWeight: 700, color: b.fine_amount > 0 ? '#fb7185' : 'var(--text-muted)' }}>
+                      <td style={{ fontWeight: 700, color: b.fine_amount > 0 ? '#e11d48' : 'var(--text-muted)' }}>
                         {b.fine_amount > 0 ? `$${b.fine_amount.toFixed(2)}` : '—'}
                       </td>
                       <td style={{ textAlign: 'center', minWidth: '140px' }}>
@@ -151,7 +151,7 @@ const StudentHistory = () => {
                               </button>
                             )}
                             {['borrowed', 'overdue'].includes(b.status) && b.renewal_count >= 2 && (
-                              <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.7rem', color: '#fb7185', fontWeight: 700 }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.7rem', color: '#e11d48', fontWeight: 700 }}>
                                 <AlertCircle size={11} /> Max Renewals
                               </span>
                             )}

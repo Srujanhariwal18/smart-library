@@ -13,10 +13,10 @@ const Layout = () => {
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-4" style={{ background: 'var(--bg-base)' }}>
         {/* Logo mark */}
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="48" height="48" rx="14" fill="rgba(99,102,241,0.15)" />
-          <rect x="10" y="14" width="18" height="22" rx="3" fill="rgba(99,102,241,0.5)" />
-          <rect x="14" y="12" width="18" height="22" rx="3" fill="rgba(99,102,241,0.7)" />
-          <rect x="18" y="10" width="18" height="22" rx="3" fill="#6366f1" />
+          <rect width="48" height="48" rx="14" fill="rgba(108,93,211,0.15)" />
+          <rect x="10" y="14" width="18" height="22" rx="3" fill="rgba(108,93,211,0.5)" />
+          <rect x="14" y="12" width="18" height="22" rx="3" fill="rgba(108,93,211,0.7)" />
+          <rect x="18" y="10" width="18" height="22" rx="3" fill="#6C5DD3" />
           <rect x="22" y="16" width="8" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
           <rect x="22" y="20" width="10" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
           <rect x="22" y="24" width="6" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />

@@ -68,8 +68,8 @@ const AdminDashboard = () => {
       {
         label: 'Borrow Count',
         data: charts.popularBooks.map(b => b.borrow_count),
-        backgroundColor: 'rgba(99, 102, 241, 0.75)',
-        borderColor: 'rgb(99, 102, 241)',
+        backgroundColor: 'rgba(108, 93, 211, 0.75)',
+        borderColor: 'rgb(108, 93, 211)',
         borderWidth: 1,
         borderRadius: 5
       }
@@ -98,14 +98,14 @@ const AdminDashboard = () => {
       {
         data: charts.statusDist.map(s => s.count),
         backgroundColor: [
-          'rgba(59, 130, 246, 0.75)', // blue: borrowed
+          'rgba(108, 93, 211, 0.75)', // primary: borrowed
           'rgba(16, 185, 129, 0.75)', // emerald: returned
-          'rgba(244, 63, 94, 0.75)'   // rose: overdue
+          'rgba(225, 29, 72, 0.75)'   // rose: overdue
         ],
         borderColor: [
-          'rgb(59, 130, 246)',
+          'rgb(108, 93, 211)',
           'rgb(16, 185, 129)',
-          'rgb(244, 63, 94)'
+          'rgb(225, 29, 72)'
         ],
         borderWidth: 1
       }
@@ -118,16 +118,16 @@ const AdminDashboard = () => {
     plugins: {
       legend: {
         position: 'bottom',
-        labels: { color: 'rgba(255,255,255,0.4)', font: { size: 10 } }
+        labels: { color: 'rgba(30,30,45,0.5)', font: { size: 10 } }
       }
     },
     scales: {
       y: {
-        ticks: { color: 'rgba(255,255,255,0.4)', stepSize: 1 },
-        grid: { color: 'rgba(255,255,255,0.05)' }
+        ticks: { color: 'rgba(30,30,45,0.5)', stepSize: 1 },
+        grid: { color: 'rgba(108,93,211,0.08)' }
       },
       x: {
-        ticks: { color: 'rgba(255,255,255,0.4)' },
+        ticks: { color: 'rgba(30,30,45,0.5)' },
         grid: { display: false }
       }
     }
@@ -138,7 +138,7 @@ const AdminDashboard = () => {
       {/* Title */}
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <BarChart3 size={22} style={{ color: '#818cf8' }} />
+          <BarChart3 size={22} style={{ color: '#6C5DD3' }} />
           Live Analytics Dashboard
         </h1>
         <p className="page-subtitle">Real-time metrics, active borrows tracking, library collection value, and recent user actions.</p>
@@ -147,10 +147,10 @@ const AdminDashboard = () => {
       {/* Stats Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
         {[
-          { label: 'Total Books', value: stats.totalBooks, icon: BookOpen, color: '#818cf8', bg: 'rgba(99,102,241,0.08)', border: 'rgba(99,102,241,0.15)' },
-          { label: 'Active Checked Out', value: stats.activeBorrows, icon: Layers, color: '#60a5fa', bg: 'rgba(59,130,246,0.08)', border: 'rgba(59,130,246,0.15)' },
-          { label: 'Fines Issued', value: `$${stats.finesCollected.toFixed(2)}`, icon: DollarSign, color: '#fb7185', bg: 'rgba(244,63,94,0.08)', border: 'rgba(244,63,94,0.15)' },
-          { label: 'Registered Users', value: stats.registeredUsers, icon: Users, color: '#34d399', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.15)' },
+          { label: 'Total Books', value: stats.totalBooks, icon: BookOpen, color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)', border: 'rgba(108,93,211,0.15)' },
+          { label: 'Active Checked Out', value: stats.activeBorrows, icon: Layers, color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)', border: 'rgba(108,93,211,0.15)' },
+          { label: 'Fines Issued', value: `$${stats.finesCollected.toFixed(2)}`, icon: DollarSign, color: '#e11d48', bg: 'rgba(225,29,72,0.08)', border: 'rgba(225,29,72,0.15)' },
+          { label: 'Registered Users', value: stats.registeredUsers, icon: Users, color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.15)' },
         ].map(({ label, value, icon: Icon, color, bg, border }) => (
           <div key={label} className="card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
             <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: bg, border: `1px solid ${border}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -201,7 +201,7 @@ const AdminDashboard = () => {
                   plugins: {
                     legend: {
                       position: 'bottom',
-                      labels: { color: 'rgba(255,255,255,0.4)', font: { size: 10 } }
+                      labels: { color: 'rgba(30,30,45,0.5)', font: { size: 10 } }
                     }
                   }
                 }}
@@ -230,7 +230,7 @@ const AdminDashboard = () => {
       {/* Recent Activity Log */}
       <div className="card" style={{ overflow: 'hidden' }}>
         <div style={{ padding: '0.875rem 1rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Activity size={15} style={{ color: '#818cf8' }} />
+          <Activity size={15} style={{ color: '#6C5DD3' }} />
           <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Recent User Actions</h3>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>

@@ -81,7 +81,7 @@ const AdminLogs = () => {
         new Date(log.timestamp).toLocaleString(),
       ]),
       styles: { fontSize: 8 },
-      headStyles: { fillColor: [99, 102, 241] }
+      headStyles: { fillColor: [108, 93, 211] }
     });
 
     doc.save(`library-activity-logs-${new Date().toISOString().split('T')[0]}.pdf`);
@@ -94,16 +94,16 @@ const AdminLogs = () => {
       <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Activity size={22} style={{ color: '#818cf8' }} />
+            <Activity size={22} style={{ color: '#6C5DD3' }} />
             Full System Activity Logs
           </h1>
           <p className="page-subtitle">Audit database modifications, check user logins, and track actions taken by students and staff.</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
-          <button onClick={handleExportCSV} className="btn" style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}>
+          <button onClick={handleExportCSV} className="btn" style={{ background: 'rgba(16,185,129,0.08)', color: '#10b981', border: '1px solid rgba(16,185,129,0.15)' }}>
             <FileText size={14} /> Export CSV
           </button>
-          <button onClick={handleExportPDF} className="btn" style={{ background: 'rgba(244,63,94,0.1)', color: '#fb7185', border: '1px solid rgba(244,63,94,0.2)' }}>
+          <button onClick={handleExportPDF} className="btn" style={{ background: 'rgba(225,29,72,0.08)', color: '#e11d48', border: '1px solid rgba(225,29,72,0.15)' }}>
             <Download size={14} /> Export PDF
           </button>
         </div>
@@ -158,7 +158,7 @@ const AdminLogs = () => {
                         <span className={`badge ${roleCls}`}>{log.user_role || 'Guest'}</span>
                       </td>
                       <td>
-                        <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)' }}>
+                        <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 6px', borderRadius: '4px', background: 'rgba(108,93,211,0.08)', color: '#6C5DD3' }}>
                           {log.action}
                         </span>
                       </td>

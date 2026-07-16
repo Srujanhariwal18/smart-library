@@ -187,7 +187,7 @@ const BookDetail = () => {
       <div className="card" style={{ display: 'flex', flexDirection: 'row', gap: '2rem', padding: '1.75rem', flexWrap: 'wrap' }}>
         {/* Cover */}
         <div style={{ width: '200px', flexShrink: 0 }}>
-          <div style={{ aspectRatio: '3/4', borderRadius: '10px', overflow: 'hidden', background: '#060a12', border: '1px solid var(--border-md)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
+          <div style={{ aspectRatio: '3/4', borderRadius: '10px', overflow: 'hidden', background: 'var(--bg-hover)', border: '1px solid var(--border-md)', boxShadow: 'var(--shadow-card)' }}>
             <img
               src={coverUrl}
               alt={book.title}
@@ -210,9 +210,9 @@ const BookDetail = () => {
                   title={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
                   style={{
                     width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: inWishlist ? 'rgba(244,63,94,0.12)' : 'var(--bg-elevated)',
-                    border: `1px solid ${inWishlist ? 'rgba(244,63,94,0.25)' : 'var(--border-md)'}`,
-                    color: inWishlist ? '#fb7185' : 'var(--text-muted)',
+                    background: inWishlist ? 'rgba(225,29,72,0.08)' : 'var(--bg-elevated)',
+                    border: `1px solid ${inWishlist ? 'rgba(225,29,72,0.15)' : 'var(--border-md)'}`,
+                    color: inWishlist ? '#e11d48' : 'var(--text-muted)',
                     cursor: 'pointer', transition: 'all 0.15s',
                   }}
                 >
@@ -230,14 +230,14 @@ const BookDetail = () => {
             </p>
 
             {/* Metadata grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem 1.25rem', padding: '0.875rem 1rem', background: 'rgba(255,255,255,0.025)', borderRadius: '10px', border: '1px solid var(--border)', marginBottom: '1.25rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem 1.25rem', padding: '0.875rem 1rem', background: 'var(--bg-hover)', borderRadius: '10px', border: '1px solid var(--border)', marginBottom: '1.25rem' }}>
               <MetaRow label="ISBN" value={book.isbn || 'N/A'} />
               <MetaRow label="Published" value={book.publication_year || 'N/A'} icon={Calendar} />
-              <MetaRow label="Location" value={book.location || 'Shelf Stock'} icon={MapPin} valueStyle={{ color: '#fb7185' }} />
+              <MetaRow label="Location" value={book.location || 'Shelf Stock'} icon={MapPin} valueStyle={{ color: '#e11d48' }} />
               <MetaRow
                 label="Availability"
                 value={`${book.available_copies} / ${book.total_copies} available`}
-                valueStyle={{ color: isAvailable ? '#34d399' : '#fb7185' }}
+                valueStyle={{ color: isAvailable ? '#10b981' : '#e11d48' }}
               />
             </div>
 
@@ -257,7 +257,7 @@ const BookDetail = () => {
             )}
 
             {user && (user.role === 'student' || user.role === 'teacher') && !isAvailable && (
-              <button onClick={handleReserve} disabled={reserving} className="btn" style={{ background: 'rgba(245,158,11,0.12)', color: '#fbbf24', border: '1px solid rgba(245,158,11,0.2)', cursor: reserving ? 'not-allowed' : 'pointer', opacity: reserving ? 0.6 : 1 }}>
+              <button onClick={handleReserve} disabled={reserving} className="btn" style={{ background: 'rgba(217,119,6,0.08)', color: '#d97706', border: '1px solid rgba(217,119,6,0.15)', cursor: reserving ? 'not-allowed' : 'pointer', opacity: reserving ? 0.6 : 1 }}>
                 <Calendar size={14} />
                 {reserving ? 'Reserving…' : 'Reserve (Join Waitlist)'}
               </button>
@@ -282,8 +282,8 @@ const BookDetail = () => {
             )}
 
             {isAvailable && (!user || user.role !== 'teacher') && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.875rem', borderRadius: '8px', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', fontSize: '0.8rem', fontWeight: 600, color: '#34d399' }}>
-                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#34d399', boxShadow: '0 0 6px #34d399' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.875rem', borderRadius: '8px', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.15)', fontSize: '0.8rem', fontWeight: 600, color: '#10b981' }}>
+                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px rgba(16,185,129,0.4)' }} />
                 In Stock: Visit librarian to check out
               </div>
             )}
@@ -298,7 +298,7 @@ const BookDetail = () => {
         {user && (user.role === 'student' || user.role === 'teacher') && (
           <div className="card" style={{ padding: '1.25rem' }}>
             <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
-              <MessageSquare size={15} style={{ color: '#818cf8' }} />
+              <MessageSquare size={15} style={{ color: '#6C5DD3' }} />
               Write a Review
             </h3>
             <form onSubmit={handleReviewSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
@@ -307,7 +307,7 @@ const BookDetail = () => {
                 <div style={{ display: 'flex', gap: '0.375rem' }}>
                   {[1,2,3,4,5].map(star => (
                     <button key={star} type="button" onClick={() => setRating(star)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.5rem', color: star <= rating ? '#fbbf24' : 'rgba(255,255,255,0.1)', transition: 'all 0.1s', padding: 0 }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.5rem', color: star <= rating ? '#d97706' : 'rgba(108,93,211,0.2)', transition: 'all 0.1s', padding: 0 }}
                       onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.2)'; }}
                       onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
                     >★</button>
@@ -332,7 +332,7 @@ const BookDetail = () => {
         {/* Reviews list */}
         <div className="card" style={{ padding: '1.25rem' }}>
           <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
-            <Star size={14} style={{ color: '#fbbf24', fill: '#fbbf24' }} />
+            <Star size={14} style={{ color: '#d97706', fill: '#d97706' }} />
             User Reviews ({reviews.length})
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
@@ -350,7 +350,7 @@ const BookDetail = () => {
                   </div>
                   <div style={{ display: 'flex', gap: '2px', marginBottom: '0.375rem' }}>
                     {Array.from({ length: 5 }).map((_, idx) => (
-                      <span key={idx} style={{ fontSize: '0.875rem', color: idx < rev.rating ? '#fbbf24' : 'rgba(255,255,255,0.1)' }}>★</span>
+                      <span key={idx} style={{ fontSize: '0.875rem', color: idx < rev.rating ? '#d97706' : 'rgba(108,93,211,0.2)' }}>★</span>
                     ))}
                   </div>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>{rev.comment}</p>

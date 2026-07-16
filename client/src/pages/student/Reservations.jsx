@@ -49,7 +49,7 @@ const StudentReservations = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Calendar size={22} style={{ color: '#fbbf24' }} />
+          <Calendar size={22} style={{ color: '#6C5DD3' }} />
           Reservations Queue
         </h1>
         <p className="page-subtitle">Track books you reserved while they were unavailable and monitor your waitlist position.</p>
@@ -89,13 +89,13 @@ const StudentReservations = () => {
                           <img
                             src={coverUrl} alt={r.title}
                             onError={e => { e.target.src = getCoverUrl(null); }}
-                            style={{ width: '38px', height: '48px', objectFit: 'cover', borderRadius: '5px', background: '#060a12', flexShrink: 0 }}
+                            style={{ width: '38px', height: '48px', objectFit: 'cover', borderRadius: '5px', background: 'var(--bg-hover)', flexShrink: 0, border: '1px solid var(--border)' }}
                           />
-                          <p style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</p>
+                          <p style={{ fontWeight: 650, color: 'var(--text-primary)', fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</p>
                         </div>
                       </td>
                       <td>{new Date(r.reservation_date).toLocaleDateString()}</td>
-                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? '#fbbf24' : 'var(--text-muted)' }}>
+                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? '#d97706' : 'var(--text-muted)' }}>
                         {r.status === 'pending' ? `#${r.waitlist_position}` : '—'}
                       </td>
                       <td><ResvStatusBadge status={r.status} /></td>

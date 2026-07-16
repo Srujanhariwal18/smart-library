@@ -18,10 +18,10 @@ const ClerkSecuritySection = React.lazy(async () => {
     const clerk = useClerk();
     const handleOpenClerkProfile = () => { if (clerk) clerk.openUserProfile(); };
     return (
-      <div className="card" style={{ padding: '1.25rem', position: 'relative', overflow: 'hidden', borderColor: 'rgba(99,102,241,0.2)' }}>
-        <div style={{ position: 'absolute', right: 0, bottom: 0, width: '120px', height: '120px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <div className="card" style={{ padding: '1.25rem', position: 'relative', overflow: 'hidden', borderColor: 'var(--border)' }}>
+        <div style={{ position: 'absolute', right: 0, bottom: 0, width: '120px', height: '120px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(108,93,211,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <Sparkles size={15} style={{ color: '#818cf8' }} /> Account Security
+          <Sparkles size={15} style={{ color: '#6C5DD3' }} /> Account Security
         </h3>
         <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '0.875rem' }}>
           Your credentials are secured through Clerk. Update password, link accounts, set up 2FA, or check session history.
@@ -90,10 +90,10 @@ const Profile = () => {
   const canChangeRole = ['student', 'teacher'].includes(user.role);
 
   const ROLE_COLORS = {
-    admin:     { bg: 'rgba(245,158,11,0.12)', color: '#fbbf24', border: 'rgba(245,158,11,0.25)' },
-    librarian: { bg: 'rgba(16,185,129,0.12)', color: '#34d399', border: 'rgba(16,185,129,0.25)' },
-    teacher:   { bg: 'rgba(139,92,246,0.12)', color: '#c084fc', border: 'rgba(139,92,246,0.25)' },
-    student:   { bg: 'rgba(99,102,241,0.12)', color: '#818cf8', border: 'rgba(99,102,241,0.25)' },
+    admin:     { bg: 'rgba(217,119,6,0.08)',  color: '#D97706', border: 'rgba(217,119,6,0.15)'  },
+    librarian: { bg: 'rgba(16,185,129,0.08)', color: '#10B981', border: 'rgba(16,185,129,0.15)' },
+    teacher:   { bg: 'rgba(124,58,237,0.08)',  color: '#7C3AED', border: 'rgba(124,58,237,0.15)' },
+    student:   { bg: 'rgba(108,93,211,0.08)',  color: '#6C5DD3', border: 'rgba(108,93,211,0.15)' },
   };
   const roleStyle = ROLE_COLORS[user.role] || ROLE_COLORS.student;
 
@@ -113,15 +113,15 @@ const Profile = () => {
         {/* Identity card */}
         <div className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
           {/* Gradient top strip */}
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, #6366f1, #a78bfa, #6366f1)' }} />
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, #6C5DD3, #7C3AED, #6C5DD3)' }} />
 
           {/* Avatar */}
           <div style={{
             width: '72px', height: '72px', borderRadius: '50%',
-            background: 'linear-gradient(135deg, #4338ca, #6366f1)',
+            background: 'linear-gradient(135deg, #5849be, #6C5DD3)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontWeight: 900, fontSize: '1.75rem', color: '#fff',
-            boxShadow: '0 0 0 3px var(--bg-surface), 0 0 0 5px rgba(99,102,241,0.3)',
+            boxShadow: '0 0 0 3px var(--bg-surface), 0 0 0 5px rgba(108,93,211,0.2)',
             marginBottom: '0.875rem', marginTop: '0.625rem',
           }}>
             {user.name.charAt(0).toUpperCase()}
@@ -141,8 +141,8 @@ const Profile = () => {
           <div style={{ width: '100%', borderTop: '1px solid var(--border)', marginTop: '1rem', paddingTop: '0.875rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
             {[
               { icon: Calendar, label: 'Registered', value: new Date(user.created_at || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) },
-              { icon: Shield, label: 'Status', value: user.status || 'Active', valueColor: '#34d399' },
-              { icon: Lock, label: 'Auth', value: isClerk ? 'Clerk SSO' : 'Local', valueColor: '#818cf8' },
+              { icon: Shield, label: 'Status', value: user.status || 'Active', valueColor: '#10b981' },
+              { icon: Lock, label: 'Auth', value: isClerk ? 'Clerk SSO' : 'Local', valueColor: '#6C5DD3' },
             ].map(({ icon: Icon, label, value, valueColor }) => (
               <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: 500 }}>
@@ -159,7 +159,7 @@ const Profile = () => {
           {/* Edit form */}
           <div className="card" style={{ padding: '1.25rem' }}>
             <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
-              <Edit3 size={15} style={{ color: '#818cf8' }} /> General Details
+              <Edit3 size={15} style={{ color: '#6C5DD3' }} /> General Details
             </h3>
             <form onSubmit={handleUpdateProfile} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
               {/* Name */}
@@ -224,13 +224,13 @@ const Profile = () => {
       {readingStats && ['student', 'teacher'].includes(user.role) && (
         <div className="card" style={{ padding: '1.25rem' }}>
           <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
-            <TrendingUp size={15} style={{ color: '#818cf8' }} /> Reading Statistics
+            <TrendingUp size={15} style={{ color: '#6C5DD3' }} /> Reading Statistics
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.875rem' }}>
             {[
-              { icon: BookOpen, label: 'Books Completed', value: readingStats.totalRead, bg: 'rgba(99,102,241,0.08)', color: '#818cf8', border: 'rgba(99,102,241,0.15)' },
-              { icon: Layers, label: 'Favorite Genre', value: readingStats.favoriteGenre, bg: 'rgba(139,92,246,0.08)', color: '#c084fc', border: 'rgba(139,92,246,0.15)', small: true },
-              { icon: DollarSign, label: 'Total Fines Paid', value: `$${readingStats.totalFines.toFixed(2)}`, bg: 'rgba(244,63,94,0.08)', color: '#fb7185', border: 'rgba(244,63,94,0.15)' },
+              { icon: BookOpen, label: 'Books Completed', value: readingStats.totalRead, bg: 'rgba(108,93,211,0.08)', color: '#6C5DD3', border: 'rgba(108,93,211,0.15)' },
+              { icon: Layers, label: 'Favorite Genre', value: readingStats.favoriteGenre, bg: 'rgba(124,58,237,0.08)', color: '#7C3AED', border: 'rgba(124,58,237,0.15)', small: true },
+              { icon: DollarSign, label: 'Total Fines Paid', value: `$${readingStats.totalFines.toFixed(2)}`, bg: 'rgba(225,29,72,0.08)', color: '#e11d48', border: 'rgba(225,29,72,0.15)' },
             ].map(({ icon: Icon, label, value, bg, color, border, small }) => (
               <div key={label} style={{ padding: '1rem', borderRadius: '10px', background: bg, border: `1px solid ${border}`, textAlign: 'center' }}>
                 <Icon size={20} style={{ color, margin: '0 auto 0.5rem' }} />

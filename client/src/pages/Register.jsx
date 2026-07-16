@@ -7,10 +7,10 @@ import { SignUp } from '@clerk/clerk-react';
 
 const LogoMark = ({ size = 40 }) => (
   <svg width={size} height={size} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="40" height="40" rx="11" fill="rgba(99,102,241,0.15)" />
-    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(99,102,241,0.35)" />
-    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(99,102,241,0.6)"  />
-    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#6366f1" />
+    <rect width={40} height={40} rx="11" fill="rgba(108,93,211,0.15)" />
+    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(108,93,211,0.35)" />
+    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(108,93,211,0.6)"  />
+    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#6C5DD3" />
     <rect x="18" y="12" width="6"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="15.5" width="7" height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="19" width="4"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
@@ -66,7 +66,7 @@ const Register = () => {
       overflow: 'hidden',
     }}>
       {/* Background radial glows */}
-      <div style={{ position: 'absolute', top: '-10%', right: '20%', width: '550px', height: '550px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 65%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '-10%', right: '20%', width: '550px', height: '550px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(108,93,211,0.08) 0%, transparent 65%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: '-5%', left: '15%', width: '450px', height: '450px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.04) 0%, transparent 65%)', pointerEvents: 'none' }} />
 
       {/* Header */}
@@ -80,7 +80,7 @@ const Register = () => {
         {!isClerkEnabled && (
           <p style={{ fontSize: '0.8375rem', color: 'var(--text-secondary)' }}>
             Or{' '}
-            <Link to="/login" style={{ color: '#818cf8', fontWeight: 600, textDecoration: 'none' }}>
+            <Link to="/login" style={{ color: '#6C5DD3', fontWeight: 600, textDecoration: 'none' }}>
               sign in to your existing account
             </Link>
           </p>
@@ -100,19 +100,19 @@ const Register = () => {
                   socialButtonsPlacement: 'top',
                 },
                 variables: {
-                  colorPrimary: '#6366f1',
-                  colorBackground: '#111726',
-                  colorText: '#f1f5f9',
-                  colorInputBackground: '#171f35',
-                  colorInputText: '#ffffff',
-                  colorTextSecondary: '#94a3b8',
+                  colorPrimary: '#6C5DD3',
+                  colorBackground: '#FFFFFF',
+                  colorText: '#1E1E2D',
+                  colorInputBackground: '#FFFFFF',
+                  colorInputText: '#1E1E2D',
+                  colorTextSecondary: '#5E5E72',
                   borderRadius: '10px',
                   fontFamily: 'Inter, system-ui, sans-serif',
                 },
                 elements: {
                   card: 'shadow-card-lg rounded-2xl',
                   headerTitle: 'font-extrabold',
-                  socialButtonsBlockButton: 'border-white/10 hover:bg-white/5',
+                  socialButtonsBlockButton: 'border-black/10 hover:bg-black/5',
                   formFieldInput: 'focus:ring-primary-500/30',
                   footerActionLink: 'font-bold',
                 },
@@ -131,11 +131,11 @@ const Register = () => {
             <div style={{
               display: 'flex', gap: '0.625rem', alignItems: 'flex-start',
               padding: '0.75rem', borderRadius: '9px', marginBottom: '1.5rem',
-              background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.15)',
+              background: 'rgba(217,119,6,0.06)', border: '1px solid rgba(217,119,6,0.15)',
             }}>
-              <AlertCircle size={15} style={{ color: '#fbbf24', flexShrink: 0, marginTop: '1px' }} />
+              <AlertCircle size={15} style={{ color: '#d97706', flexShrink: 0, marginTop: '1px' }} />
               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                <strong style={{ color: '#fbbf24' }}>Developer Mode:</strong> Add <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>VITE_CLERK_PUBLISHABLE_KEY</code> to enable Clerk auth.
+                <strong style={{ color: '#d97706' }}>Developer Mode:</strong> Add <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>VITE_CLERK_PUBLISHABLE_KEY</code> to enable Clerk auth.
               </p>
             </div>
 

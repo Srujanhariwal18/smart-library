@@ -38,7 +38,7 @@ const StudentWishlist = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Heart size={22} style={{ color: '#fb7185', fill: '#fb7185' }} />
+          <Heart size={22} style={{ color: '#e11d48', fill: '#e11d48' }} />
           My Wishlist
         </h1>
         <p className="page-subtitle">Your saved library catalog entries for quick access and tracking.</p>
@@ -71,10 +71,10 @@ const StudentWishlist = () => {
                 <img
                   src={coverUrl} alt={book.title}
                   onError={e => { e.target.src = getCoverUrl(null); }}
-                  style={{ width: '54px', height: '68px', objectFit: 'cover', borderRadius: '7px', background: '#060a12', flexShrink: 0, border: '1px solid var(--border)' }}
+                  style={{ width: '54px', height: '68px', objectFit: 'cover', borderRadius: '7px', background: 'var(--bg-hover)', flexShrink: 0, border: '1px solid var(--border)' }}
                 />
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#818cf8', display: 'block', marginBottom: '0.2rem' }}>
+                  <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#6C5DD3', display: 'block', marginBottom: '0.2rem' }}>
                     {book.category_name}
                   </span>
                   <h3 style={{ fontWeight: 700, fontSize: '0.8375rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '0.15rem' }}>
@@ -87,9 +87,9 @@ const StudentWishlist = () => {
                     <button
                       onClick={e => handleRemove(e, book.id)}
                       className="btn-danger"
-                      style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.2rem 0.5rem', borderRadius: '5px', fontSize: '0.7rem', fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', color: '#fb7185', transition: 'color 0.15s' }}
-                      onMouseEnter={e => { e.currentTarget.style.color = '#f43f5e'; }}
-                      onMouseLeave={e => { e.currentTarget.style.color = '#fb7185'; }}
+                      style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.2rem 0.5rem', borderRadius: '5px', fontSize: '0.7rem', fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', color: '#e11d48', transition: 'color 0.15s' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#be123c'; }}
+                      onMouseLeave={e => { e.currentTarget.style.color = '#e11d48'; }}
                     >
                       <Trash2 size={11} /> Remove
                     </button>
