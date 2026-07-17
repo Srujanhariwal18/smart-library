@@ -55,7 +55,7 @@ const MonthlyBorrowTrend = ({ data }) => {
   return (
     <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 2' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-        <TrendingUp size={15} style={{ color: '#6C5DD3' }} />
+        <TrendingUp size={15} style={{ color: 'var(--accent)' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           Monthly Borrow Trend (Last 12 Months)
         </h3>
@@ -117,7 +117,7 @@ const TopBorrowedBooks = ({ data }) => {
   return (
     <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 3' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-        <BookMarked size={15} style={{ color: '#7C3AED' }} />
+        <BookMarked size={15} style={{ color: 'var(--violet)' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           Top 10 Most Borrowed Books
         </h3>
@@ -161,7 +161,7 @@ const PeakHourHeatmap = ({ data }) => {
   return (
     <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 3' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-        <Clock size={15} style={{ color: '#10b981' }} />
+        <Clock size={15} style={{ color: 'var(--success)' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           Peak Borrow Hours Heatmap (Day × Hour)
         </h3>
@@ -195,7 +195,7 @@ const PeakHourHeatmap = ({ data }) => {
                       style={{
                         flex: 1, aspectRatio: '1/1', borderRadius: '2px',
                         background: getColor(count),
-                        border: '1px solid rgba(108,93,211,0.04)',
+                        border: '1px solid var(--border)',
                         transition: 'background 0.15s',
                       }}
                       title={`${day} ${hour}:00 — ${count} borrows`}
@@ -209,7 +209,7 @@ const PeakHourHeatmap = ({ data }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '12px', justifyContent: 'flex-end' }}>
               <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>Less</span>
               {['rgba(108, 93, 211, 0.02)', 'rgba(108, 93, 211, 0.15)', 'rgba(108, 93, 211, 0.35)', 'rgba(108, 93, 211, 0.55)', 'rgba(108, 93, 211, 0.75)', 'rgba(108, 93, 211, 0.95)'].map(bg => (
-                <div key={bg} style={{ width: '12px', height: '12px', borderRadius: '2px', background: bg, border: '1px solid rgba(108,93,211,0.08)' }} />
+                <div key={bg} style={{ width: '12px', height: '12px', borderRadius: '2px', background: bg, border: '1px solid var(--border)' }} />
               ))}
               <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>More</span>
             </div>
@@ -235,14 +235,14 @@ const AdvancedCharts = ({ analytics }) => {
 
         <div className="card" style={{ padding: '1.25rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.875rem' }}>
-            <TrendingUp size={15} style={{ color: '#10b981' }} />
+            <TrendingUp size={15} style={{ color: 'var(--success)' }} />
             <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Quick Stats</h3>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {[
-              { label: 'Peak Month', color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)', value: monthlyTrend.length > 0 ? monthlyTrend.reduce((a, b) => a.count > b.count ? a : b, { month: 'N/A' }).month : 'No data' },
-              { label: 'Most Borrowed', color: '#7C3AED', bg: 'rgba(124,58,237,0.08)', value: topBooks[0]?.title || 'No data', truncate: true },
-              { label: 'Avg Monthly Borrows', color: '#10b981', bg: 'rgba(16,185,129,0.08)', value: monthlyTrend.length > 0 ? Math.round(monthlyTrend.reduce((sum, d) => sum + d.count, 0) / monthlyTrend.length) : 0 },
+              { label: 'Peak Month', color: 'var(--accent)', bg: 'var(--accent-glow)', value: monthlyTrend.length > 0 ? monthlyTrend.reduce((a, b) => a.count > b.count ? a : b, { month: 'N/A' }).month : 'No data' },
+              { label: 'Most Borrowed', color: 'var(--violet)', bg: 'var(--violet-bg)', value: topBooks[0]?.title || 'No data', truncate: true },
+              { label: 'Avg Monthly Borrows', color: 'var(--success)', bg: 'var(--success-bg)', value: monthlyTrend.length > 0 ? Math.round(monthlyTrend.reduce((sum, d) => sum + d.count, 0) / monthlyTrend.length) : 0 },
             ].map(({ label, color, bg, value, truncate }) => (
               <div key={label} style={{ padding: '0.75rem', background: bg, borderRadius: '8px', border: `1px solid ${bg}` }}>
                 <p style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color }}>{label}</p>

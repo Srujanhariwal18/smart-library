@@ -231,7 +231,7 @@ const LibrarianBooks = () => {
       <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <FolderOpen size={22} style={{ color: '#6C5DD3' }} />
+            <FolderOpen size={22} style={{ color: 'var(--accent)' }} />
             Book Inventory Manager
           </h1>
           <p className="page-subtitle">Catalog new additions, edit publication details, upload PDFs, and check stock count.</p>
@@ -289,7 +289,7 @@ const LibrarianBooks = () => {
                     <h3 style={{ fontWeight: 700, fontSize: '0.8375rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '0.15rem' }}>{book.title}</h3>
                     <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>ISBN: {book.isbn}</p>
                     <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '1px' }}>Location: {book.location || 'N/A'}</p>
-                    <p style={{ fontSize: '0.725rem', color: '#6C5DD3', fontWeight: 700, marginTop: '4px' }}>
+                    <p style={{ fontSize: '0.725rem', color: 'var(--accent)', fontWeight: 700, marginTop: '4px' }}>
                       {book.available_copies} / {book.total_copies} Copies Available
                     </p>
                   </div>
@@ -302,26 +302,24 @@ const LibrarianBooks = () => {
                       title="Edit Book Details"
                     >
                       <Edit3 size={12} /> Edit
-                    </button>
-
-                    <button
+                    </button>                    <button
                       onClick={() => handleOpenEbookModal(book)}
                       className="btn btn-ghost"
-                      style={{ padding: '0.3rem 0.5rem', fontSize: '0.7rem', color: hasEbook ? '#10b981' : undefined }}
+                      style={{ padding: '0.3rem 0.5rem', fontSize: '0.7rem', color: hasEbook ? 'var(--success)' : undefined }}
                       title={hasEbook ? 'Update PDF E-book' : 'Upload PDF E-book'}
                     >
                       <FileText size={12} /> {hasEbook ? 'E-Book ✓' : 'E-Book +'}
                     </button>
-
+ 
                     <button
                       onClick={() => handleDelete(book.id)}
                       className="btn-danger-ghost"
                       style={{
                         padding: '0.3rem 0.5rem', fontSize: '0.7rem', borderRadius: '6px', background: 'none', border: 'none', cursor: 'pointer',
-                        color: '#e11d48', display: 'flex', alignItems: 'center', gap: '0.2rem', transition: 'all 0.15s'
+                        color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '0.2rem', transition: 'all 0.15s'
                       }}
-                      onMouseEnter={e => { e.currentTarget.style.color = '#e11d48'; e.currentTarget.style.background = 'rgba(225,29,72,0.08)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.color = '#e11d48'; e.currentTarget.style.background = 'none'; }}
+                      onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'var(--danger-bg)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'none'; }}
                       title="Delete Book"
                     >
                       <Trash2 size={12} />
@@ -395,7 +393,7 @@ const LibrarianBooks = () => {
                       className="btn"
                       style={{
                         padding: '0.5rem 0.75rem', flexShrink: 0,
-                        background: 'rgba(108,93,211,0.08)', color: '#6C5DD3', border: '1px solid rgba(108,93,211,0.15)',
+                        background: 'var(--accent-glow)', color: 'var(--accent)', border: '1px solid var(--border-md)',
                         cursor: lookingUp ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', fontWeight: 700
                       }}
                     >

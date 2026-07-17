@@ -114,7 +114,7 @@ const AdminUsers = () => {
       <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Users size={22} style={{ color: '#6C5DD3' }} />
+            <Users size={22} style={{ color: 'var(--accent)' }} />
             User Credentials Directory
           </h1>
           <p className="page-subtitle">Add staff or student accounts, toggle suspensions, and manage system clearance levels.</p>
@@ -161,16 +161,16 @@ const AdminUsers = () => {
                           style={{
                             display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
                             padding: '3px 10px', borderRadius: '9999px', fontSize: '0.7rem', fontWeight: 700,
-                            background: active ? 'rgba(16,185,129,0.08)' : 'rgba(225,29,72,0.08)',
-                            color: active ? '#10b981' : '#e11d48',
-                            border: `1px solid ${active ? 'rgba(16,185,129,0.15)' : 'rgba(225,29,72,0.15)'}`,
+                            background: active ? 'var(--success-bg)' : 'var(--danger-bg)',
+                            color: active ? 'var(--success)' : 'var(--danger)',
+                            border: `1px solid ${active ? 'var(--success-border)' : 'var(--danger-border)'}`,
                             cursor: 'pointer', transition: 'all 0.15s',
                           }}
                           onMouseEnter={e => {
-                            e.currentTarget.style.background = active ? 'rgba(16,185,129,0.14)' : 'rgba(225,29,72,0.14)';
+                            e.currentTarget.style.background = active ? 'var(--success-border)' : 'var(--danger-border)';
                           }}
                           onMouseLeave={e => {
-                            e.currentTarget.style.background = active ? 'rgba(16,185,129,0.08)' : 'rgba(225,29,72,0.08)';
+                            e.currentTarget.style.background = active ? 'var(--success-bg)' : 'var(--danger-bg)';
                           }}
                         >
                           {active ? <CheckCircle size={11} /> : <ShieldAlert size={11} />}
@@ -191,10 +191,10 @@ const AdminUsers = () => {
                             className="btn-danger-ghost"
                             style={{
                               width: '28px', height: '28px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              background: 'none', border: 'none', cursor: 'pointer', color: '#e11d48', transition: 'all 0.15s'
+                              background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', transition: 'all 0.15s'
                             }}
-                            onMouseEnter={e => { e.currentTarget.style.color = '#e11d48'; e.currentTarget.style.background = 'rgba(225,29,72,0.08)'; }}
-                            onMouseLeave={e => { e.currentTarget.style.color = '#e11d48'; e.currentTarget.style.background = 'none'; }}
+                            onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'var(--danger-bg)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'none'; }}
                             title="Delete Account"
                           >
                             <Trash2 size={12} />

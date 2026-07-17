@@ -49,7 +49,7 @@ const StudentReservations = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Calendar size={22} style={{ color: '#6C5DD3' }} />
+          <Calendar size={22} style={{ color: 'var(--accent)' }} />
           Reservations Queue
         </h1>
         <p className="page-subtitle">Track books you reserved while they were unavailable and monitor your waitlist position.</p>
@@ -95,7 +95,7 @@ const StudentReservations = () => {
                         </div>
                       </td>
                       <td>{new Date(r.reservation_date).toLocaleDateString()}</td>
-                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? '#d97706' : 'var(--text-muted)' }}>
+                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? 'var(--warning)' : 'var(--text-muted)' }}>
                         {r.status === 'pending' ? `#${r.waitlist_position}` : '—'}
                       </td>
                       <td><ResvStatusBadge status={r.status} /></td>

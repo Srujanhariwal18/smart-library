@@ -22,11 +22,11 @@ const addDismissed = (id) => {
 };
 
 const ROLE_ACCENT = {
-  all:       { color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)',  border: 'rgba(108,93,211,0.18)',  stripe: '#6C5DD3' },
-  student:   { color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)',  border: 'rgba(108,93,211,0.18)',  stripe: '#6C5DD3' },
-  teacher:   { color: '#7C3AED', bg: 'rgba(124,58,237,0.08)',  border: 'rgba(124,58,237,0.18)',  stripe: '#7C3AED' },
-  librarian: { color: '#10B981', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.18)',  stripe: '#10B981' },
-  admin:     { color: '#D97706', bg: 'rgba(217,119,6,0.08)',   border: 'rgba(217,119,6,0.18)',   stripe: '#D97706' },
+  all:       { color: 'var(--accent)', bg: 'var(--accent-glow)',  border: 'var(--border-md)',  stripe: 'var(--accent)' },
+  student:   { color: 'var(--accent)', bg: 'var(--accent-glow)',  border: 'var(--border-md)',  stripe: 'var(--accent)' },
+  teacher:   { color: 'var(--violet)', bg: 'var(--violet-bg)',  border: 'var(--violet-border)',  stripe: 'var(--violet)' },
+  librarian: { color: 'var(--success)', bg: 'var(--success-bg)',  border: 'var(--success-border)',  stripe: 'var(--success)' },
+  admin:     { color: 'var(--warning)', bg: 'var(--warning-bg)',   border: 'var(--warning-border)',   stripe: 'var(--warning)' },
 };
 
 const AnnouncementBanner = () => {

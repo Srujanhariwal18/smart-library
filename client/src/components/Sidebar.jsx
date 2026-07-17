@@ -10,10 +10,10 @@ import {
 import { UserButton } from '@clerk/clerk-react';
 
 const ROLE_COLORS = {
-  student:   { bg: 'rgba(108,93,211,0.08)',  text: '#6C5DD3', border: 'rgba(108,93,211,0.15)' },
-  teacher:   { bg: 'rgba(124,58,237,0.08)',  text: '#7C3AED', border: 'rgba(124,58,237,0.15)' },
-  librarian: { bg: 'rgba(16,185,129,0.08)',  text: '#10B981', border: 'rgba(16,185,129,0.15)' },
-  admin:     { bg: 'rgba(217,119,6,0.08)',   text: '#D97706', border: 'rgba(217,119,6,0.15)'  },
+  student:   { bg: 'var(--accent-glow)',  text: 'var(--accent)', border: 'var(--border-md)' },
+  teacher:   { bg: 'var(--violet-bg)',  text: 'var(--violet)', border: 'var(--violet-border)' },
+  librarian: { bg: 'var(--success-bg)',  text: 'var(--success)', border: 'var(--success-border)' },
+  admin:     { bg: 'var(--warning-bg)',   text: 'var(--warning)', border: 'var(--warning-border)'  },
 };
 
 const NavLink = ({ to, icon: Icon, label }) => {
@@ -32,9 +32,9 @@ const NavLink = ({ to, icon: Icon, label }) => {
         fontWeight: active ? 600 : 500,
         transition: 'all 0.15s ease',
         textDecoration: 'none',
-        background: active ? 'rgba(108,93,211,0.08)' : 'transparent',
-        color: active ? '#6C5DD3' : 'var(--text-secondary)',
-        boxShadow: active ? 'inset 0 0 0 1px rgba(108,93,211,0.15)' : 'none',
+        background: active ? 'var(--accent-glow)' : 'transparent',
+        color: active ? 'var(--accent)' : 'var(--text-secondary)',
+        boxShadow: active ? 'inset 0 0 0 1px var(--border-md)' : 'none',
         position: 'relative',
       }}
       onMouseEnter={e => {
@@ -58,8 +58,8 @@ const NavLink = ({ to, icon: Icon, label }) => {
           height: '60%',
           width: '3px',
           borderRadius: '0 3px 3px 0',
-          background: '#6C5DD3',
-          boxShadow: '0 0 8px rgba(108,93,211,0.3)',
+          background: 'var(--accent)',
+          boxShadow: '0 0 8px var(--accent-glow)',
         }} />
       )}
       <Icon size={16} style={{ flexShrink: 0 }} />
@@ -101,7 +101,7 @@ const Sidebar = () => {
     <aside style={{
       width: '232px',
       flexShrink: 0,
-      background: '#FFFFFF',
+      background: 'var(--bg-surface)',
       borderRight: '1px solid var(--border)',
       display: 'flex',
       flexDirection: 'column',
@@ -121,13 +121,13 @@ const Sidebar = () => {
       }}>
         {/* SVG Logo Mark */}
         <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
-          <rect width="34" height="34" rx="9" fill="rgba(108,93,211,0.12)" />
-          <rect x="6" y="9" width="11" height="15" rx="2.5" fill="rgba(108,93,211,0.35)" />
-          <rect x="9" y="7" width="11" height="15" rx="2.5" fill="rgba(108,93,211,0.6)" />
-          <rect x="12" y="5" width="11" height="15" rx="2.5" fill="#6C5DD3" />
-          <rect x="15" y="9" width="5" height="1.2" rx="0.6" fill="rgba(255,255,255,0.7)" />
-          <rect x="15" y="12" width="6" height="1.2" rx="0.6" fill="rgba(255,255,255,0.7)" />
-          <rect x="15" y="15" width="4" height="1.2" rx="0.6" fill="rgba(255,255,255,0.7)" />
+          <rect width="34" height="34" rx="9" fill="var(--accent-glow)" />
+          <rect x="6" y="9" width="11" height="15" rx="2.5" fill="var(--accent)" fillOpacity={0.35} />
+          <rect x="9" y="7" width="11" height="15" rx="2.5" fill="var(--accent)" fillOpacity={0.6} />
+          <rect x="12" y="5" width="11" height="15" rx="2.5" fill="var(--accent)" />
+          <rect x="15" y="9" width="5" height="1.2" rx="0.6" fill="var(--bg-surface)" fillOpacity={0.7} />
+          <rect x="15" y="12" width="6" height="1.2" rx="0.6" fill="var(--bg-surface)" fillOpacity={0.7} />
+          <rect x="15" y="15" width="4" height="1.2" rx="0.6" fill="var(--bg-surface)" fillOpacity={0.7} />
         </svg>
         <div>
           <div style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.2 }}>
@@ -156,15 +156,15 @@ const Sidebar = () => {
               width: '34px',
               height: '34px',
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #5849be, #6C5DD3)',
+              background: 'linear-gradient(135deg, var(--accent-hover), var(--accent))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 800,
               fontSize: '0.875rem',
-              color: '#fff',
+              color: 'var(--bg-surface)',
               flexShrink: 0,
-              boxShadow: '0 0 0 2px rgba(108,93,211,0.2)',
+              boxShadow: '0 0 0 2px var(--accent-glow)',
             }}>
               {user.name?.charAt(0)?.toUpperCase()}
             </div>
@@ -214,14 +214,14 @@ const Sidebar = () => {
               fontSize: '0.7rem',
               fontWeight: 700,
               textAlign: 'center',
-              background: 'rgba(108,93,211,0.08)',
-              color: '#6C5DD3',
-              border: '1px solid rgba(108,93,211,0.15)',
+              background: 'var(--accent-glow)',
+              color: 'var(--accent)',
+              border: '1px solid var(--border-md)',
               cursor: 'pointer',
               transition: 'all 0.15s ease',
             }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(108,93,211,0.15)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(108,93,211,0.08)'; }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'var(--accent-glow)'; }}
           >
             {user.role === 'admin' ? '⇄ Switch to Librarian' : '⇄ Switch to Admin'}
           </button>
@@ -295,13 +295,13 @@ const Sidebar = () => {
             borderRadius: '8px',
             fontSize: '0.8375rem',
             fontWeight: 600,
-            color: '#e11d48',
+            color: 'var(--danger)',
             background: 'transparent',
             border: 'none',
             cursor: 'pointer',
             transition: 'background 0.15s ease',
           }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(225,29,72,0.08)'; }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--danger-bg)'; }}
           onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
         >
           <LogOut size={16} />

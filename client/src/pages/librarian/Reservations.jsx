@@ -51,7 +51,7 @@ const LibrarianReservations = () => {
       {/* Header */}
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Calendar size={22} style={{ color: '#6C5DD3' }} />
+          <Calendar size={22} style={{ color: 'var(--accent)' }} />
           Waitlist &amp; Reservations Queue
         </h1>
         <p className="page-subtitle">Track reservations requested by students for checked-out books and monitor queue positions.</p>
@@ -102,7 +102,7 @@ const LibrarianReservations = () => {
                         </div>
                       </td>
                       <td>{new Date(r.reservation_date).toLocaleDateString()}</td>
-                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? '#d97706' : 'var(--text-muted)' }}>
+                      <td style={{ fontWeight: 700, color: r.status === 'pending' ? 'var(--warning)' : 'var(--text-muted)' }}>
                         {r.status === 'pending' ? `#${r.waitlist_position}` : '—'}
                       </td>
                       <td><ResvStatusBadge status={r.status} /></td>
@@ -117,7 +117,7 @@ const LibrarianReservations = () => {
                             {cancellingId === r.id ? <span className="spinner-sm" /> : <><Trash2 size={11} /> Cancel</>}
                           </button>
                         ) : (
-                          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', fontSize: '0.75rem', color: '#10b981', fontWeight: 700 }}>
+                          <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--success)', fontWeight: 700 }}>
                             <CheckCircle size={13} /> Completed
                           </span>
                         )}

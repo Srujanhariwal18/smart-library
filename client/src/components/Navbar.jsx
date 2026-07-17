@@ -186,9 +186,9 @@ const Navbar = () => {
                 onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
               >
                 {item.type === 'book' ? (
-                  <BookOpen size={14} style={{ color: '#6C5DD3', flexShrink: 0 }} />
+                  <BookOpen size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
                 ) : (
-                  <User size={14} style={{ color: '#d97706', flexShrink: 0 }} />
+                  <User size={14} style={{ color: 'var(--warning)', flexShrink: 0 }} />
                 )}
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -250,12 +250,12 @@ const Navbar = () => {
                 top: '3px', right: '3px',
                 width: '16px', height: '16px',
                 borderRadius: '50%',
-                background: '#e11d48',
-                color: '#fff',
+                background: 'var(--danger)',
+                color: 'var(--bg-surface)',
                 fontWeight: 800,
                 fontSize: '9px',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '2px solid #FFFFFF',
+                border: '2px solid var(--bg-surface)',
               }}>
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
@@ -295,7 +295,7 @@ const Navbar = () => {
                   {unreadCount > 0 && (
                     <span style={{
                       padding: '1px 6px', borderRadius: '9999px',
-                      background: 'rgba(108,93,211,0.08)', color: '#6C5DD3',
+                      background: 'var(--accent-glow)', color: 'var(--accent)',
                       fontSize: '0.625rem', fontWeight: 700,
                     }}>
                       {unreadCount}
@@ -307,7 +307,7 @@ const Navbar = () => {
                     onClick={markAllAsRead}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '0.3rem',
-                      fontSize: '0.7rem', fontWeight: 700, color: '#6C5DD3',
+                      fontSize: '0.7rem', fontWeight: 700, color: 'var(--accent)',
                       background: 'none', border: 'none', cursor: 'pointer',
                     }}
                   >
@@ -332,12 +332,12 @@ const Navbar = () => {
                         padding: '0.75rem 1rem',
                         borderBottom: '1px solid var(--border)',
                         cursor: n.is_read === 0 ? 'pointer' : 'default',
-                        background: n.is_read === 0 ? 'rgba(108,93,211,0.04)' : 'transparent',
-                        borderLeft: n.is_read === 0 ? '3px solid rgba(108,93,211,0.5)' : '3px solid transparent',
+                        background: n.is_read === 0 ? 'var(--accent-glow)' : 'transparent',
+                        borderLeft: n.is_read === 0 ? '3px solid var(--accent)' : '3px solid transparent',
                         transition: 'background 0.15s',
                       }}
-                      onMouseEnter={e => { if (n.is_read === 0) e.currentTarget.style.background = 'rgba(108,93,211,0.08)'; }}
-                      onMouseLeave={e => { if (n.is_read === 0) e.currentTarget.style.background = 'rgba(108,93,211,0.04)'; }}
+                      onMouseEnter={e => { if (n.is_read === 0) e.currentTarget.style.background = 'var(--accent-glow)'; }}
+                      onMouseLeave={e => { if (n.is_read === 0) e.currentTarget.style.background = 'var(--accent-glow)'; }}
                     >
                       <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{n.message}</p>
                       <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)', display: 'block', marginTop: '0.25rem' }}>

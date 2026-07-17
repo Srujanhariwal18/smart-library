@@ -3,23 +3,37 @@
 
 /* ─── Design Tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --bg-base:      #E8E9F5;
+  --bg-base:      #EEF0FA;
   --bg-surface:   #FFFFFF;
-  --bg-elevated:  #FFFFFF;
-  --bg-hover:     #F3F3FA;
-  --border:       rgba(108, 93, 211, 0.08);
-  --border-md:    rgba(108, 93, 211, 0.14);
-  --border-strong:rgba(108, 93, 211, 0.22);
+  --bg-elevated:  #F7F7FD;
+  --bg-hover:     #F0F0FA;
+  --border:       rgba(30, 30, 45, 0.08);
+  --border-md:    rgba(30, 30, 45, 0.14);
+  --border-strong:rgba(30, 30, 45, 0.22);
   --accent:       #6C5DD3;
-  --accent-hover: #5849BE;
+  --accent-hover: #5B4DC4;
   --accent-glow:  rgba(108, 93, 211, 0.15);
   --text-primary: #1E1E2D;
-  --text-secondary:#5E5E72;
-  --text-muted:   #8E8E9F;
+  --text-secondary:#6E7191;
+  --text-muted:   #A0A3BD;
   --radius-card:  14px;
   --radius-btn:   10px;
-  --shadow-card:  0 4px 20px -2px rgba(108, 93, 211, 0.08), 0 2px 6px -1px rgba(108, 93, 211, 0.04);
-  --shadow-modal: 0 20px 40px -4px rgba(108, 93, 211, 0.16), 0 8px 16px -2px rgba(108, 93, 211, 0.08);
+  --shadow-card:  0 1px 2px rgba(30, 30, 45, 0.04), 0 4px 16px rgba(30, 30, 45, 0.06);
+  --shadow-modal: 0 20px 40px -4px rgba(30, 30, 45, 0.16), 0 8px 16px -2px rgba(30, 30, 45, 0.08);
+
+  /* Semantic status colors to eliminate inline hardcoded values */
+  --success:      #10B981;
+  --success-bg:   rgba(16, 185, 129, 0.08);
+  --success-border:rgba(16, 185, 129, 0.15);
+  --danger:       #E11D48;
+  --danger-bg:    rgba(244, 63, 94, 0.08);
+  --danger-border:rgba(244, 63, 94, 0.15);
+  --warning:      #D97706;
+  --warning-bg:   rgba(217, 119, 6, 0.08);
+  --warning-border:rgba(217, 119, 6, 0.15);
+  --violet:       #7C3AED;
+  --violet-bg:    rgba(124, 58, 237, 0.08);
+  --violet-border:rgba(124, 58, 237, 0.15);
 }
 
 /* ─── Base Layer ────────────────────────────────────────────────────────────── */
@@ -98,7 +112,7 @@
 }
 .card-hover:hover {
   border-color: var(--border-md);
-  box-shadow: 0 8px 30px -4px rgba(108, 93, 211, 0.12), 0 4px 12px -2px rgba(108, 93, 211, 0.06);
+  box-shadow: 0 8px 30px -4px rgba(30, 30, 45, 0.1), 0 4px 12px -2px rgba(30, 30, 45, 0.04);
   transform: translateY(-2px);
 }
 
@@ -149,18 +163,18 @@
 }
 
 .btn-danger {
-  background: rgba(244,63,94,0.08);
-  color: #f43f5e;
-  border: 1px solid rgba(244,63,94,0.15);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 .btn-danger:hover:not(:disabled) {
   background: rgba(244,63,94,0.14);
 }
 
 .btn-success {
-  background: rgba(16,185,129,0.08);
-  color: #10b981;
-  border: 1px solid rgba(16,185,129,0.15);
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
 }
 .btn-success:hover:not(:disabled) {
   background: rgba(16,185,129,0.14);
@@ -198,16 +212,16 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.badge-indigo  { background: rgba(108,93,211,0.08); color: #6C5DD3; border: 1px solid rgba(108,93,211,0.15); }
-.badge-emerald { background: rgba(16,185,129,0.08); color: #10b981; border: 1px solid rgba(16,185,129,0.15); }
-.badge-amber   { background: rgba(245,158,11,0.08); color: #d97706; border: 1px solid rgba(245,158,11,0.15); }
-.badge-rose    { background: rgba(244,63,94,0.08);  color: #e11d48; border: 1px solid rgba(244,63,94,0.15);  }
+.badge-indigo  { background: rgba(108,93,211,0.08); color: var(--accent); border: 1px solid rgba(108,93,211,0.15); }
+.badge-emerald { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+.badge-amber   { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+.badge-rose    { background: var(--danger-bg);  color: var(--danger); border: 1px solid var(--danger-border);  }
 .badge-slate   { background: rgba(94,94,114,0.08);  color: #5e5e72; border: 1px solid rgba(94,94,114,0.15);  }
-.badge-violet  { background: rgba(139,92,246,0.08); color: #7c3aed; border: 1px solid rgba(139,92,246,0.15); }
+.badge-violet  { background: var(--violet-bg); color: var(--violet); border: 1px solid var(--violet-border); }
 
 /* ─── Skeleton Loader ───────────────────────────────────────────────────────── */
 .skeleton {
-  background: linear-gradient(90deg, #F3F3FA 25%, #E8E9F5 50%, #F3F3FA 75%);
+  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--bg-base) 50%, var(--bg-hover) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
   border-radius: 6px;

@@ -69,7 +69,7 @@ const StudentHistory = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <History size={22} style={{ color: '#6C5DD3' }} />
+          <History size={22} style={{ color: 'var(--accent)' }} />
           Borrowing History
         </h1>
         <p className="page-subtitle">Track your borrowed books, upcoming due dates, fines, and renew items.</p>
@@ -122,7 +122,7 @@ const StudentHistory = () => {
                       <td>{b.status === 'pending_borrow' ? '—' : new Date(b.due_date).toLocaleDateString()}</td>
                       <td>{b.return_date ? new Date(b.return_date).toLocaleDateString() : '—'}</td>
                       <td><StatusBadge status={b.status} /></td>
-                      <td style={{ fontWeight: 700, color: b.fine_amount > 0 ? '#e11d48' : 'var(--text-muted)' }}>
+                      <td style={{ fontWeight: 700, color: b.fine_amount > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {b.fine_amount > 0 ? `$${b.fine_amount.toFixed(2)}` : '—'}
                       </td>
                       <td style={{ textAlign: 'center', minWidth: '140px' }}>
@@ -151,7 +151,7 @@ const StudentHistory = () => {
                               </button>
                             )}
                             {['borrowed', 'overdue'].includes(b.status) && b.renewal_count >= 2 && (
-                              <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.7rem', color: '#e11d48', fontWeight: 700 }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.7rem', color: 'var(--danger)', fontWeight: 700 }}>
                                 <AlertCircle size={11} /> Max Renewals
                               </span>
                             )}

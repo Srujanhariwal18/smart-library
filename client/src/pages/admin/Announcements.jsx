@@ -13,11 +13,11 @@ const ROLE_OPTIONS = [
 ];
 
 const ROLE_ACCENT = {
-  all:       { color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)',  border: 'rgba(108,93,211,0.18)'  },
-  student:   { color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)',  border: 'rgba(108,93,211,0.18)'  },
-  teacher:   { color: '#7C3AED', bg: 'rgba(124,58,237,0.08)',  border: 'rgba(124,58,237,0.18)' },
-  librarian: { color: '#10b981', bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.18)' },
-  admin:     { color: '#d97706', bg: 'rgba(217,119,6,0.08)',   border: 'rgba(217,119,6,0.18)'  },
+  all:       { color: 'var(--accent)', bg: 'var(--accent-glow)',  border: 'var(--border-md)'  },
+  student:   { color: 'var(--accent)', bg: 'var(--accent-glow)',  border: 'var(--border-md)'  },
+  teacher:   { color: 'var(--violet)', bg: 'var(--violet-bg)',  border: 'var(--violet-border)' },
+  librarian: { color: 'var(--success)', bg: 'var(--success-bg)',  border: 'var(--success-border)' },
+  admin:     { color: 'var(--warning)', bg: 'var(--warning-bg)',   border: 'var(--warning-border)'  },
 };
 
 const labelStyle = { display: 'block', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '0.375rem' };
@@ -94,7 +94,7 @@ const AdminAnnouncements = () => {
       <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Megaphone size={22} style={{ color: '#6C5DD3' }} />
+            <Megaphone size={22} style={{ color: 'var(--accent)' }} />
             In-App Announcements
           </h1>
           <p className="page-subtitle">Broadcast system alerts and updates. Message banners appear on targeted users' dashboards.</p>
@@ -110,7 +110,7 @@ const AdminAnnouncements = () => {
           <div className="modal-card" style={{ maxWidth: '440px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Megaphone size={15} style={{ color: '#6C5DD3' }} />
+                <Megaphone size={15} style={{ color: 'var(--accent)' }} />
                 <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Create Announcement</span>
               </div>
               <button onClick={() => setShowForm(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
@@ -192,7 +192,7 @@ const AdminAnnouncements = () => {
                       {aud}
                     </span>
                     {expired && (
-                      <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', padding: '2px 8px', borderRadius: '9999px', background: 'rgba(225,29,72,0.08)', color: '#e11d48' }}>
+                      <span style={{ fontSize: '0.625rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', padding: '2px 8px', borderRadius: '9999px', background: 'var(--danger-bg)', color: 'var(--danger)' }}>
                         Expired
                       </span>
                     )}
@@ -215,10 +215,10 @@ const AdminAnnouncements = () => {
                   className="btn-danger-ghost"
                   style={{
                     width: '32px', height: '32px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'none', border: 'none', cursor: 'pointer', color: '#e11d48', flexShrink: 0, transition: 'all 0.15s'
+                    background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', flexShrink: 0, transition: 'all 0.15s'
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.color = '#e11d48'; e.currentTarget.style.background = 'rgba(225,29,72,0.08)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = '#e11d48'; e.currentTarget.style.background = 'none'; }}
+                  onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'var(--danger-bg)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'none'; }}
                 >
                   {deletingId === a.id ? <span className="spinner-sm" /> : <Trash2 size={13} />}
                 </button>

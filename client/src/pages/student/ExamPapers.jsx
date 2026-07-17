@@ -51,7 +51,7 @@ const ExamPapers = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <GraduationCap size={22} style={{ color: '#6C5DD3' }} />
+          <GraduationCap size={22} style={{ color: 'var(--accent)' }} />
           Past Exam Paper Archive
         </h1>
         <p className="page-subtitle">Browse, filter, and download previous year question papers across all branches and subjects.</p>
@@ -79,7 +79,7 @@ const ExamPapers = () => {
         {hasFilters && (
           <button
             onClick={() => { setSearch(''); setBranch('All Branches'); setSubject('All Subjects'); setYear('All Years'); }}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', fontWeight: 700, color: '#e11d48', background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', fontWeight: 700, color: 'var(--danger)', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             <X size={12} /> Clear
           </button>
@@ -114,16 +114,16 @@ const ExamPapers = () => {
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.875rem' }}>
                 <div style={{
                   width: '40px', height: '40px', borderRadius: '10px', flexShrink: 0,
-                  background: 'rgba(108,93,211,0.08)', border: '1px solid rgba(108,93,211,0.15)',
+                  background: 'var(--accent-glow)', border: '1px solid var(--border-md)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <FileText size={18} style={{ color: '#6C5DD3' }} />
+                  <FileText size={18} style={{ color: 'var(--accent)' }} />
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <h3 style={{ fontWeight: 700, fontSize: '0.8375rem', color: 'var(--text-primary)', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                     {paper.title}
                   </h3>
-                  <p style={{ fontSize: '0.7rem', color: '#6C5DD3', fontWeight: 700, marginTop: '2px' }}>{paper.subject}</p>
+                  <p style={{ fontSize: '0.7rem', color: 'var(--accent)', fontWeight: 700, marginTop: '2px' }}>{paper.subject}</p>
                 </div>
               </div>
 

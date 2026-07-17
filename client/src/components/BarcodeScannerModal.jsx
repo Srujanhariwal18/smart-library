@@ -77,7 +77,7 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
               background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <ScanLine size={16} style={{ color: '#818cf8' }} />
+              <ScanLine size={16} style={{ color: 'var(--accent)' }} />
             </div>
             <div>
               <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>ISBN Barcode Scanner</h3>
@@ -105,7 +105,7 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
             position: 'relative',
             borderRadius: '12px',
             overflow: 'hidden',
-            background: '#000',
+            background: 'var(--text-primary)',
             aspectRatio: '16/9',
             marginBottom: '1rem',
             border: '1px solid var(--border-md)',
@@ -113,8 +113,8 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
             {loading && (
               <div style={{
                 position: 'absolute', inset: 0,
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                gap: '0.75rem', background: '#060a12',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContents: 'center',
+                gap: '0.75rem', background: 'var(--bg-base)',
               }}>
                 <div className="spinner" />
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Starting camera…</p>
@@ -125,9 +125,9 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
               <div style={{
                 position: 'absolute', inset: 0,
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                gap: '0.5rem', padding: '1.5rem', background: '#060a12', textAlign: 'center',
+                gap: '0.5rem', padding: '1.5rem', background: 'var(--bg-base)', textAlign: 'center',
               }}>
-                <AlertCircle size={28} style={{ color: '#fb7185' }} />
+                <AlertCircle size={28} style={{ color: 'var(--danger)' }} />
                 <p style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-primary)' }}>{error}</p>
                 <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Try granting camera access in browser settings.</p>
               </div>
@@ -162,7 +162,7 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
                       borderLeftWidth: corner.borderLeft ? '2px' : 0,
                       borderRightWidth: corner.borderRight ? '2px' : 0,
                       borderStyle: 'solid',
-                      borderColor: '#6366f1',
+                      borderColor: 'var(--accent)',
                       borderRadius: corner.borderTop && corner.borderLeft ? '4px 0 0 0'
                         : corner.borderTop && corner.borderRight ? '0 4px 0 0'
                         : corner.borderBottom && corner.borderLeft ? '0 0 0 4px'
@@ -172,8 +172,8 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
                   {/* Scan line */}
                   <div style={{
                     position: 'absolute', left: '4px', right: '4px', top: '50%',
-                    height: '1.5px', background: 'rgba(99,102,241,0.7)',
-                    boxShadow: '0 0 8px rgba(99,102,241,0.5)',
+                    height: '1.5px', background: 'var(--accent)',
+                    boxShadow: '0 0 8px var(--accent-glow)',
                     animation: 'pulseRing 1.5s ease-in-out infinite',
                   }} />
                 </div>

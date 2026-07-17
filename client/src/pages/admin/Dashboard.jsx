@@ -138,7 +138,7 @@ const AdminDashboard = () => {
       {/* Title */}
       <div>
         <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <BarChart3 size={22} style={{ color: '#6C5DD3' }} />
+          <BarChart3 size={22} style={{ color: 'var(--accent)' }} />
           Live Analytics Dashboard
         </h1>
         <p className="page-subtitle">Real-time metrics, active borrows tracking, library collection value, and recent user actions.</p>
@@ -147,10 +147,10 @@ const AdminDashboard = () => {
       {/* Stats Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
         {[
-          { label: 'Total Books', value: stats.totalBooks, icon: BookOpen, color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)', border: 'rgba(108,93,211,0.15)' },
-          { label: 'Active Checked Out', value: stats.activeBorrows, icon: Layers, color: '#6C5DD3', bg: 'rgba(108,93,211,0.08)', border: 'rgba(108,93,211,0.15)' },
-          { label: 'Fines Issued', value: `$${stats.finesCollected.toFixed(2)}`, icon: DollarSign, color: '#e11d48', bg: 'rgba(225,29,72,0.08)', border: 'rgba(225,29,72,0.15)' },
-          { label: 'Registered Users', value: stats.registeredUsers, icon: Users, color: '#10b981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.15)' },
+          { label: 'Total Books', value: stats.totalBooks, icon: BookOpen, color: 'var(--accent)', bg: 'var(--accent-glow)', border: 'var(--border-md)' },
+          { label: 'Active Checked Out', value: stats.activeBorrows, icon: Layers, color: 'var(--accent)', bg: 'var(--accent-glow)', border: 'var(--border-md)' },
+          { label: 'Fines Issued', value: `$${stats.finesCollected.toFixed(2)}`, icon: DollarSign, color: 'var(--danger)', bg: 'var(--danger-bg)', border: 'var(--danger-border)' },
+          { label: 'Registered Users', value: stats.registeredUsers, icon: Users, color: 'var(--success)', bg: 'var(--success-bg)', border: 'var(--success-border)' },
         ].map(({ label, value, icon: Icon, color, bg, border }) => (
           <div key={label} className="card" style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
             <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: bg, border: `1px solid ${border}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -230,7 +230,7 @@ const AdminDashboard = () => {
       {/* Recent Activity Log */}
       <div className="card" style={{ overflow: 'hidden' }}>
         <div style={{ padding: '0.875rem 1rem', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Activity size={15} style={{ color: '#6C5DD3' }} />
+          <Activity size={15} style={{ color: 'var(--accent)' }} />
           <h3 style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Recent User Actions</h3>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
