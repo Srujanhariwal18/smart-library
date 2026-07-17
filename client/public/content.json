@@ -1,0 +1,30 @@
+{
+  "stats": {
+    "booksCataloged": {
+      "value": "10k+",
+      "label": "Books Cataloged"
+    },
+    "activeBorrowers": {
+      "value": "500+",
+      "label": "Active Borrowers"
+    },
+    "catalogAccuracy": {
+      "value": "99.8%",
+      "label": "Catalog Accuracy"
+    }
+  },
+  "trustedBy": [
+    {
+      "name": "Linda Hayes",
+      "role": "Head Librarian, Central College",
+      "initials": "LH",
+      "quote": "The automated catalog lookup has saved our staff countless hours. We scan the book's ISBN code and everything else fills automatically."
+    },
+    {
+      "name": "Marcus Kincaid",
+      "role": "IT Director, Tech Institute",
+      "initials": "MK",
+      "quote": "Managing teacher checkout requests and student waitlist queues is completely transparent. The weekly heatmap analysis is a fantastic admin tool."
+    }
+  ]
+}

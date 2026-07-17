@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Library - Landing Page Editor</title>
+  <style>
+    :root {
+      --bg: #EEF0FA;
+      --surface: #FFFFFF;
+      --border: rgba(30, 30, 45, 0.12);
+      --primary: #6C5DD3;
+      --primary-hover: #5B4DC4;
+      --text: #1E1E2D;
+      --text-muted: #6E7191;
+      --danger: #e11d48;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(30, 30, 45, 0.05);
+      padding: 2rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 1.5rem 0 1rem 0;
+      color: var(--text);
+      border-left: 3px solid var(--primary);
+      padding-left: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(30, 30, 45, 0.05);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.05em;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.625rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      background: #F8F9FD;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      background: white;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: #FAFAFD;
+    }
+
+    .stat-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Testimonials Repeatable List */
+    .testimonial-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      background: #FAFAFD;
+      position: relative;
+    }
+
+    .testimonial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-num {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .preview-box {
+      background: #1E1E2D;
+      color: #A0A3BD;
+      padding: 1rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 1rem;
+    }
+
+    .actions-footer {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      background: var(--text);
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>Landing Page Content Editor</h1>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+          Configure statistics and testimonial card items for your static landing page.
+        </p>
+      </div>
+      <a href="/landing.html" class="btn btn-secondary" target="_blank">View Live Landing Page ↗</a>
+    </header>
+
+    <main>
+      <!-- Stats Configuration -->
+      <h2>Configure Statistics</h2>
+      <div id="stats-inputs-container">
+        <!-- Dynamic Stats form inputs -->
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-title">Books Cataloged</div>
+            <div class="form-group">
+              <label>Stat Value</label>
+              <input type="text" id="stat-books-val" placeholder="e.g. 10k+">
+            </div>
+            <div class="form-group">
+              <label>Stat Label</label>
+              <input type="text" id="stat-books-lbl" placeholder="e.g. Books Cataloged">
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-title">Active Borrowers</div>
+            <div class="form-group">
+              <label>Stat Value</label>
+              <input type="text" id="stat-borrowers-val" placeholder="e.g. 500+">
+            </div>
+            <div class="form-group">
+              <label>Stat Label</label>
+              <input type="text" id="stat-borrowers-lbl" placeholder="e.g. Active Borrowers">
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card" style="max-width: 50%;">
+          <div class="stat-title">Catalog Accuracy</div>
+          <div class="form-group">
+            <label>Stat Value</label>
+            <input type="text" id="stat-accuracy-val" placeholder="e.g. 99.8%">
+          </div>
+          <div class="form-group">
+            <label>Stat Label</label>
+            <input type="text" id="stat-accuracy-lbl" placeholder="e.g. Catalog Accuracy">
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonials Repeatable UI -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+        <h2>Testimonials Manager</h2>
+        <button class="btn btn-primary" id="add-testimonial-btn">+ Add Testimonial</button>
+      </div>
+      <div id="testimonials-list" style="margin-top: 1rem;">
+        <!-- Testimonial Form Items are generated here -->
+      </div>
+
+      <!-- JSON Preview -->
+      <h2>JSON File Output Preview</h2>
+      <pre class="preview-box" id="json-preview"></pre>
+      
+      <!-- Actions Footer -->
+      <div class="actions-footer">
+        <button class="btn btn-secondary" id="reset-btn" style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
+          Reset to Default
+        </button>
+        <button class="btn btn-primary" id="save-btn" style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
+          Save to LocalStorage
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let contentData = {
+      stats: {
+        booksCataloged: { value: "10k+", label: "Books Cataloged" },
+        activeBorrowers: { value: "500+", label: "Active Borrowers" },
+        catalogAccuracy: { value: "99.8%", label: "Catalog Accuracy" }
+      },
+      trustedBy: []
+    };
+
+    const testimonialsListContainer = document.getElementById('testimonials-list');
+    const jsonPreview = document.getElementById('json-preview');
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Load initial data
+    const localContent = localStorage.getItem('smartLibraryContent');
+    if (localContent) {
+      try {
+        contentData = JSON.parse(localContent);
+        loadFormValues();
+        updatePreview();
+      } catch (e) {
+        console.error('Error parsing local storage content:', e);
+        fetchDefault();
+      }
+    } else {
+      fetchDefault();
+    }
+
+    function fetchDefault() {
+      fetch('/content.json')
+        .then(res => {
+          if (!res.ok) throw new Error('Not found');
+          return res.json();
+        })
+        .then(data => {
+          contentData = data;
+          localStorage.setItem('smartLibraryContent', JSON.stringify(data));
+          loadFormValues();
+          updatePreview();
+        })
+        .catch(() => {
+          console.log('No content.json found. Starting with default template.');
+          loadFormValues();
+          updatePreview();
+        });
+    }
+
+    function loadFormValues() {
+      // Set stats inputs
+      if (contentData.stats.booksCataloged) {
+        document.getElementById('stat-books-val').value = contentData.stats.booksCataloged.value || '';
+        document.getElementById('stat-books-lbl').value = contentData.stats.booksCataloged.label || '';
+      }
+      if (contentData.stats.activeBorrowers) {
+        document.getElementById('stat-borrowers-val').value = contentData.stats.activeBorrowers.value || '';
+        document.getElementById('stat-borrowers-lbl').value = contentData.stats.activeBorrowers.label || '';
+      }
+      if (contentData.stats.catalogAccuracy) {
+        document.getElementById('stat-accuracy-val').value = contentData.stats.catalogAccuracy.value || '';
+        document.getElementById('stat-accuracy-lbl').value = contentData.stats.catalogAccuracy.label || '';
+      }
+
+      // Render testimonials repeatable list
+      testimonialsListContainer.innerHTML = '';
+      if (contentData.trustedBy && Array.isArray(contentData.trustedBy)) {
+        contentData.trustedBy.forEach((testimonial, index) => {
+          renderTestimonialItem(testimonial, index);
+        });
+      }
+    }
+
+    function renderTestimonialItem(item, index) {
+      const card = document.createElement('div');
+      card.className = 'testimonial-item';
+      card.dataset.index = index;
+      card.innerHTML = `
+        <div class="testimonial-header">
+          <span class="testimonial-num">Testimonial Entry #${index + 1}</span>
+          <button class="btn btn-danger remove-btn" type="button" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">Delete</button>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="input-name" value="${item.name || ''}" placeholder="e.g. Linda Hayes">
+          </div>
+          <div class="form-group">
+            <label>Role / Institution</label>
+            <input type="text" class="input-role" value="${item.role || ''}" placeholder="e.g. Head Librarian, Central College">
+          </div>
+        </div>
+        <div class="grid-2" style="grid-template-columns: 80px 1fr; margin-top: 0.5rem;">
+          <div class="form-group">
+            <label>Initials</label>
+            <input type="text" class="input-initials" value="${item.initials || ''}" placeholder="LH" maxlength="3">
+          </div>
+          <div class="form-group">
+            <label>Quote Content</label>
+            <textarea class="input-quote" rows="2" placeholder="Write testimonial details...">${item.quote || ''}</textarea>
+          </div>
+        </div>
+      `;
+
+      // Set change listeners
+      card.querySelectorAll('input, textarea').forEach(element => {
+        element.addEventListener('input', collectFormData);
+      });
+
+      // Remove button listener
+      card.querySelector('.remove-btn').addEventListener('click', () => {
+        card.remove();
+        collectFormData();
+      });
+
+      testimonialsListContainer.appendChild(card);
+    }
+
+    document.getElementById('add-testimonial-btn').addEventListener('click', () => {
+      const newItem = { name: '', role: '', initials: '', quote: '' };
+      contentData.trustedBy.push(newItem);
+      renderTestimonialItem(newItem, contentData.trustedBy.length - 1);
+      collectFormData();
+    });
+
+    function collectFormData() {
+      // Rebuild contentData.stats object
+      contentData.stats.booksCataloged.value = document.getElementById('stat-books-val').value;
+      contentData.stats.booksCataloged.label = document.getElementById('stat-books-lbl').value;
+      contentData.stats.activeBorrowers.value = document.getElementById('stat-borrowers-val').value;
+      contentData.stats.activeBorrowers.label = document.getElementById('stat-borrowers-lbl').value;
+      contentData.stats.catalogAccuracy.value = document.getElementById('stat-accuracy-val').value;
+      contentData.stats.catalogAccuracy.label = document.getElementById('stat-accuracy-lbl').value;
+
+      // Rebuild contentData.trustedBy array
+      const items = testimonialsListContainer.querySelectorAll('.testimonial-item');
+      contentData.trustedBy = Array.from(items).map(card => {
+        return {
+          name: card.querySelector('.input-name').value,
+          role: card.querySelector('.input-role').value,
+          initials: card.querySelector('.input-initials').value || card.querySelector('.input-name').value.split(' ').map(n => n[0]).join(''),
+          quote: card.querySelector('.input-quote').value
+        };
+      });
+
+      updatePreview();
+    }
+
+    // Set change listeners for stats inputs
+    document.querySelectorAll('#stats-inputs-container input').forEach(input => {
+      input.addEventListener('input', collectFormData);
+    });
+
+    function updatePreview() {
+      jsonPreview.textContent = JSON.stringify(contentData, null, 2);
+    }
+
+    // Save button click
+    document.getElementById('save-btn').addEventListener('click', () => {
+      collectFormData();
+      localStorage.setItem('smartLibraryContent', JSON.stringify(contentData));
+      showToast('Content saved to localStorage! (Reload the landing page to see updates)');
+    });
+
+    // Reset button click
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!confirm('Are you sure you want to reset all configurations to their original defaults?')) return;
+      
+      fetch('/content.json')
+        .then(res => {
+          if (!res.ok) throw new Error('Not found');
+          return res.json();
+        })
+        .then(data => {
+          contentData = data;
+          localStorage.setItem('smartLibraryContent', JSON.stringify(data));
+          loadFormValues();
+          updatePreview();
+          showToast('Reset to default template! (Reload the landing page to see updates)');
+        })
+        .catch(err => {
+          showToast('Failed to fetch default content.json template');
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Library - Advanced Library Management System</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Design Tokens */
+    :root {
+      --bg-base: #EEF0FA;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F7F7FD;
+      --bg-hover: #F0F0FA;
+      --border: rgba(30,30,45,0.08);
+      --border-md: rgba(30,30,45,0.14);
+      --accent: #6C5DD3;
+      --accent-hover: #5B4DC4;
+      --accent-glow: rgba(108,93,211,0.06);
+      --text-primary: #1E1E2D;
+      --text-secondary: #6E7191;
+      --text-muted: #A0A3BD;
+      --shadow-card: 0 1px 2px rgba(30,30,45,0.04), 0 4px 16px rgba(30,30,45,0.06);
+      --shadow-modal: 0 8px 32px rgba(30,30,45,0.08);
+    }
+
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+    }
+
+    body {
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Sora', sans-serif;
+      color: var(--text-primary);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s ease;
+    }
+
+    /* Layout Containers */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Navbar */
+    .navbar-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .navbar-wrapper.scrolled {
+      box-shadow: var(--shadow-card);
+      background: var(--bg-surface);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      border-radius: 99px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-md);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      border: 2px solid #FFFFFF;
+      background: transparent;
+      color: #FFFFFF;
+    }
+
+    .btn-outline:hover {
+      background: #FFFFFF;
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: 180px 0 100px 0;
+      background: linear-gradient(135deg, var(--bg-base) 0%, #F7F5FF 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      top: -10%;
+      right: -10%;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      width: fit-content;
+      border: 1px solid rgba(108,93,211,0.15);
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+    }
+
+    .hero-text {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Trust Bar */
+    .trust-bar {
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: 'Sora', sans-serif;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-lbl {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* Features Section */
+    .features-section {
+      padding: 100px 0;
+      background: var(--bg-elevated);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 4.5rem auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 2.25rem;
+      letter-spacing: -0.025em;
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.25rem 2rem;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-card);
+      border-color: var(--border-md);
+    }
+
+    .feature-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(108,93,211,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .feature-card h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .feature-card p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* How It Works Section */
+    .how-section {
+      padding: 100px 0;
+      background: var(--bg-surface);
+    }
+
+    .how-timeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3rem;
+      position: relative;
+      margin-top: 2rem;
+    }
+
+    .how-timeline::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: var(--border-md);
+      z-index: 1;
+    }
+
+    .how-step {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-number {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .how-step h3 {
+      font-size: 1.125rem;
+    }
+
+    .how-step p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      max-width: 280px;
+    }
+
+    /* Testimonials */
+    .testimonials-section {
+      padding: 100px 0;
+      background: var(--bg-elevated);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .testimonial-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quote {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--accent);
+      border: 1px solid var(--border-md);
+      font-size: 0.875rem;
+    }
+
+    .author-meta h4 {
+      font-size: 0.875rem;
+    }
+
+    .author-meta p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* CTA Banner */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: #FFFFFF;
+      padding: 6rem 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-banner h2 {
+      color: #FFFFFF;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      letter-spacing: -0.025em;
+    }
+
+    .cta-banner p {
+      font-size: 1.05rem;
+      max-width: 500px;
+      margin: 0 auto 2.25rem auto;
+      opacity: 0.9;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 5rem 0 3rem 0;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .footer-tagline {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      max-width: 280px;
+    }
+
+    .footer-col h4 {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .footer-link {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .footer-link:hover {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .copyright {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .social-icon {
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .social-icon:hover {
+      color: var(--accent);
+    }
+
+    /* Animations (Fade in on scroll) */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Responsive Layout Styles */
+    @media (max-width: 968px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+      }
+      
+      .hero-tag {
+        margin: 0 auto;
+      }
+
+      .hero-actions {
+        justify-content: center;
+      }
+
+      .hero-text {
+        margin: 0 auto;
+      }
+
+      .how-timeline {
+        grid-template-columns: 1fr;
+        gap: 4rem;
+      }
+
+      .how-timeline::before {
+        display: none;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        padding: 1.5rem;
+        flex-direction: column;
+        gap: 1.25rem;
+        box-shadow: var(--shadow-card);
+      }
+
+      .nav-links.active {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <div class="navbar-wrapper" id="navbar">
+    <div class="container navbar">
+      <a href="#" class="brand">
+        <!-- Reusable stacked page/document SVG logo -->
+        <svg width="32" height="32" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="48" height="48" rx="14" fill="rgba(108,93,211,0.15)" />
+          <rect x="10" y="14" width="18" height="22" rx="3" fill="rgba(108,93,211,0.5)" />
+          <rect x="14" y="12" width="18" height="22" rx="3" fill="rgba(108,93,211,0.7)" />
+          <rect x="18" y="10" width="18" height="22" rx="3" fill="#6C5DD3" />
+          <rect x="22" y="16" width="8" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+          <rect x="22" y="20" width="10" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+          <rect x="22" y="24" width="6" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+        </svg>
+        Smart Library
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#how" class="nav-link">How it Works</a></li>
+        <li><a href="#testimonials" class="nav-link">Testimonials</a></li>
+        <li><a href="/login" class="btn btn-secondary">Sign In</a></li>
+      </ul>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content fade-in">
+        <span class="hero-tag">Next-Gen Library Solutions</span>
+        <h1 class="hero-title">Empower Your Campus with a <span>Smart Library</span> System</h1>
+        <p class="hero-text">A modern management experience with real-time analytics, dynamic user clearance levels, print-ready digital library passes, and camera barcode scanners.</p>
+        <div class="hero-actions">
+          <a href="/login" class="btn btn-primary">Get Started <i data-lucide="arrow-right"></i></a>
+          <a href="#features" class="btn btn-secondary">See how it works</a>
+        </div>
+      </div>
+      
+      <div class="hero-visual fade-in">
+        <!-- Modern dashboard graphic mockup -->
+        <svg width="400" height="320" viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ambient shadow glow background -->
+          <rect x="20" y="30" width="360" height="260" rx="20" fill="white" filter="drop-shadow(0px 20px 40px rgba(108, 93, 211, 0.12))" />
+          <rect x="20" y="30" width="360" height="260" rx="20" fill="white" stroke="#E6E8F4" stroke-width="1.5" />
+          
+          <!-- Mock Header -->
+          <rect x="20" y="30" width="360" height="48" rx="20" fill="#F7F7FD" />
+          <circle cx="44" cy="54" r="5" fill="#FF5F56" />
+          <circle cx="56" cy="54" r="5" fill="#FFBD2E" />
+          <circle cx="68" cy="54" r="5" fill="#27C93F" />
+          <rect x="96" y="47" width="120" height="14" rx="7" fill="rgba(30, 30, 45, 0.08)" />
+          
+          <!-- Mock Analytics Cards -->
+          <rect x="40" y="98" width="96" height="60" rx="10" fill="#F7F7FD" stroke="rgba(30, 30, 45, 0.06)" stroke-width="1" />
+          <rect x="52" y="110" width="40" height="8" rx="4" fill="rgba(108, 93, 211, 0.15)" />
+          <rect x="52" y="126" width="56" height="16" rx="4" fill="#6C5DD3" />
+          
+          <rect x="152" y="98" width="96" height="60" rx="10" fill="#F7F7FD" stroke="rgba(30, 30, 45, 0.06)" stroke-width="1" />
+          <rect x="164" y="110" width="40" height="8" rx="4" fill="rgba(16, 185, 129, 0.15)" />
+          <rect x="164" y="126" width="64" height="16" rx="4" fill="#10B981" />
+
+          <rect x="264" y="98" width="96" height="60" rx="10" fill="#F7F7FD" stroke="rgba(30, 30, 45, 0.06)" stroke-width="1" />
+          <rect x="276" y="110" width="40" height="8" rx="4" fill="rgba(217, 119, 6, 0.15)" />
+          <rect x="276" y="126" width="48" height="16" rx="4" fill="#D97706" />
+
+          <!-- Mock Chart element -->
+          <rect x="40" y="178" width="320" height="88" rx="12" fill="#F7F7FD" stroke="rgba(30, 30, 45, 0.06)" stroke-width="1" />
+          <path d="M60 238 L100 210 L140 220 L180 198 L220 214 L260 190 L300 206 L340 188" stroke="#6C5DD3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="340" cy="188" r="4" fill="#6C5DD3" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Bar -->
+  <div class="trust-bar">
+    <div class="container stats-row" id="stats-row">
+      <div class="stat-item fade-in">
+        <div class="stat-val">10k+</div>
+        <div class="stat-lbl">Books Cataloged</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-val">500+</div>
+        <div class="stat-lbl">Active Borrowers</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-val">99.8%</div>
+        <div class="stat-lbl">Catalog Accuracy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Grid -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-header fade-in">
+        <h2 class="section-title">Engineered for Academic Excellence</h2>
+        <p class="section-subtitle">Discover features built to automate daily campus administrative task cycles.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card fade-in">
+          <div class="feature-icon-wrapper"><i data-lucide="search"></i></div>
+          <h3>Smart Search</h3>
+          <p>Instantly browse academic publications and book inventories with customizable branch, year range, and rating filters.</p>
+        </div>
+        
+        <div class="feature-card fade-in">
+          <div class="feature-icon-wrapper"><i data-lucide="barcode"></i></div>
+          <h3>Automated Cataloging</h3>
+          <p>Scan ISBN barcodes using standard camera access. Auto-fill book titles, publication metadata, and covers instantly.</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="feature-icon-wrapper"><i data-lucide="users"></i></div>
+          <h3>Borrower Tracking</h3>
+          <p>Enforce roles limits. Dynamic student library pass with custom print layout and scan-ready personal QR codes.</p>
+        </div>
+
+        <div class="feature-card fade-in">
+          <div class="feature-icon-wrapper"><i data-lucide="line-chart"></i></div>
+          <h3>Analytics Dashboard</h3>
+          <p>Real-time visual monitoring. Review weekly checkout peaks heatmaps, monthly borrow rates, and database audit logs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-section" id="how">
+    <div class="container">
+      <div class="section-header fade-in">
+        <h2 class="section-title">Simple Circulation Lifecycle</h2>
+        <p class="section-subtitle">Automating library workflows for students, teachers, and administrators.</p>
+      </div>
+
+      <div class="how-timeline">
+        <div class="how-step fade-in">
+          <div class="step-number">1</div>
+          <h3>Find Publication</h3>
+          <p>Students browse the digital catalog. Click to download e-books or reserve books to enter the automated waitlist queue.</p>
+        </div>
+
+        <div class="how-step fade-in">
+          <div class="step-number">2</div>
+          <h3>Verify Identity</h3>
+          <p>Librarian accesses the circulation portal and scans the student's digital QR pass at the counter.</p>
+        </div>
+
+        <div class="how-step fade-in">
+          <div class="step-number">3</div>
+          <h3>Issue &amp; Track</h3>
+          <p>Book checkouts register instantly. Automated email alerts notify students before due dates to prevent overdue fines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="container">
+      <div class="section-header fade-in">
+        <h2 class="section-title">Trusted by Academic Staff</h2>
+        <p class="section-subtitle">See how our library solution has transformed administration at partner college campuses.</p>
+      </div>
+
+      <div class="testimonials-grid" id="testimonials-grid">
+        <div class="testimonial-card fade-in">
+          <p class="quote">"The automated catalog lookup has saved our staff countless hours. We scan the book's ISBN code and everything else fills automatically."</p>
+          <div class="author-info">
+            <div class="avatar">LH</div>
+            <div class="author-meta">
+              <h4>Linda Hayes</h4>
+              <p>Head Librarian, Central College</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card fade-in">
+          <p class="quote">"Managing teacher checkout requests and student waitlist queues is completely transparent. The weekly heatmap analysis is a fantastic admin tool."</p>
+          <div class="author-info">
+            <div class="avatar">MK</div>
+            <div class="author-meta">
+              <h4>Marcus Kincaid</h4>
+              <p>IT Director, Tech Institute</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="cta-banner">
+    <div class="container fade-in">
+      <h2>Modernize Your Library System Today</h2>
+      <p>Transform how catalog collections, teacher approvals, print passes, and analytics are handled.</p>
+      <a href="/login" class="btn btn-outline">Access Portal Dashboard <i data-lucide="arrow-right"></i></a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="brand">
+            <svg width="32" height="32" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="48" height="48" rx="14" fill="rgba(108,93,211,0.15)" />
+              <rect x="10" y="14" width="18" height="22" rx="3" fill="rgba(108,93,211,0.5)" />
+              <rect x="14" y="12" width="18" height="22" rx="3" fill="rgba(108,93,211,0.7)" />
+              <rect x="18" y="10" width="18" height="22" rx="3" fill="#6C5DD3" />
+              <rect x="22" y="16" width="8" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+              <rect x="22" y="20" width="10" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+              <rect x="22" y="24" width="6" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+            </svg>
+            Smart Library
+          </a>
+          <p class="footer-tagline">Advanced academic library cataloging, checkouts, and security analytics suite.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Portal</h4>
+          <ul class="footer-links">
+            <li><a href="/login" class="footer-link">Sign In</a></li>
+            <li><a href="/register" class="footer-link">Register Account</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Features</h4>
+          <ul class="footer-links">
+            <li><a href="#features" class="footer-link">Smart Search</a></li>
+            <li><a href="#features" class="footer-link">Auto Catalog</a></li>
+            <li><a href="#features" class="footer-link">Circulation logs</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul class="footer-links">
+            <li><a href="#" class="footer-link">Privacy Policy</a></li>
+            <li><a href="#" class="footer-link">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="copyright">&copy; 2026 Smart Library. All rights reserved. Created by Srujan Hariwal.</p>
+        <div class="social-links">
+          <a href="#" class="social-icon"><i data-lucide="github" size="18"></i></a>
+          <a href="#" class="social-icon"><i data-lucide="twitter" size="18"></i></a>
+          <a href="#" class="social-icon"><i data-lucide="linkedin" size="18"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile Hamburger Menu Toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    // Sticky Header Shadow on Scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Dynamic Content Fetch and Render with Fallback using localStorage
+    const statsContainer = document.getElementById('stats-row');
+    const testimonialsContainer = document.getElementById('testimonials-grid');
+
+    function renderStats(stats) {
+      if (!statsContainer) return;
+      statsContainer.innerHTML = '';
+      
+      const statsList = Object.values(stats);
+      statsList.forEach(stat => {
+        const item = document.createElement('div');
+        item.className = 'stat-item fade-in';
+        item.innerHTML = `
+          <div class="stat-val">${stat.value}</div>
+          <div class="stat-lbl">${stat.label}</div>
+        `;
+        statsContainer.appendChild(item);
+      });
+    }
+
+    function renderTestimonials(trustedBy) {
+      if (!testimonialsContainer) return;
+      testimonialsContainer.innerHTML = '';
+
+      trustedBy.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'testimonial-card fade-in';
+        card.innerHTML = `
+          <p class="quote">"${t.quote}"</p>
+          <div class="author-info">
+            <div class="avatar">${t.initials || t.name.split(' ').map(n => n[0]).join('')}</div>
+            <div class="author-meta">
+              <h4>${t.name}</h4>
+              <p>${t.role}</p>
+            </div>
+          </div>
+        `;
+        testimonialsContainer.appendChild(card);
+      });
+    }
+
+    function initializeObserver() {
+      // Re-run intersection observer on new elements
+      const animateElements = document.querySelectorAll('.fade-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1
+      });
+
+      animateElements.forEach(element => {
+        observer.observe(element);
+      });
+    }
+
+    function loadContent(data) {
+      if (data.stats) renderStats(data.stats);
+      if (data.trustedBy) renderTestimonials(data.trustedBy);
+      initializeObserver();
+      lucide.createIcons();
+    }
+
+    // Main entry point
+    const localContent = localStorage.getItem('smartLibraryContent');
+    if (localContent) {
+      try {
+        const parsed = JSON.parse(localContent);
+        loadContent(parsed);
+      } catch (e) {
+        console.error('Error parsing localStorage content:', e);
+        fetchDefaultAndLoad();
+      }
+    } else {
+      fetchDefaultAndLoad();
+    }
+
+    function fetchDefaultAndLoad() {
+      fetch('/content.json')
+        .then(res => {
+          if (!res.ok) throw new Error('Failed to load content.json');
+          return res.json();
+        })
+        .then(data => {
+          localStorage.setItem('smartLibraryContent', JSON.stringify(data));
+          loadContent(data);
+        })
+        .catch(err => {
+          console.warn('Using default fallback landing page content due to:', err);
+          initializeObserver();
+          lucide.createIcons();
+        });
+    }
+  </script>
+</body>
+</html>

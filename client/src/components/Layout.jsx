@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Sidebar from './Sidebar.jsx';
 import Navbar from './Navbar.jsx';
@@ -7,6 +7,7 @@ import AnnouncementBanner from './AnnouncementBanner.jsx';
 
 const Layout = () => {
   const { isAuthenticated, loading, pendingRolePick } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -42,6 +43,10 @@ const Layout = () => {
   }
 
   if (!isAuthenticated()) {
+    if (location.pathname === '/') {
+      window.location.href = '/landing.html';
+      return null;
+    }
     return <Navigate to="/login" replace />;
   }
 
