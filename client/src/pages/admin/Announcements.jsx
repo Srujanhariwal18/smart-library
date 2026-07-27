@@ -107,7 +107,7 @@ const AdminAnnouncements = () => {
       {/* Modal: Create Announcement */}
       {showForm && (
         <div className="modal-overlay">
-          <div className="modal-card" style={{ maxWidth: '440px' }}>
+          <div className="modal-card w-full max-w-[440px] mx-4 max-h-[90vh] overflow-y-auto">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Megaphone size={15} style={{ color: 'var(--accent)' }} />

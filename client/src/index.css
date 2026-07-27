@@ -34,6 +34,9 @@
   --violet:       #7C3AED;
   --violet-bg:    rgba(124, 58, 237, 0.08);
   --violet-border:rgba(124, 58, 237, 0.15);
+
+  /* ─── Wave background scene base colour ─── */
+  --bg-scene:     #0b0b14;
 }
 
 /* ─── Base Layer ────────────────────────────────────────────────────────────── */
@@ -54,6 +57,9 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Do NOT set overflow:hidden here — allow native page scroll */
+    position: relative;
+    z-index: 1;
   }
 }
 
@@ -395,4 +401,3 @@
   flex-direction: column !important;
   gap: 0.5rem !important;
 }
-

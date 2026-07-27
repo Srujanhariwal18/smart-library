@@ -109,9 +109,9 @@ const Profile = () => {
         <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>Manage your personal details, role, and account security.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1.25rem', alignItems: 'start' }}>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
         {/* Identity card */}
-        <div className="card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+        <div className="card md:col-span-1" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
           {/* Gradient top strip */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, var(--accent), var(--violet), var(--accent))' }} />
 
@@ -155,7 +155,7 @@ const Profile = () => {
         </div>
 
         {/* Right column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="md:col-span-2" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Edit form */}
           <div className="card" style={{ padding: '1.25rem' }}>
             <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
@@ -226,7 +226,7 @@ const Profile = () => {
           <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
             <TrendingUp size={15} style={{ color: 'var(--accent)' }} /> Reading Statistics
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.875rem' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {[
               { icon: BookOpen, label: 'Books Completed', value: readingStats.totalRead, bg: 'var(--accent-glow)', color: 'var(--accent)', border: 'var(--border-md)' },
               { icon: Layers, label: 'Favorite Genre', value: readingStats.favoriteGenre, bg: 'var(--violet-bg)', color: 'var(--violet)', border: 'var(--violet-border)', small: true },

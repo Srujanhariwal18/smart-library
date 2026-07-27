@@ -162,7 +162,7 @@ const AdminReports = () => {
 
       {/* Summary Cards */}
       {!loading && reportData.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', maxWidth: '480px' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg">
           <div className="card" style={{ padding: '0.875rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'var(--accent-glow)', border: '1px solid var(--border-md)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <ClipboardList size={16} style={{ color: 'var(--accent)' }} />

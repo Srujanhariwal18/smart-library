@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   BookOpen, History, Heart, Calendar,
   Settings, Users, BarChart3, ShieldAlert,
   FolderOpen, Bookmark, LogOut, ShieldCheck,
-  CreditCard, GraduationCap, Megaphone, ChevronRight
+  CreditCard, GraduationCap, Megaphone, ChevronRight, X
 } from 'lucide-react';
 import { UserButton } from '@clerk/clerk-react';
 
@@ -16,12 +16,13 @@ const ROLE_COLORS = {
   admin:     { bg: 'var(--warning-bg)',   text: 'var(--warning)', border: 'var(--warning-border)'  },
 };
 
-const NavLink = ({ to, icon: Icon, label }) => {
+const NavLink = ({ to, icon: Icon, label, onClick }) => {
   const location = useLocation();
   const active = location.pathname === to;
   return (
     <Link
       to={to}
+      onClick={onClick}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -89,27 +90,44 @@ const NavSection = ({ label, children }) => (
   </div>
 );
 
-const Sidebar = () => {
+const Sidebar = ({ mobileOpen, setMobileOpen }) => {
   const { user, logout, isClerk, switchRole } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (setMobileOpen) {
+      setMobileOpen(false);
+    }
+  }, [location.pathname]);
 
   if (!user) return null;
 
   const roleStyle = ROLE_COLORS[user.role] || ROLE_COLORS.student;
 
+  const closeMobile = () => {
+    if (setMobileOpen) setMobileOpen(false);
+  };
+
   return (
-    <aside style={{
-      width: '232px',
-      flexShrink: 0,
-      background: 'var(--bg-surface)',
-      borderRight: '1px solid var(--border)',
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100vh',
-      position: 'sticky',
-      top: 0,
-      overflowY: 'auto',
-    }}>
+    <>
+      {/* Mobile Drawer Overlay Backdrop */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity duration-200"
+          onClick={closeMobile}
+        />
+      )}
+
+      <aside
+        className={`
+          fixed inset-y-0 left-0 z-50 w-[240px] lg:w-[232px] flex-shrink-0 flex flex-col h-screen
+          bg-[var(--bg-surface)] border-r border-[var(--border)] overflow-y-auto
+          transition-transform duration-200 ease-in-out
+          lg:static lg:top-0 lg:z-auto lg:sticky
+          ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        `}
+      >
       {/* Brand Header */}
       <div style={{
         padding: '1.25rem 1.25rem 1rem',
@@ -309,7 +327,8 @@ const Sidebar = () => {
         </button>
       </div>
     </aside>
-  );
+  </>
+);
 };
 
 export default Sidebar;

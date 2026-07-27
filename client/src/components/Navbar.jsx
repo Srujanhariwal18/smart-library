@@ -4,9 +4,9 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import { useNotifications } from '../context/NotificationContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { apiGet } from '../utils/api.js';
-import { Sun, Moon, Bell, Search, CheckCheck, BookOpen, User, X } from 'lucide-react';
+import { Sun, Moon, Bell, Search, CheckCheck, BookOpen, User, X, Menu } from 'lucide-react';
 
-const Navbar = () => {
+const Navbar = ({ onToggleMobileMenu }) => {
   const { darkMode, toggleDarkMode, syncUserTheme } = useTheme();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const { user, logout } = useAuth();
@@ -80,7 +80,7 @@ const Navbar = () => {
   };
 
   return (
-    <header style={{
+    <header className="px-3 sm:px-6" style={{
       position: 'sticky',
       top: 0,
       zIndex: 40,
@@ -88,24 +88,33 @@ const Navbar = () => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: '0 1.5rem',
       background: 'rgba(255,255,255,0.85)',
       backdropFilter: 'blur(20px)',
       borderBottom: '1px solid var(--border)',
       flexShrink: 0,
     }}>
 
-      {/* Search */}
-      <form onSubmit={handleSearchSubmit} style={{ position: 'relative', width: '340px' }} ref={searchRef}>
-        <div style={{ position: 'relative' }}>
-          <Search size={15} style={{
-            position: 'absolute',
-            left: '0.75rem',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            color: 'var(--text-muted)',
-            pointerEvents: 'none',
-          }} />
+      {/* Left Section: Mobile Menu Toggle + Search */}
+      <div className="flex items-center gap-2 flex-1 max-w-[340px] sm:max-w-md">
+        <button
+          onClick={onToggleMobileMenu}
+          className="lg:hidden p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors shrink-0"
+          aria-label="Toggle navigation menu"
+        >
+          <Menu size={20} />
+        </button>
+
+        {/* Search */}
+        <form onSubmit={handleSearchSubmit} className="relative w-full" ref={searchRef}>
+          <div style={{ position: 'relative' }}>
+            <Search size={15} style={{
+              position: 'absolute',
+              left: '0.75rem',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--text-muted)',
+              pointerEvents: 'none',
+            }} />
           <input
             type="text"
             placeholder="Search books, authors, ISBN…"
@@ -203,6 +212,7 @@ const Navbar = () => {
           </div>
         )}
       </form>
+      </div>
 
       {/* Right Actions */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
@@ -264,11 +274,9 @@ const Navbar = () => {
 
           {/* Notifications Panel */}
           {showNotifications && (
-            <div style={{
+            <div className="w-[300px] sm:w-[340px] max-w-[calc(100vw-1.5rem)] right-0" style={{
               position: 'absolute',
               top: 'calc(100% + 8px)',
-              right: 0,
-              width: '320px',
               background: 'var(--bg-elevated)',
               border: '1px solid var(--border-md)',
               borderRadius: '12px',

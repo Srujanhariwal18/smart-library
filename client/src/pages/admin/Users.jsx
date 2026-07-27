@@ -213,7 +213,7 @@ const AdminUsers = () => {
       {/* Modal: Add/Edit User */}
       {showModal && (
         <div className="modal-overlay">
-          <div className="modal-card" style={{ maxWidth: '420px' }}>
+          <div className="modal-card w-full max-w-[420px] mx-4 max-h-[90vh] overflow-y-auto">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                 {selectedUser ? 'Edit User Credentials' : 'Create Library User Account'}

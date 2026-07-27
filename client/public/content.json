@@ -1,11 +1,11 @@
 {
   "stats": {
     "booksCataloged": {
-      "value": "10k+",
+      "value": "6",
       "label": "Books Cataloged"
     },
     "activeBorrowers": {
-      "value": "500+",
+      "value": "1",
       "label": "Active Borrowers"
     },
     "catalogAccuracy": {

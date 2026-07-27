@@ -55,10 +55,10 @@ const LibraryCard = () => {
 
       <div style={{ display: 'flex', flexDirection: 'row', gap: '2rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         {/* The Card (Printable) */}
-        <div id="library-card-print" style={{ flexShrink: 0 }}>
+        <div id="library-card-print" className="w-full max-w-[380px] flex-shrink-0 mx-auto sm:mx-0">
           <div style={{
             position: 'relative',
-            width: '380px',
+            width: '100%',
             height: '220px',
             borderRadius: '18px',
             background: cardGradient,

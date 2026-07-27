@@ -64,7 +64,7 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
 
   return (
     <div className="modal-overlay">
-      <div className="modal-card" style={{ maxWidth: '380px' }}>
+      <div className="modal-card w-full max-w-[380px] mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',

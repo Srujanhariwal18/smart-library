@@ -120,11 +120,10 @@ const Register = () => {
             />
           </div>
         ) : (
-          <div style={{
+          <div className="p-4 sm:p-7" style={{
             background: 'var(--bg-surface)',
             border: '1px solid var(--border)',
             borderRadius: '14px',
-            padding: '1.75rem',
             boxShadow: 'var(--shadow-card)',
           }}>
             <div style={{

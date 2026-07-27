@@ -171,7 +171,7 @@ const LibrarianIssue = () => {
 
       {/* Issue Book */}
       {activeTab === 'issue' && (
-        <div className="card" style={{ maxWidth: '520px', padding: '1.5rem' }}>
+        <div className="card w-full max-w-[520px] p-4 sm:p-6">
           <h2 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '1.25rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border)' }}>
             Issue Book to Student
           </h2>

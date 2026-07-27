@@ -605,27 +605,46 @@
 
     /* Mobile Responsive Layout Styles */
     @media (max-width: 968px) {
+      .hero-section {
+        padding: 110px 0 50px 0;
+      }
+
       .hero-grid {
         grid-template-columns: 1fr;
-        gap: 3rem;
+        gap: 2.5rem;
         text-align: center;
       }
       
+      .hero-title {
+        font-size: 2.125rem;
+        line-height: 1.2;
+      }
+
       .hero-tag {
         margin: 0 auto;
       }
 
       .hero-actions {
         justify-content: center;
+        flex-wrap: wrap;
       }
 
       .hero-text {
         margin: 0 auto;
       }
 
+      .hero-visual svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      .stats-row {
+        gap: 1.5rem;
+      }
+
       .how-timeline {
         grid-template-columns: 1fr;
-        gap: 4rem;
+        gap: 3rem;
       }
 
       .how-timeline::before {
@@ -634,7 +653,15 @@
 
       .footer-grid {
         grid-template-columns: 1fr;
-        gap: 3rem;
+        gap: 2.5rem;
+      }
+
+      .cta-banner {
+        padding: 3.5rem 1rem;
+      }
+
+      .cta-banner h2 {
+        font-size: 1.75rem;
       }
 
       .menu-toggle {
@@ -657,6 +684,21 @@
 
       .nav-links.active {
         display: flex;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 1rem;
+      }
+
+      .hero-title {
+        font-size: 1.75rem;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
       }
     }
   </style>

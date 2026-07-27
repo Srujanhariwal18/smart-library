@@ -57,11 +57,11 @@ const RolePickerModal = () => {
       <div style={{ position: 'absolute', top: '20%', left: '20%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, var(--warning-bg) 0%, transparent 70%)', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', bottom: '20%', right: '20%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, var(--success-bg) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
-      <div className="modal-card" style={{ maxWidth: '520px', position: 'relative', overflow: 'hidden' }}>
+      <div className="modal-card w-full max-w-[520px] mx-4 max-h-[90vh] overflow-y-auto relative">
         {/* Top gradient strip */}
         <div style={{ height: '3px', background: 'linear-gradient(90deg, var(--warning), var(--accent), var(--success))' }} />
 
-        <div style={{ padding: '2rem' }}>
+        <div className="p-4 sm:p-8">
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <div style={{
@@ -84,7 +84,7 @@ const RolePickerModal = () => {
           </div>
 
           {/* Role Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem', marginBottom: '1.5rem' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
             {roles.map((r) => {
               const Icon = r.icon;
               const isSelected = selected === r.key;

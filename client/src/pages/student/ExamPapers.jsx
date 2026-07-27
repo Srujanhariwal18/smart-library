@@ -95,7 +95,7 @@ const ExamPapers = () => {
 
       {/* Grid */}
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.875rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => (
             <div key={i} className="card skeleton" style={{ height: '160px' }} />
           ))}
@@ -107,7 +107,7 @@ const ExamPapers = () => {
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Try adjusting your filters or search query.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '0.875rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(paper => (
             <div key={paper.id} className="card card-hover" style={{ padding: '1.125rem', display: 'flex', flexDirection: 'column' }}>
               {/* Header */}

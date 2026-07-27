@@ -64,6 +64,7 @@ const ClerkPostLoginRedirect = () => {
 
 function App() {
   return (
+    <div style={{ position: 'relative', zIndex: 1 }}>
     <ThemeProvider>
       <AuthProvider>
         <ToastProvider>
@@ -156,6 +157,7 @@ function App() {
         </ToastProvider>
       </AuthProvider>
     </ThemeProvider>
+      </div>
   );
 }
 

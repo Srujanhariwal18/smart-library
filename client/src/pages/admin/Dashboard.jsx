@@ -145,7 +145,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total Books', value: stats.totalBooks, icon: BookOpen, color: 'var(--accent)', bg: 'var(--accent-glow)', border: 'var(--border-md)' },
           { label: 'Active Checked Out', value: stats.activeBorrows, icon: Layers, color: 'var(--accent)', bg: 'var(--accent-glow)', border: 'var(--border-md)' },
@@ -165,9 +165,9 @@ const AdminDashboard = () => {
       </div>
 
       {/* Main Charts */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.25rem' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Popular Books Chart */}
-        <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 2' }}>
+        <div className="card col-span-1 lg:col-span-2 p-4 sm:p-5">
           <h3 style={{ fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-primary)', marginBottom: '1rem' }}>
             Most Popular Books (Borrow Counts)
           </h3>
@@ -183,7 +183,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Borrow Status Distribution */}
-        <div className="card" style={{ padding: '1.25rem' }}>
+        <div className="card col-span-1 p-4 sm:p-5">
           <h3 style={{ fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-primary)', marginBottom: '1rem' }}>
             Circulation Breakdown
           </h3>
@@ -211,7 +211,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Category Breakdown */}
-        <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 3' }}>
+        <div className="card col-span-1 lg:col-span-3 p-4 sm:p-5">
           <h3 style={{ fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-primary)', marginBottom: '1rem' }}>
             Borrows Distributed by Category
           </h3>

@@ -255,7 +255,7 @@ const LibrarianBooks = () => {
 
       {/* Grid */}
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => (
             <div key={i} className="card skeleton" style={{ height: '160px' }} />
           ))}
@@ -267,7 +267,7 @@ const LibrarianBooks = () => {
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Get started by clicking the "Add New Book" button.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {books.map((book) => {
             const hasEbook = !!book.ebook_path;
             const coverUrl = getCoverUrl(book.cover_image);
@@ -356,7 +356,7 @@ const LibrarianBooks = () => {
       {/* Modal: Add/Edit Book */}
       {showBookModal && (
         <div className="modal-overlay">
-          <div className="modal-card" style={{ maxWidth: '560px', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="modal-card w-full max-w-[560px] mx-4 max-h-[90vh] overflow-y-auto">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                 {selectedBook ? 'Edit Book Details' : 'Catalog New Book Addition'}
@@ -374,8 +374,8 @@ const LibrarianBooks = () => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div style={{ gridColumn: '1 / -1' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="col-span-1 sm:col-span-2">
                   <label style={labelStyle}>ISBN Number</label>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <input
@@ -476,7 +476,7 @@ const LibrarianBooks = () => {
       {/* Modal: Upload E-book */}
       {showEbookModal && (
         <div className="modal-overlay">
-          <div className="modal-card" style={{ maxWidth: '420px' }}>
+          <div className="modal-card w-full max-w-[420px] mx-4 max-h-[90vh] overflow-y-auto">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <span style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)' }}>Upload PDF E-Book</span>
               <button onClick={() => setShowEbookModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>

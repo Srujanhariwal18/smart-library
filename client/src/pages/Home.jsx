@@ -277,7 +277,7 @@ const Home = () => {
 
       {/* Book Grid */}
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(6)].map((_, i) => (
             <div key={i} style={{ borderRadius: '12px', overflow: 'hidden', background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
               <div className="skeleton" style={{ aspectRatio: '4/5' }} />
@@ -298,7 +298,7 @@ const Home = () => {
           <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Try modifying your search queries or filter attributes.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '1rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {filteredBooks.map((book) => {
             const isAvailable = book.available_copies > 0;
             const coverUrl = getCoverUrl(book.cover_image);
@@ -433,7 +433,7 @@ const Home = () => {
       {/* Rating Modal */}
       {ratingModal && (
         <div className="modal-overlay">
-          <div className="modal-card" style={{ maxWidth: '380px' }}>
+          <div className="modal-card w-full max-w-[380px] mx-4 max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

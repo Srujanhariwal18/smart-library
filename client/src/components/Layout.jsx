@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -8,6 +8,7 @@ import AnnouncementBanner from './AnnouncementBanner.jsx';
 const Layout = () => {
   const { isAuthenticated, loading, pendingRolePick } = useAuth();
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   if (loading) {
     return (
@@ -53,14 +54,14 @@ const Layout = () => {
   return (
     <div className="flex min-h-screen" style={{ background: 'var(--bg-base)' }}>
       {/* Sidebar Navigation */}
-      <Sidebar />
+      <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
       {/* Main Panel */}
       <div className="flex-1 flex flex-col min-w-0">
-        <Navbar />
+        <Navbar onToggleMobileMenu={() => setMobileOpen(!mobileOpen)} />
 
         {/* Content Outlet */}
-        <main className="flex-1 overflow-y-auto animate-slide-up" style={{ padding: '1.5rem 2rem' }}>
+        <main className="flex-1 overflow-y-auto animate-slide-up p-3 sm:p-5 lg:p-8">
           <AnnouncementBanner />
           <Outlet />
         </main>

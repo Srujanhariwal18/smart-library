@@ -82,7 +82,7 @@ const ExamPaperUpload = () => {
       {/* Upload Modal */}
       {showForm && (
         <div className="modal-overlay">
-          <div className="modal-card" style={{ maxWidth: '460px' }}>
+          <div className="modal-card w-full max-w-[460px] mx-4 max-h-[90vh] overflow-y-auto">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 1.25rem', borderBottom: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <UploadCloud size={15} style={{ color: 'var(--accent)' }} />
@@ -99,7 +99,7 @@ const ExamPaperUpload = () => {
                   placeholder="e.g. B.Tech CS Sem 5 — Data Structures 2024"
                   className="input-field" />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={labelStyle}>Branch</label>
                   <select value={branch} onChange={e => setBranch(e.target.value)} className="input-field" style={{ appearance: 'none' }}>

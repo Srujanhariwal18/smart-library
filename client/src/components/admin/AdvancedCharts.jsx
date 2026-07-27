@@ -53,7 +53,7 @@ const MonthlyBorrowTrend = ({ data }) => {
   };
 
   return (
-    <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 2' }}>
+    <div className="card col-span-1 lg:col-span-2 p-4 sm:p-5">
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
         <TrendingUp size={15} style={{ color: 'var(--accent)' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -115,7 +115,7 @@ const TopBorrowedBooks = ({ data }) => {
   };
 
   return (
-    <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 3' }}>
+    <div className="card col-span-1 lg:col-span-3 p-4 sm:p-5">
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
         <BookMarked size={15} style={{ color: 'var(--violet)' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -159,7 +159,7 @@ const PeakHourHeatmap = ({ data }) => {
   };
 
   return (
-    <div className="card" style={{ padding: '1.25rem', gridColumn: 'span 3' }}>
+    <div className="card col-span-1 lg:col-span-3 p-4 sm:p-5">
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
         <Clock size={15} style={{ color: 'var(--success)' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -230,10 +230,10 @@ const AdvancedCharts = ({ analytics }) => {
       <h2 style={{ fontSize: '0.725rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)' }}>
         Advanced Analytics
       </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.25rem' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <MonthlyBorrowTrend data={monthlyTrend} />
 
-        <div className="card" style={{ padding: '1.25rem' }}>
+        <div className="card col-span-1 p-4 sm:p-5">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.875rem' }}>
             <TrendingUp size={15} style={{ color: 'var(--success)' }} />
             <h3 style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Quick Stats</h3>

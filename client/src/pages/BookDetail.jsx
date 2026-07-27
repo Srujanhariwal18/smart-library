@@ -184,9 +184,9 @@ const BookDetail = () => {
       </button>
 
       {/* Hero: Cover + Info */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'row', gap: '2rem', padding: '1.75rem', flexWrap: 'wrap' }}>
+      <div className="card flex flex-col sm:flex-row gap-6 p-4 sm:p-7">
         {/* Cover */}
-        <div style={{ width: '200px', flexShrink: 0 }}>
+        <div className="w-full sm:w-[200px] flex-shrink-0 mx-auto sm:mx-0 max-w-[200px]">
           <div style={{ aspectRatio: '3/4', borderRadius: '10px', overflow: 'hidden', background: 'var(--bg-hover)', border: '1px solid var(--border-md)', boxShadow: 'var(--shadow-card)' }}>
             <img
               src={coverUrl}
@@ -198,7 +198,7 @@ const BookDetail = () => {
         </div>
 
         {/* Info panel */}
-        <div style={{ flex: 1, minWidth: '260px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             {/* Category + Wishlist */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
@@ -230,7 +230,7 @@ const BookDetail = () => {
             </p>
 
             {/* Metadata grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem 1.25rem', padding: '0.875rem 1rem', background: 'var(--bg-hover)', borderRadius: '10px', border: '1px solid var(--border)', marginBottom: '1.25rem' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 p-3.5 bg-[var(--bg-hover)] rounded-xl border border-[var(--border)] mb-5">
               <MetaRow label="ISBN" value={book.isbn || 'N/A'} />
               <MetaRow label="Published" value={book.publication_year || 'N/A'} icon={Calendar} />
               <MetaRow label="Location" value={book.location || 'Shelf Stock'} icon={MapPin} valueStyle={{ color: 'var(--danger)' }} />
@@ -292,7 +292,7 @@ const BookDetail = () => {
       </div>
 
       {/* Reviews section */}
-      <div style={{ display: 'grid', gridTemplateColumns: user && (user.role === 'student' || user.role === 'teacher') ? '1fr 1.6fr' : '1fr', gap: '1.25rem', alignItems: 'start' }}>
+      <div className={`grid grid-cols-1 ${user && (user.role === 'student' || user.role === 'teacher') ? 'lg:grid-cols-3' : ''} gap-5 items-start`}>
 
         {/* Review form */}
         {user && (user.role === 'student' || user.role === 'teacher') && (

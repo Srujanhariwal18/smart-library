@@ -58,7 +58,7 @@ const StudentWishlist = () => {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.875rem' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
           {wishlist.map((book) => {
             const coverUrl = getCoverUrl(book.cover_image);
             return (
