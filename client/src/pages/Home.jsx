@@ -4,6 +4,8 @@ import { apiGet, apiPost, getCoverUrl } from '../utils/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { Search, Filter, BookOpen, Layers, User, ChevronLeft, ChevronRight, Star, X, SlidersHorizontal } from 'lucide-react';
+import RecommendationRow from '../components/RecommendationRow.jsx';
+import GenrePopularityRing from '../components/GenrePopularityRing.jsx';
 
 const Home = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -170,6 +172,12 @@ const Home = () => {
           Browse and search academic references, literature, study guides and digital publications.
         </p>
       </div>
+
+      {/* Genre Popularity Ring — visible to ALL roles */}
+      <GenrePopularityRing />
+
+      {/* Recommendation Row — Students & Teachers only */}
+      <RecommendationRow />
 
       {/* Filter bar */}
       <div style={{

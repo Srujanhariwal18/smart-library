@@ -421,4 +421,115 @@ router.get('/:id/ebook/download', authenticateJWT, async (req, res) => {
   }
 });
 
+// ── FEATURE A: Personalised Recommendations (Student / Teacher) ───────────────
+// Logic: find the user's top 1-2 most-borrowed genres, then return available
+// books in those genres that the user has not already borrowed or wishlisted.
+// Falls back to newest available books if the user has no history.
+router.get('/recommendations', authenticateJWT, async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // Step 1: Which categories has this user borrowed most?
+    const catFreqRows = await dbAll(`
+      SELECT b.category_id, COUNT(*) as cnt
+      FROM borrows br
+      JOIN books b ON br.book_id = b.id
+      WHERE br.user_id = ? AND b.category_id IS NOT NULL
+      GROUP BY b.category_id
+      ORDER BY cnt DESC
+      LIMIT 2
+    `, [userId]);
+    const topCats = catFreqRows.map(r => r.category_id);
+
+    // Step 2: Books the user has already borrowed or wishlisted (to exclude)
+    const borrowedRows = await dbAll('SELECT book_id FROM borrows WHERE user_id = ?', [userId]);
+    const wishlistRows = await dbAll('SELECT book_id FROM wishlists WHERE user_id = ?', [userId]);
+    const excludeIds = [...new Set([
+      ...borrowedRows.map(r => r.book_id),
+      ...wishlistRows.map(r => r.book_id)
+    ])];
+    const excludePlaceholders = excludeIds.length > 0 ? excludeIds.map(() => '?').join(',') : '0';
+
+    // Step 3: Query recommended books in the top genres
+    let recs = [];
+    if (topCats.length > 0) {
+      const catPlaceholders = topCats.map(() => '?').join(',');
+      recs = await dbAll(`
+        SELECT b.*, a.name as author_name, c.name as category_name,
+               (SELECT file_path FROM ebooks e WHERE e.book_id = b.id) as ebook_path
+        FROM books b
+        LEFT JOIN authors a ON b.author_id = a.id
+        LEFT JOIN categories c ON b.category_id = c.id
+        WHERE b.available_copies > 0
+          AND b.category_id IN (${catPlaceholders})
+          AND b.id NOT IN (${excludePlaceholders})
+        ORDER BY b.id DESC
+        LIMIT 12
+      `, [...topCats, ...excludeIds]);
+    }
+
+    // Step 4: Cold start fallback — return newest available books
+    if (recs.length === 0) {
+      recs = await dbAll(`
+        SELECT b.*, a.name as author_name, c.name as category_name,
+               (SELECT file_path FROM ebooks e WHERE e.book_id = b.id) as ebook_path
+        FROM books b
+        LEFT JOIN authors a ON b.author_id = a.id
+        LEFT JOIN categories c ON b.category_id = c.id
+        WHERE b.available_copies > 0
+          AND b.id NOT IN (${excludePlaceholders})
+        ORDER BY b.id DESC
+        LIMIT 12
+      `, excludeIds);
+    }
+
+    res.json(recs);
+  } catch (err) {
+    console.error('Recommendations Error:', err.message);
+    res.status(500).json({ message: 'Failed to load recommendations' });
+  }
+});
+
+// ── FEATURE B: Genre Popularity Stats (All Roles) ────────────────────────────
+// Logic: count borrows + wishlist entries grouped by genre/category name.
+// This shows which genres are most popular across the whole library.
+router.get('/genre-stats', authenticateJWT, async (req, res) => {
+  try {
+    const borrowStats = await dbAll(`
+      SELECT c.name as genre, COUNT(*) as borrow_count
+      FROM borrows br
+      JOIN books b ON br.book_id = b.id
+      JOIN categories c ON b.category_id = c.id
+      GROUP BY c.name
+    `);
+
+    const wishlistStats = await dbAll(`
+      SELECT c.name as genre, COUNT(*) as wish_count
+      FROM wishlists w
+      JOIN books b ON w.book_id = b.id
+      JOIN categories c ON b.category_id = c.id
+      GROUP BY c.name
+    `);
+
+    // Merge borrow + wishlist counts by genre name
+    const genreMap = {};
+    for (const row of borrowStats) {
+      genreMap[row.genre] = (genreMap[row.genre] || 0) + row.borrow_count;
+    }
+    for (const row of wishlistStats) {
+      genreMap[row.genre] = (genreMap[row.genre] || 0) + row.wish_count;
+    }
+
+    const result = Object.entries(genreMap)
+      .sort((a, b) => b[1] - a[1])
+      .map(([genre, count]) => ({ genre, count }));
+
+    res.json(result);
+  } catch (err) {
+    console.error('Genre Stats Error:', err.message);
+    res.status(500).json({ message: 'Failed to load genre stats' });
+  }
+});
+
 export default router;
+

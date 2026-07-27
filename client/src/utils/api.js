@@ -491,6 +491,95 @@ export const apiGet = async (endpoint) => {
       return { monthlyTrend, topBooks, peakHours };
     }
 
+    // ── FEATURE A: Personalised Recommendations (Student / Teacher) ────────────
+    if (endpoint === '/recommendations') {
+      if (!currentUser) return [];
+
+      // Step 1 — Which categories has this user borrowed the most?
+      const { data: userBorrows } = await supabase
+        .from('borrows')
+        .select('book_id, books(category_id)')
+        .eq('user_id', currentUser.id);
+
+      const catFreq = {};
+      for (const b of (userBorrows || [])) {
+        const cid = b.books?.category_id;
+        if (cid) catFreq[cid] = (catFreq[cid] || 0) + 1;
+      }
+      // Top 2 categories sorted by frequency
+      const topCats = Object.entries(catFreq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 2)
+        .map(([id]) => parseInt(id));
+
+      // Step 2 — Books the user has already interacted with (exclude these)
+      const borrowedIds = (userBorrows || []).map(b => b.book_id).filter(Boolean);
+      const { data: wishlisted } = await supabase
+        .from('wishlists')
+        .select('book_id')
+        .eq('user_id', currentUser.id);
+      const wishlistedIds = (wishlisted || []).map(w => w.book_id).filter(Boolean);
+      const excludeIds = [...new Set([...borrowedIds, ...wishlistedIds])];
+
+      // Step 3 — Build query: available books in the user's top genres
+      let recQuery = supabase
+        .from('books')
+        .select('*, authors(name), categories(name)')
+        .gt('available_copies', 0);
+
+      if (topCats.length > 0) {
+        recQuery = recQuery.in('category_id', topCats);
+      }
+      if (excludeIds.length > 0) {
+        recQuery = recQuery.not('id', 'in', `(${excludeIds.join(',')})`);
+      }
+
+      const { data: recs } = await recQuery
+        .order('created_at', { ascending: false })
+        .limit(12);
+
+      // Step 4 — Cold start fallback: if no history or no matches, show newest available books
+      const source = (recs && recs.length > 0) ? recs : await (async () => {
+        const { data: fallback } = await supabase
+          .from('books')
+          .select('*, authors(name), categories(name)')
+          .gt('available_copies', 0)
+          .order('created_at', { ascending: false })
+          .limit(12);
+        return fallback || [];
+      })();
+
+      return source.map(b => ({
+        ...b,
+        author_name: b.authors?.name || null,
+        category_name: b.categories?.name || null,
+        ebook_path: b.ebooks?.file_path || null
+      }));
+    }
+
+    // ── FEATURE B: Genre Popularity Stats (All Roles) ─────────────────────────
+    if (endpoint === '/genre-stats') {
+      // Tally borrow counts per category
+      const { data: borrowData } = await supabase
+        .from('borrows')
+        .select('books(category_id, categories(name))');
+
+      // Tally wishlist counts per category
+      const { data: wishData } = await supabase
+        .from('wishlists')
+        .select('books(category_id, categories(name))');
+
+      const genreMap = {};
+      for (const row of [...(borrowData || []), ...(wishData || [])]) {
+        const name = row.books?.categories?.name || 'Uncategorized';
+        genreMap[name] = (genreMap[name] || 0) + 1;
+      }
+
+      return Object.entries(genreMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([genre, count]) => ({ genre, count }));
+    }
+
     throw new Error(`Endpoint GET ${endpoint} not simulated in Supabase layer.`);
   } catch (err) {
     console.error('Supabase Emulation GET Error:', err);
