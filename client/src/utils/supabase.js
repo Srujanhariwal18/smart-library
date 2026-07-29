@@ -9,7 +9,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 /**
  * Dynamically fetches a fresh Clerk session JWT token right before each Supabase request.
- * Supabase JS v2 SDK invokes the `accessToken` option function on every HTTP request.
  */
 export const getFreshToken = async () => {
   if (typeof window !== 'undefined' && window.Clerk?.session) {
@@ -21,27 +20,35 @@ export const getFreshToken = async () => {
     }
   }
 
-  // Fallback to localStorage token if available (e.g. mock auth or static token)
   const storedToken = localStorage.getItem('lib_token');
   if (storedToken) return storedToken;
 
   return null;
 };
 
-// Recommended Supabase JS v2 SDK pattern: create Supabase client passing a dynamic
-// `accessToken` async function callback instead of setting a static Authorization header.
-export const supabase = (supabaseUrl && supabaseAnonKey)
-  ? createClient(supabaseUrl, supabaseAnonKey, {
-      accessToken: getFreshToken,
-    })
-  : null;
-
-// Pattern to create a Supabase client with custom access token or fallback to fresh token
-export const supabaseClient = async (explicitToken) => {
+/**
+ * Creates a Supabase client with a dynamic fetch interceptor.
+ * Every HTTP request to Postgrest DB or Storage automatically attaches
+ * a fresh, non-expired Clerk JWT token in the Authorization header.
+ */
+export const createDynamicSupabaseClient = (explicitToken = null) => {
   if (!supabaseUrl || !supabaseAnonKey) return null;
 
   return createClient(supabaseUrl, supabaseAnonKey, {
-    accessToken: async () => explicitToken || await getFreshToken(),
+    global: {
+      fetch: async (url, options = {}) => {
+        const token = explicitToken || (await getFreshToken());
+        const headers = new Headers(options.headers || {});
+        if (token) {
+          headers.set('Authorization', `Bearer ${token}`);
+        }
+        return fetch(url, { ...options, headers });
+      },
+    },
   });
 };
+
+export const supabase = createDynamicSupabaseClient();
+export const supabaseClient = async (explicitToken) => createDynamicSupabaseClient(explicitToken);
+
 
