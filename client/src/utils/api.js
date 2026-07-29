@@ -1353,17 +1353,25 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
       pdfUrl = publicUrlData.publicUrl;
     }
 
+    // Helper to safely parse integers and avoid NaN insertion errors
+    const safeParseInt = (val, fallback = null) => {
+      if (val === null || val === undefined || val === '') return fallback;
+      const parsed = parseInt(val, 10);
+      return isNaN(parsed) ? fallback : parsed;
+    };
+
     // A. Add Book: POST /books
     if (endpoint === '/books' && method === 'POST') {
+      const copies = safeParseInt(fields.total_copies, 1);
       const { data: newBook, error: insertErr } = await supabase.from('books').insert({
         title: fields.title,
         isbn: fields.isbn,
-        category_id: fields.category_id ? parseInt(fields.category_id) : null,
-        author_id: fields.author_id ? parseInt(fields.author_id) : null,
-        publication_year: fields.publication_year ? parseInt(fields.publication_year) : null,
+        category_id: safeParseInt(fields.category_id, null),
+        author_id: safeParseInt(fields.author_id, null),
+        publication_year: safeParseInt(fields.publication_year, null),
         description: fields.description || '',
-        total_copies: parseInt(fields.total_copies),
-        available_copies: parseInt(fields.total_copies),
+        total_copies: copies,
+        available_copies: copies,
         location: fields.location || '',
         cover_image: coverUrl
       }).select().single();
@@ -1391,15 +1399,16 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
     if (endpoint.startsWith('/books/') && method === 'PUT') {
       const parts = endpoint.split('/');
       const bookId = parseInt(parts[2]);
+      const copies = safeParseInt(fields.total_copies, 1);
 
       const updateData = {
         title: fields.title,
         isbn: fields.isbn,
-        category_id: fields.category_id ? parseInt(fields.category_id) : null,
-        author_id: fields.author_id ? parseInt(fields.author_id) : null,
-        publication_year: fields.publication_year ? parseInt(fields.publication_year) : null,
+        category_id: safeParseInt(fields.category_id, null),
+        author_id: safeParseInt(fields.author_id, null),
+        publication_year: safeParseInt(fields.publication_year, null),
         description: fields.description || '',
-        total_copies: parseInt(fields.total_copies),
+        total_copies: copies,
         location: fields.location || ''
       };
 

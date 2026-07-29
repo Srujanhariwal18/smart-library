@@ -25,6 +25,7 @@ const LibrarianBooks = () => {
   const [showBookModal, setShowBookModal] = useState(false);
   const [showEbookModal, setShowEbookModal] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Form states (Book)
   const [title, setTitle] = useState('');
@@ -178,9 +179,21 @@ const LibrarianBooks = () => {
 
   const handleBookSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
+    if (!title.trim()) {
+      addToast('Please enter a book title', 'warning');
+      return;
+    }
+    if (!isbn.trim()) {
+      addToast('Please enter an ISBN number', 'warning');
+      return;
+    }
+
+    setSubmitting(true);
     const formData = new FormData();
-    formData.append('title', title);
-    formData.append('isbn', isbn);
+    formData.append('title', title.trim());
+    formData.append('isbn', isbn.trim());
     formData.append('category_id', categoryId);
     formData.append('author_id', authorId);
     formData.append('publication_year', publicationYear);
@@ -202,9 +215,14 @@ const LibrarianBooks = () => {
         addToast('Book added successfully', 'success');
       }
       setShowBookModal(false);
-      fetchBooks();
+      // Reset search and return to page 1 so newly cataloged book is immediately visible
+      setSearchTerm('');
+      setPage(1);
+      await fetchBooks();
     } catch (err) {
       addToast(err.message || 'Saving book details failed', 'error');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -421,7 +439,7 @@ const LibrarianBooks = () => {
                 <div>
                   <label style={labelStyle}>Category</label>
                   <select value={categoryId} onChange={e => setCategoryId(e.target.value)} className="input-field" style={{ appearance: 'none' }}>
-                    <option value="">Select Category</option>
+                    <option value="">Select Category (Optional)</option>
                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
@@ -429,7 +447,7 @@ const LibrarianBooks = () => {
                 <div>
                   <label style={labelStyle}>Author</label>
                   <select value={authorId} onChange={e => setAuthorId(e.target.value)} className="input-field" style={{ appearance: 'none' }}>
-                    <option value="">Select Author</option>
+                    <option value="">Select Author (Optional)</option>
                     {authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                   </select>
                 </div>
@@ -437,7 +455,7 @@ const LibrarianBooks = () => {
                 <div>
                   <label style={labelStyle}>Total Stock Count</label>
                   <input
-                    type="number" min="0" required value={totalCopies} onChange={e => setTotalCopies(parseInt(e.target.value))}
+                    type="number" min="0" required value={totalCopies} onChange={e => setTotalCopies(parseInt(e.target.value) || 1)}
                     className="input-field"
                   />
                 </div>
@@ -465,8 +483,10 @@ const LibrarianBooks = () => {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.625rem', paddingTop: '0.25rem', borderTop: '1px solid var(--border)', marginTop: '0.25rem' }}>
-                <button type="button" onClick={() => setShowBookModal(false)} className="btn btn-ghost">Cancel</button>
-                <button type="submit" className="btn btn-primary">Save Changes</button>
+                <button type="button" disabled={submitting} onClick={() => setShowBookModal(false)} className="btn btn-ghost">Cancel</button>
+                <button type="submit" disabled={submitting} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  {submitting ? <><span className="spinner-sm" /> Saving…</> : 'Save Changes'}
+                </button>
               </div>
             </form>
           </div>
