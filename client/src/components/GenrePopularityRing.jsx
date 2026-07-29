@@ -81,7 +81,7 @@ const GenrePopularityRing = () => {
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '68%',
+    cutout: '74%', // Wider inner cutout ensures center label never overlaps doughnut ring stroke
     plugins: {
       legend: {
         display: false, // Custom HTML legend handles display cleanly without layout collision
@@ -158,35 +158,41 @@ const GenrePopularityRing = () => {
           </div>
         ) : (
           <div style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
             gap: '1.25rem', flexWrap: 'wrap',
           }}>
             {/* Doughnut Wrapper */}
             <div style={{
-              position: 'relative', width: '160px', height: '160px',
-              flex: '0 0 160px', margin: '0 auto',
+              position: 'relative', width: '150px', height: '150px',
+              flex: '0 0 150px', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <Doughnut data={chartData} options={chartOptions} />
-              {/* Centre label */}
+              {/* Perfectly centered inner cutout label */}
               <div style={{
                 position: 'absolute', inset: 0,
                 display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center',
                 pointerEvents: 'none', textAlign: 'center', zIndex: 2,
+                padding: '0 8px',
               }}>
-                <span style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>
+                <span style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>
                   {genreData.length}
                 </span>
-                <span style={{ fontSize: '0.625rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: '2px' }}>
+                <span style={{
+                  fontSize: '0.6rem', color: 'var(--text-muted)', fontWeight: 700,
+                  textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '2px',
+                  whiteSpace: 'nowrap',
+                }}>
                   {genreData.length === 1 ? 'GENRE' : 'GENRES'}
                 </span>
               </div>
             </div>
 
-            {/* Clean HTML Legend List */}
+            {/* Responsive Legend List (No Truncation) */}
             <div style={{
-              flex: '1 1 180px', minWidth: '150px',
-              display: 'flex', flexDirection: 'column', gap: '0.45rem',
+              flex: '1 1 200px', minWidth: '180px',
+              display: 'flex', flexDirection: 'column', gap: '0.5rem',
+              maxHeight: '200px', overflowY: 'auto', paddingRight: '4px',
             }}>
               {genreData.map((g, i) => {
                 const pct = totalInteractions > 0 ? ((g.count / totalInteractions) * 100).toFixed(0) : '0';
@@ -199,8 +205,8 @@ const GenrePopularityRing = () => {
                       }} />
                       <span style={{
                         fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)',
-                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-                      }} title={g.genre}>
+                        lineHeight: 1.3, wordBreak: 'break-word',
+                      }}>
                         {g.genre}
                       </span>
                     </div>
