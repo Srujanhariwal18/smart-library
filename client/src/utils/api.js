@@ -1303,39 +1303,53 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
     }
     let pdfUrl = null;
 
-    const bucket = 'library';
+    const coverBucket = 'library';
+    const ebookBucket = 'ebooks';
 
     // 1. Handle Cover Upload if exists
     if (coverFile && coverFile instanceof File) {
       const filename = `${Date.now()}-${coverFile.name.replace(/\s+/g, '_')}`;
       const filePath = `covers/${filename}`;
       // Pass contentType so Supabase serves the image with the correct MIME header
-      const { error: uploadErr } = await supabase.storage.from(bucket).upload(filePath, coverFile, {
+      const { error: uploadErr } = await supabase.storage.from(coverBucket).upload(filePath, coverFile, {
         cacheControl: '3600',
         upsert: true,
         contentType: coverFile.type || 'image/jpeg'
       });
       if (uploadErr) throw new Error('Cover upload failed: ' + uploadErr.message);
 
-      const { data: publicUrlData } = supabase.storage.from(bucket).getPublicUrl(filePath);
+      const { data: publicUrlData } = supabase.storage.from(coverBucket).getPublicUrl(filePath);
       coverUrl = publicUrlData.publicUrl;
     }
 
     // 2. Handle PDF Ebook Upload if exists
     // CRITICAL: pass contentType:'application/pdf' explicitly.
-    // Without this, Supabase stores it as 'application/octet-stream' and browsers
-    // cannot determine it is a PDF, causing blank pages when the URL is opened.
+    // Targets dedicated 'ebooks' bucket, falling back to 'library' bucket if needed.
     if (pdfFile && pdfFile instanceof File) {
       const filename = `${Date.now()}-${pdfFile.name.replace(/\s+/g, '_')}`;
       const filePath = `ebooks/${filename}`;
-      const { error: uploadErr } = await supabase.storage.from(bucket).upload(filePath, pdfFile, {
+      
+      let targetBucket = ebookBucket;
+      let { error: uploadErr } = await supabase.storage.from(targetBucket).upload(filePath, pdfFile, {
         cacheControl: '3600',
         upsert: true,
         contentType: 'application/pdf'
       });
+
+      // Fallback: if 'ebooks' bucket does not exist, retry uploading to 'library' bucket
+      if (uploadErr && uploadErr.message && uploadErr.message.includes('Bucket not found')) {
+        targetBucket = coverBucket;
+        const retryRes = await supabase.storage.from(targetBucket).upload(filePath, pdfFile, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: 'application/pdf'
+        });
+        uploadErr = retryRes.error;
+      }
+
       if (uploadErr) throw new Error('E-book PDF upload failed: ' + uploadErr.message);
 
-      const { data: publicUrlData } = supabase.storage.from(bucket).getPublicUrl(filePath);
+      const { data: publicUrlData } = supabase.storage.from(targetBucket).getPublicUrl(filePath);
       pdfUrl = publicUrlData.publicUrl;
     }
 
@@ -1660,6 +1674,15 @@ export const apiClerkSync = async (clerkId, email, name, requestedRole = null, s
 
     if (user && user.status === 'suspended') {
       throw new Error('Your account is suspended. Contact administration.');
+    }
+
+    if (user && user.id) {
+      const logUserId = user.id > 0 ? user.id : null;
+      await client.from('user_activity_logs').insert({
+        user_id: logUserId,
+        action: 'LOGIN',
+        details: `User logged in via Clerk SSO: ${user.name} (${user.email})`
+      }).catch(err => console.warn('Activity log insert skipped:', err.message));
     }
 
     return {

@@ -33,11 +33,12 @@ const AdminLogs = () => {
   useEffect(() => { fetchLogs(); }, []);
 
   const filteredLogs = logs.filter((log) => {
-    const term = searchTerm.toLowerCase();
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return true;
     return (
       (log.user_name && log.user_name.toLowerCase().includes(term)) ||
       (log.user_email && log.user_email.toLowerCase().includes(term)) ||
-      log.action.toLowerCase().includes(term) ||
+      (log.action && log.action.toLowerCase().includes(term)) ||
       (log.details && log.details.toLowerCase().includes(term))
     );
   });
