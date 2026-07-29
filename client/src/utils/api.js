@@ -1484,13 +1484,31 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         const filePath = `papers/${filename}`;
         // CRITICAL: explicit contentType:'application/pdf' so Supabase serves the correct
         // MIME header and browsers can render the PDF instead of showing a blank page.
-        const { error: uploadErr } = await supabase.storage
-          .from('question-papers')
+        let targetBucket = 'question-papers';
+        let { error: uploadErr } = await supabase.storage
+          .from(targetBucket)
           .upload(filePath, paperFile, { cacheControl: '3600', upsert: true, contentType: 'application/pdf' });
+
+        // Resilient Fallback: if 'question-papers' bucket does not exist in Supabase Storage,
+        // retry with 'exam-papers', then 'ebooks', then 'library'
+        if (uploadErr && uploadErr.message && uploadErr.message.includes('Bucket not found')) {
+          targetBucket = 'exam-papers';
+          let retryRes = await supabase.storage
+            .from(targetBucket)
+            .upload(filePath, paperFile, { cacheControl: '3600', upsert: true, contentType: 'application/pdf' });
+
+          if (retryRes.error && retryRes.error.message && retryRes.error.message.includes('Bucket not found')) {
+            targetBucket = 'library';
+            retryRes = await supabase.storage
+              .from(targetBucket)
+              .upload(filePath, paperFile, { cacheControl: '3600', upsert: true, contentType: 'application/pdf' });
+          }
+          uploadErr = retryRes.error;
+        }
 
         if (uploadErr) throw new Error('Paper upload failed: ' + uploadErr.message);
 
-        const { data: publicUrlData } = supabase.storage.from('question-papers').getPublicUrl(filePath);
+        const { data: publicUrlData } = supabase.storage.from(targetBucket).getPublicUrl(filePath);
         fileUrl = publicUrlData.publicUrl;
       }
 
