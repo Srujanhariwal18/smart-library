@@ -32,18 +32,29 @@ const ROLE_ACCENT = {
 const AnnouncementBanner = () => {
   const { user } = useAuth();
   const [banners, setBanners] = useState([]);
-  const [dismissed, setDismissed] = useState(getDismissed);
 
   useEffect(() => {
     if (!user) return;
+    const userDismissKey = `lib_dismissed_announcements_${user.id || user.email || 'guest'}`;
+    const getDismissed = () => {
+      try {
+        return JSON.parse(localStorage.getItem(userDismissKey) || '[]');
+      } catch {
+        return [];
+      }
+    };
+
     const fetchAnnouncements = async () => {
       try {
         const data = await apiGet('/announcements');
         const now = new Date();
+        const dismissed = getDismissed();
         const visible = (data || []).filter(a => {
-          if (dismissed.includes(a.id)) return false;
+          if (dismissed.includes(a.id) || dismissed.includes(a.id?.toString())) return false;
           if (a.expires_at && new Date(a.expires_at) < now) return false;
-          return a.target_role === 'all' || a.target_role === user.role;
+          const target = (a.target_role || 'all').toLowerCase();
+          const userRole = (user.role || '').toLowerCase();
+          return target === 'all' || target === userRole;
         });
         setBanners(visible);
       } catch {
@@ -51,11 +62,18 @@ const AnnouncementBanner = () => {
       }
     };
     fetchAnnouncements();
-  }, [user, dismissed]);
+  }, [user]);
 
   const handleDismiss = (id) => {
-    addDismissed(id);
-    setDismissed(getDismissed());
+    if (!user) return;
+    const userDismissKey = `lib_dismissed_announcements_${user.id || user.email || 'guest'}`;
+    try {
+      const current = JSON.parse(localStorage.getItem(userDismissKey) || '[]');
+      if (!current.includes(id)) {
+        current.push(id);
+        localStorage.setItem(userDismissKey, JSON.stringify(current));
+      }
+    } catch { /* ignore storage error */ }
     setBanners(prev => prev.filter(b => b.id !== id));
   };
 

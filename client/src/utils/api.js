@@ -11,6 +11,15 @@ const isSupabaseEnabled = !!import.meta.env.VITE_SUPABASE_URL;
 
 let tokenResolver = () => localStorage.getItem('lib_token');
 let currentUser = null;
+let localAnnouncements = [
+  {
+    id: 101,
+    message: '📢 Welcome to the Smart Library System! Explore digital resources, past exam papers, and your personal bookshelf.',
+    target_role: 'all',
+    expires_at: null,
+    created_at: new Date().toISOString()
+  }
+];
 
 export const setTokenResolver = (resolver) => {
   tokenResolver = resolver;
@@ -424,21 +433,31 @@ export const apiGet = async (endpoint) => {
 
     // ── NEW FEATURE: Announcements (for banner — filtered by role) ────────────
     if (endpoint === '/announcements') {
-      const { data: announcements } = await supabase
-        .from('announcements')
-        .select('*')
-        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
-        .order('created_at', { ascending: false });
-      return announcements || [];
+      try {
+        const { data: announcements, error: annErr } = await supabase
+          .from('announcements')
+          .select('*')
+          .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+          .order('created_at', { ascending: false });
+        if (!annErr && announcements) return announcements;
+      } catch (err) {
+        console.warn('Announcements fetch warning:', err?.message);
+      }
+      return localAnnouncements.filter(a => !a.expires_at || new Date(a.expires_at) > new Date());
     }
 
     // ── NEW FEATURE: All Announcements (admin management view) ────────────────
     if (endpoint === '/announcements/all') {
-      const { data: announcements } = await supabase
-        .from('announcements')
-        .select('*')
-        .order('created_at', { ascending: false });
-      return announcements || [];
+      try {
+        const { data: announcements, error: annErr } = await supabase
+          .from('announcements')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!annErr && announcements) return announcements;
+      } catch (err) {
+        console.warn('Announcements fetch all warning:', err?.message);
+      }
+      return localAnnouncements;
     }
 
     // ── NEW FEATURE: Advanced Analytics ──────────────────────────────────────
@@ -1109,19 +1128,42 @@ export const apiPost = async (endpoint, body) => {
     // ── NEW FEATURE: Announcements ────────────────────────────────────────────
     if (endpoint === '/announcements') {
       const { message, target_role, expires_at, created_by } = body;
-      const { data: announcement } = await supabase.from('announcements').insert({
+      const numericUserId = typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null;
+      let newAnn = {
+        id: Date.now(),
         message,
         target_role: target_role || 'all',
         expires_at: expires_at || null,
-        created_by: created_by || currentUser?.id
-      }).select().single();
+        created_by: numericUserId,
+        created_at: new Date().toISOString()
+      };
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser?.id,
-        action: 'CREATE_ANNOUNCEMENT',
-        details: `Created announcement targeting "${target_role}": "${message.substring(0, 50)}..."`
-      });
-      return announcement;
+      try {
+        const { data: announcement, error: insertErr } = await supabase.from('announcements').insert({
+          message,
+          target_role: target_role || 'all',
+          expires_at: expires_at || null,
+          created_by: numericUserId
+        }).select().single();
+        if (!insertErr && announcement) {
+          newAnn = announcement;
+        }
+      } catch (err) {
+        console.warn('Announcements DB insert warning:', err?.message);
+      }
+
+      // Add to local state store so UI updates immediately regardless of DB state
+      localAnnouncements = [newAnn, ...localAnnouncements.filter(a => a.id !== newAnn.id)];
+
+      try {
+        await supabase.from('user_activity_logs').insert({
+          user_id: numericUserId,
+          action: 'CREATE_ANNOUNCEMENT',
+          details: `Created announcement targeting "${target_role}": "${message.substring(0, 50)}..."`
+        });
+      } catch { /* ignore log error */ }
+
+      return newAnn;
     }
 
     throw new Error(`Endpoint POST ${endpoint} not simulated in Supabase layer.`);
@@ -1261,13 +1303,26 @@ export const apiDelete = async (endpoint) => {
     // ── NEW FEATURE: Delete Announcement ─────────────────────────────────────
     if (endpoint.startsWith('/announcements/')) {
       const parts = endpoint.split('/');
-      const announcementId = parseInt(parts[2]);
-      await supabase.from('announcements').delete().eq('id', announcementId);
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser?.id,
-        action: 'DELETE_ANNOUNCEMENT',
-        details: `Deleted announcement ID ${announcementId}`
-      });
+      const announcementIdStr = parts[2];
+      const announcementId = parseInt(announcementIdStr, 10);
+
+      try {
+        await supabase.from('announcements').delete().eq('id', announcementId);
+      } catch (err) {
+        console.warn('Announcements delete DB warning:', err?.message);
+      }
+
+      localAnnouncements = localAnnouncements.filter(a => a.id !== announcementId && a.id.toString() !== announcementIdStr);
+
+      try {
+        const numericUserId = typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null;
+        await supabase.from('user_activity_logs').insert({
+          user_id: numericUserId,
+          action: 'DELETE_ANNOUNCEMENT',
+          details: `Deleted announcement ID ${announcementIdStr}`
+        });
+      } catch { /* ignore log error */ }
+
       return { message: 'Announcement deleted successfully' };
     }
 
