@@ -81,28 +81,10 @@ const GenrePopularityRing = () => {
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    cutout: '64%',
+    cutout: '68%',
     plugins: {
       legend: {
-        position: 'right',
-        labels: {
-          color: 'var(--text-secondary)',
-          font: { size: 11, family: 'Inter, sans-serif' },
-          boxWidth: 10,
-          boxHeight: 10,
-          padding: 10,
-          generateLabels: (chart) => {
-            const ds = chart.data.datasets[0];
-            return chart.data.labels.map((label, i) => ({
-              text: `${label} (${ds.data[i]})`,
-              fillStyle: ds.backgroundColor[i],
-              strokeStyle: ds.borderColor[i],
-              lineWidth: 1,
-              hidden: false,
-              index: i,
-            }));
-          },
-        },
+        display: false, // Custom HTML legend handles display cleanly without layout collision
       },
       tooltip: {
         callbacks: {
@@ -161,12 +143,12 @@ const GenrePopularityRing = () => {
       {/* Chart area */}
       <div style={{ padding: '1rem 1.125rem 1.25rem' }}>
         {loading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '180px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '160px' }}>
             <div className="spinner" />
           </div>
         ) : genreData.length === 0 ? (
           <div style={{
-            height: '180px', display: 'flex', flexDirection: 'column',
+            height: '160px', display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
           }}>
             <PieChart size={32} style={{ color: 'var(--text-muted)', opacity: 0.4 }} />
@@ -176,13 +158,13 @@ const GenrePopularityRing = () => {
           </div>
         ) : (
           <div style={{
-            display: 'flex', alignItems: 'center', gap: '1rem',
-            flexWrap: 'wrap',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: '1.25rem', flexWrap: 'wrap',
           }}>
-            {/* Doughnut */}
+            {/* Doughnut Wrapper */}
             <div style={{
-              position: 'relative', height: '180px',
-              flex: '0 0 180px', minWidth: '140px',
+              position: 'relative', width: '160px', height: '160px',
+              flex: '0 0 160px', margin: '0 auto',
             }}>
               <Doughnut data={chartData} options={chartOptions} />
               {/* Centre label */}
@@ -190,44 +172,52 @@ const GenrePopularityRing = () => {
                 position: 'absolute', inset: 0,
                 display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center',
-                pointerEvents: 'none',
+                pointerEvents: 'none', textAlign: 'center', zIndex: 2,
               }}>
-                <span style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>
+                <span style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1 }}>
                   {genreData.length}
                 </span>
-                <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  genres
+                <span style={{ fontSize: '0.625rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: '2px' }}>
+                  {genreData.length === 1 ? 'GENRE' : 'GENRES'}
                 </span>
               </div>
             </div>
 
-            {/* Mini legend list (mobile-friendly fallback when chart legend overflows) */}
+            {/* Clean HTML Legend List */}
             <div style={{
-              flex: 1, minWidth: '120px',
-              display: 'flex', flexDirection: 'column', gap: '0.35rem',
+              flex: '1 1 180px', minWidth: '150px',
+              display: 'flex', flexDirection: 'column', gap: '0.45rem',
             }}>
-              {genreData.slice(0, 6).map((g, i) => {
+              {genreData.map((g, i) => {
                 const pct = totalInteractions > 0 ? ((g.count / totalInteractions) * 100).toFixed(0) : '0';
                 return (
-                  <div key={g.genre} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{
-                      width: '8px', height: '8px', borderRadius: '2px', flexShrink: 0,
-                      background: PALETTE[i % PALETTE.length],
-                    }} />
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {g.genre}
-                    </span>
-                    <span style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', flexShrink: 0 }}>
-                      {pct}%
-                    </span>
+                  <div key={g.genre} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, flex: 1 }}>
+                      <span style={{
+                        width: '9px', height: '9px', borderRadius: '3px', flexShrink: 0,
+                        background: PALETTE[i % PALETTE.length],
+                      }} />
+                      <span style={{
+                        fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)',
+                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                      }} title={g.genre}>
+                        {g.genre}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+                      <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                        ({g.count})
+                      </span>
+                      <span style={{
+                        fontSize: '0.65rem', fontWeight: 800, padding: '1px 6px', borderRadius: '4px',
+                        background: 'var(--bg-hover)', color: 'var(--text-primary)', border: '1px solid var(--border)'
+                      }}>
+                        {pct}%
+                      </span>
+                    </div>
                   </div>
                 );
               })}
-              {genreData.length > 6 && (
-                <p style={{ fontSize: '0.625rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                  +{genreData.length - 6} more genres
-                </p>
-              )}
             </div>
           </div>
         )}
