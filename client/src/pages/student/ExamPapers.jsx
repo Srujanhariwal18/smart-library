@@ -140,14 +140,14 @@ const ExamPapers = () => {
                 ))}
               </div>
 
-              {/* Download */}
-              <a
-                href={paper.file_url} target="_blank" rel="noopener noreferrer" download
+              {/* Download / View PDF */}
+              <button
+                onClick={() => window.open(paper.file_url, '_blank', 'noopener,noreferrer')}
                 className="btn btn-primary"
-                style={{ justifyContent: 'center', width: '100%', textDecoration: 'none' }}
+                style={{ justifyContent: 'center', width: '100%' }}
               >
-                <Download size={13} /> Download PDF
-              </a>
+                <Download size={13} /> View / Download PDF
+              </button>
             </div>
           ))}
         </div>

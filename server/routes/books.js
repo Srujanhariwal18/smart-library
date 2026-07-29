@@ -28,8 +28,18 @@ const storage = multer.diskStorage({
   }
 });
 
+
+// Ensure upload directories exist before multer tries to write to them
+const coversDir = path.join(__dirname, '../uploads/covers');
+const ebooksDir = path.join(__dirname, '../uploads/ebooks');
+if (!fs.existsSync(coversDir)) fs.mkdirSync(coversDir, { recursive: true });
+if (!fs.existsSync(ebooksDir)) fs.mkdirSync(ebooksDir, { recursive: true });
+
 const upload = multer({
   storage,
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50 MB max — covers large PDFs; images are well under this
+  },
   fileFilter: (req, file, cb) => {
     if (file.fieldname === 'cover') {
       if (file.mimetype.startsWith('image/')) {
@@ -48,6 +58,7 @@ const upload = multer({
     }
   }
 });
+
 
 // Autocomplete suggestions
 router.get('/autocomplete', async (req, res) => {
@@ -408,18 +419,30 @@ router.get('/:id/ebook/download', authenticateJWT, async (req, res) => {
       return res.status(404).json({ message: 'E-book not found for this book' });
     }
 
+    const fullFilePath = path.join(__dirname, '..', ebook.file_path);
+
+    if (!fs.existsSync(fullFilePath)) {
+      return res.status(404).json({ message: 'E-book file is missing from server storage' });
+    }
+
     // Increment download count
     await dbRun('UPDATE ebooks SET download_count = download_count + 1 WHERE id = ?', [ebook.id]);
-
     await logActivity(req.user.id, 'DOWNLOAD_EBOOK', `Downloaded e-book: "${ebook.title}"`);
 
-    const fullFilePath = path.join(__dirname, '..', ebook.file_path);
-    res.download(fullFilePath, `${ebook.title.replace(/\s+/g, '_')}.pdf`);
+    const safeFilename = `${ebook.title.replace(/[^a-zA-Z0-9_\- ]/g, '_')}.pdf`;
+
+    // Explicitly set Content-Type to application/pdf so browsers always render
+    // the PDF correctly. res.download() relies on OS MIME type registry which
+    // can fail on Windows, causing blank pages.
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
+    res.sendFile(fullFilePath);
   } catch (err) {
     console.error('E-book Download Error:', err.message);
     res.status(500).json({ message: 'Internal server error' });
   }
 });
+
 
 // ── FEATURE A: Personalised Recommendations (Student / Teacher) ───────────────
 // Logic: find the user's top 1-2 most-borrowed genres, then return available

@@ -22,6 +22,7 @@ const BookDetail = () => {
   const [reserving, setReserving] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [borrowStatus, setBorrowStatus] = useState(null);
+  const [hasActiveReservation, setHasActiveReservation] = useState(false);
   const [borrowRequestLoading, setBorrowRequestLoading] = useState(false);
 
   const [rating, setRating] = useState(5);
@@ -42,6 +43,11 @@ const BookDetail = () => {
         const history = await apiGet('/borrows/history');
         const record = history.find(b => b.book_id === data.book.id && ['pending_borrow', 'borrowed', 'overdue', 'pending_renewal', 'pending_return'].includes(b.status));
         setBorrowStatus(record ? record.status : null);
+
+        // Check if user already has a pending reservation for this book
+        const reservations = await apiGet('/reservations');
+        const pendingRes = reservations.find(r => r.book_id === data.book.id && r.status === 'pending');
+        setHasActiveReservation(!!pendingRes);
       }
     } catch (err) {
       addToast(err.message || 'Failed to load book details', 'error');
@@ -98,16 +104,13 @@ const BookDetail = () => {
       const isSupabaseEnabled = !!import.meta.env.VITE_SUPABASE_URL;
       if (isSupabaseEnabled) {
         if (!book.ebook_path) throw new Error('E-book is missing.');
-        const a = document.createElement('a');
-        a.href = book.ebook_path;
-        a.target = '_blank';
-        a.download = `${book.title.replace(/\s+/g, '_')}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        addToast('E-book download started', 'success');
+        // Supabase Storage URLs are cross-origin — 'download' attribute is blocked by browsers.
+        // Open the PDF in a new tab so it renders correctly.
+        window.open(book.ebook_path, '_blank', 'noopener,noreferrer');
+        addToast('E-book opened in a new tab', 'success');
         return;
       }
+      // Local Express mode: stream the file from our backend
       const token = localStorage.getItem('lib_token');
       const res = await fetch(`/api/books/${book.id}/ebook/download`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -257,10 +260,17 @@ const BookDetail = () => {
             )}
 
             {user && (user.role === 'student' || user.role === 'teacher') && !isAvailable && (
-              <button onClick={handleReserve} disabled={reserving} className="btn" style={{ background: 'var(--warning-bg)', color: 'var(--warning)', border: '1px solid var(--warning-border)', cursor: reserving ? 'not-allowed' : 'pointer', opacity: reserving ? 0.6 : 1 }}>
-                <Calendar size={14} />
-                {reserving ? 'Reserving…' : 'Reserve (Join Waitlist)'}
-              </button>
+              hasActiveReservation ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.875rem', borderRadius: '8px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', fontSize: '0.8rem', fontWeight: 600, color: 'var(--warning)' }}>
+                  <Calendar size={14} />
+                  Already in Waitlist
+                </div>
+              ) : (
+                <button onClick={handleReserve} disabled={reserving} className="btn" style={{ background: 'var(--warning-bg)', color: 'var(--warning)', border: '1px solid var(--warning-border)', cursor: reserving ? 'not-allowed' : 'pointer', opacity: reserving ? 0.6 : 1 }}>
+                  <Calendar size={14} />
+                  {reserving ? 'Reserving…' : 'Reserve (Join Waitlist)'}
+                </button>
+              )
             )}
 
             {user && user.role === 'teacher' && isAvailable && (

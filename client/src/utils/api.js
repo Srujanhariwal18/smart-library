@@ -1309,19 +1309,31 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
     if (coverFile && coverFile instanceof File) {
       const filename = `${Date.now()}-${coverFile.name.replace(/\s+/g, '_')}`;
       const filePath = `covers/${filename}`;
-      const { error: uploadErr } = await supabase.storage.from(bucket).upload(filePath, coverFile, { cacheControl: '3600', upsert: true });
+      // Pass contentType so Supabase serves the image with the correct MIME header
+      const { error: uploadErr } = await supabase.storage.from(bucket).upload(filePath, coverFile, {
+        cacheControl: '3600',
+        upsert: true,
+        contentType: coverFile.type || 'image/jpeg'
+      });
       if (uploadErr) throw new Error('Cover upload failed: ' + uploadErr.message);
-      
+
       const { data: publicUrlData } = supabase.storage.from(bucket).getPublicUrl(filePath);
       coverUrl = publicUrlData.publicUrl;
     }
 
     // 2. Handle PDF Ebook Upload if exists
+    // CRITICAL: pass contentType:'application/pdf' explicitly.
+    // Without this, Supabase stores it as 'application/octet-stream' and browsers
+    // cannot determine it is a PDF, causing blank pages when the URL is opened.
     if (pdfFile && pdfFile instanceof File) {
       const filename = `${Date.now()}-${pdfFile.name.replace(/\s+/g, '_')}`;
       const filePath = `ebooks/${filename}`;
-      const { error: uploadErr } = await supabase.storage.from(bucket).upload(filePath, pdfFile, { cacheControl: '3600', upsert: true });
-      if (uploadErr) throw new Error('E-book upload failed: ' + uploadErr.message);
+      const { error: uploadErr } = await supabase.storage.from(bucket).upload(filePath, pdfFile, {
+        cacheControl: '3600',
+        upsert: true,
+        contentType: 'application/pdf'
+      });
+      if (uploadErr) throw new Error('E-book PDF upload failed: ' + uploadErr.message);
 
       const { data: publicUrlData } = supabase.storage.from(bucket).getPublicUrl(filePath);
       pdfUrl = publicUrlData.publicUrl;
@@ -1329,7 +1341,7 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
 
     // A. Add Book: POST /books
     if (endpoint === '/books' && method === 'POST') {
-      const { data: newBook } = await supabase.from('books').insert({
+      const { data: newBook, error: insertErr } = await supabase.from('books').insert({
         title: fields.title,
         isbn: fields.isbn,
         category_id: fields.category_id ? parseInt(fields.category_id) : null,
@@ -1342,11 +1354,21 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         cover_image: coverUrl
       }).select().single();
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'ADD_BOOK',
-        details: `Added book: "${fields.title}"`
-      });
+      if (insertErr || !newBook) {
+        throw new Error('Book creation failed: ' + (insertErr?.message || 'Unknown database error'));
+      }
+
+      if (pdfUrl && newBook.id) {
+        await supabase.from('ebooks').insert({ book_id: newBook.id, file_path: pdfUrl });
+      }
+
+      if (currentUser?.id) {
+        await supabase.from('user_activity_logs').insert({
+          user_id: currentUser.id,
+          action: 'ADD_BOOK',
+          details: `Added book: "${fields.title}"`
+        });
+      }
 
       return { id: newBook.id, message: 'Book added successfully' };
     }
@@ -1371,17 +1393,35 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         updateData.cover_image = coverUrl;
       }
 
-      const { data: oldBook } = await supabase.from('books').select('total_copies, available_copies').eq('id', bookId).single();
+      const { data: oldBook, error: fetchErr } = await supabase.from('books').select('total_copies, available_copies').eq('id', bookId).single();
+      if (fetchErr || !oldBook) {
+        throw new Error('Book not found: ' + (fetchErr?.message || 'Invalid book ID'));
+      }
+
       const diff = updateData.total_copies - oldBook.total_copies;
       updateData.available_copies = Math.max(0, oldBook.available_copies + diff);
 
-      await supabase.from('books').update(updateData).eq('id', bookId);
+      const { error: updateErr } = await supabase.from('books').update(updateData).eq('id', bookId);
+      if (updateErr) {
+        throw new Error('Book update failed: ' + updateErr.message);
+      }
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'EDIT_BOOK',
-        details: `Updated book: "${fields.title}"`
-      });
+      if (pdfUrl) {
+        const { data: existingEbook } = await supabase.from('ebooks').select('id').eq('book_id', bookId).maybeSingle();
+        if (existingEbook) {
+          await supabase.from('ebooks').update({ file_path: pdfUrl }).eq('id', existingEbook.id);
+        } else {
+          await supabase.from('ebooks').insert({ book_id: bookId, file_path: pdfUrl });
+        }
+      }
+
+      if (currentUser?.id) {
+        await supabase.from('user_activity_logs').insert({
+          user_id: currentUser.id,
+          action: 'EDIT_BOOK',
+          details: `Updated book: "${fields.title}"`
+        });
+      }
 
       return { message: 'Book updated successfully' };
     }
@@ -1391,18 +1431,31 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
       const parts = endpoint.split('/');
       const bookId = parseInt(parts[2]);
 
-      const { data: existing } = await supabase.from('ebooks').select('id').eq('book_id', bookId).maybeSingle();
-      if (existing) {
-        await supabase.from('ebooks').update({ file_path: pdfUrl }).eq('id', existing.id);
-      } else {
-        await supabase.from('ebooks').insert({ book_id: bookId, file_path: pdfUrl });
+      // Guard: pdfUrl must be a valid URL — if the storage upload produced nothing, abort.
+      if (!pdfUrl) {
+        throw new Error('No PDF file was provided or the upload failed. Please select a PDF file and try again.');
       }
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'UPLOAD_EBOOK',
-        details: `Uploaded ebook for book ID ${bookId}`
-      });
+      const { data: existing, error: ebookFetchErr } = await supabase.from('ebooks').select('id').eq('book_id', bookId).maybeSingle();
+      if (ebookFetchErr) {
+        throw new Error('Failed to query existing e-book: ' + ebookFetchErr.message);
+      }
+
+      if (existing) {
+        const { error: ebookUpdateErr } = await supabase.from('ebooks').update({ file_path: pdfUrl }).eq('id', existing.id);
+        if (ebookUpdateErr) throw new Error('Failed to update e-book: ' + ebookUpdateErr.message);
+      } else {
+        const { error: ebookInsertErr } = await supabase.from('ebooks').insert({ book_id: bookId, file_path: pdfUrl });
+        if (ebookInsertErr) throw new Error('Failed to insert e-book: ' + ebookInsertErr.message);
+      }
+
+      if (currentUser?.id) {
+        await supabase.from('user_activity_logs').insert({
+          user_id: currentUser.id,
+          action: 'UPLOAD_EBOOK',
+          details: `Uploaded ebook for book ID ${bookId} — URL: ${pdfUrl}`
+        });
+      }
 
       return { message: 'E-book PDF uploaded successfully' };
     }
@@ -1415,9 +1468,11 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
       if (paperFile && paperFile instanceof File) {
         const filename = `${Date.now()}-${paperFile.name.replace(/\s+/g, '_')}`;
         const filePath = `papers/${filename}`;
+        // CRITICAL: explicit contentType:'application/pdf' so Supabase serves the correct
+        // MIME header and browsers can render the PDF instead of showing a blank page.
         const { error: uploadErr } = await supabase.storage
           .from('question-papers')
-          .upload(filePath, paperFile, { cacheControl: '3600', upsert: true });
+          .upload(filePath, paperFile, { cacheControl: '3600', upsert: true, contentType: 'application/pdf' });
 
         if (uploadErr) throw new Error('Paper upload failed: ' + uploadErr.message);
 

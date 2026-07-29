@@ -3,46 +3,45 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// FIX 5 — Check environment variables are being read correctly
 if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase env vars missing — falling back to local mock mode');
 }
 
-// Global static client (no token / anon key only)
-const baseClient = (supabaseUrl && supabaseAnonKey)
-  ? createClient(supabaseUrl, supabaseAnonKey)
+/**
+ * Dynamically fetches a fresh Clerk session JWT token right before each Supabase request.
+ * Supabase JS v2 SDK invokes the `accessToken` option function on every HTTP request.
+ */
+export const getFreshToken = async () => {
+  if (typeof window !== 'undefined' && window.Clerk?.session) {
+    try {
+      const token = await window.Clerk.session.getToken({ template: 'supabase' });
+      if (token) return token;
+    } catch (err) {
+      console.warn('[Supabase Client] Clerk session getToken error:', err?.message || err);
+    }
+  }
+
+  // Fallback to localStorage token if available (e.g. mock auth or static token)
+  const storedToken = localStorage.getItem('lib_token');
+  if (storedToken) return storedToken;
+
+  return null;
+};
+
+// Recommended Supabase JS v2 SDK pattern: create Supabase client passing a dynamic
+// `accessToken` async function callback instead of setting a static Authorization header.
+export const supabase = (supabaseUrl && supabaseAnonKey)
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      accessToken: getFreshToken,
+    })
   : null;
 
-// FIX 1 — Pattern to create a standard Supabase client with custom access token
-export const supabaseClient = async (supabaseAccessToken) => {
+// Pattern to create a Supabase client with custom access token or fallback to fresh token
+export const supabaseClient = async (explicitToken) => {
   if (!supabaseUrl || !supabaseAnonKey) return null;
+
   return createClient(supabaseUrl, supabaseAnonKey, {
-    global: {
-      headers: {
-        Authorization: `Bearer ${supabaseAccessToken}`,
-      },
-    },
+    accessToken: async () => explicitToken || await getFreshToken(),
   });
 };
 
-// Dynamic client proxy that automatically injects the Clerk JWT token if logged in
-const clientCache = {};
-export const supabase = new Proxy({}, {
-  get(target, prop) {
-    if (!baseClient) return null;
-    const token = localStorage.getItem('lib_token');
-    if (token) {
-      if (!clientCache[token]) {
-        clientCache[token] = createClient(supabaseUrl, supabaseAnonKey, {
-          global: {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        });
-      }
-      return clientCache[token][prop];
-    }
-    return baseClient[prop];
-  }
-});

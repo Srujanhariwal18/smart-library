@@ -192,18 +192,18 @@ const ExamPaperUpload = () => {
                     <td>{p.subject}</td>
                     <td style={{ fontWeight: 600 }}>{p.year}</td>
                     <td style={{ textAlign: 'center' }}>
-                      <a
-                        href={p.file_url} target="_blank" rel="noopener noreferrer"
+                      <button
+                        onClick={() => window.open(p.file_url, '_blank', 'noopener,noreferrer')}
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
                           fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent)',
                           padding: '0.25rem 0.625rem', borderRadius: '6px',
                           background: 'var(--accent-glow)', border: '1px solid var(--border-md)',
-                          textDecoration: 'none', transition: 'all 0.15s',
+                          cursor: 'pointer', transition: 'all 0.15s',
                         }}
                       >
                         <ExternalLink size={11} /> View PDF
-                      </a>
+                      </button>
                     </td>
                   </tr>
                 ))}
