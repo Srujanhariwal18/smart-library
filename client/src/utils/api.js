@@ -1696,11 +1696,16 @@ export const apiClerkSync = async (clerkId, email, name, requestedRole = null, s
 
     if (user && user.id) {
       const logUserId = user.id > 0 ? user.id : null;
-      await client.from('user_activity_logs').insert({
-        user_id: logUserId,
-        action: 'LOGIN',
-        details: `User logged in via Clerk SSO: ${user.name} (${user.email})`
-      }).catch(err => console.warn('Activity log insert skipped:', err.message));
+      try {
+        const { error: logErr } = await client.from('user_activity_logs').insert({
+          user_id: logUserId,
+          action: 'LOGIN',
+          details: `User logged in via Clerk SSO: ${user.name} (${user.email})`
+        });
+        if (logErr) console.warn('Activity log insert skipped:', logErr.message);
+      } catch (err) {
+        console.warn('Activity log insert error:', err.message);
+      }
     }
 
     return {
