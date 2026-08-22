@@ -1755,9 +1755,6 @@ const resolveRoleForEmail = (email, requestedRole = null) => {
 };
 
 export const apiClerkSync = async (clerkId, email, name, requestedRole = null, supabaseAccessToken = null) => {
-  console.log('Sync mode:', import.meta.env.VITE_SUPABASE_URL ? 'LIVE/Supabase' : 'LOCAL/Express');
-  console.log('API call to:', isSupabaseEnabled ? 'Supabase (' + import.meta.env.VITE_SUPABASE_URL + ')' : `${BASE_URL}/auth/clerk-sync`);
-
   if (!isSupabaseEnabled) {
     const res = await fetch(`${BASE_URL}/auth/clerk-sync`, {
       method: 'POST',

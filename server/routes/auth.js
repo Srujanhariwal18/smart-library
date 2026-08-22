@@ -21,8 +21,8 @@ import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/mailer.j
 const router = express.Router();
 
 // ─── Role Whitelist ─────────────────────────────────────────────────────────
-const ADMIN_LIBRARIAN_EMAIL = 'srujanhariwal464@gmail.com';
-const TEACHER_EMAIL = 'srujanhariwal18@gmail.com';
+const ADMIN_LIBRARIAN_EMAIL = (process.env.ADMIN_EMAIL || 'srujanhariwal464@gmail.com').toLowerCase().trim();
+const TEACHER_EMAIL = (process.env.TEACHER_EMAIL || 'srujanhariwal18@gmail.com').toLowerCase().trim();
 
 const resolveRoleForEmail = (email, requestedRole = null) => {
   const lower = (email || '').toLowerCase().trim();

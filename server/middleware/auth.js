@@ -42,8 +42,8 @@ export const authenticateJWT = async (req, res, next) => {
               user.clerk_id = clerkUserId;
               user.is_verified = 1;
             } else {
-              const ADMIN_LIBRARIAN_EMAIL = 'srujanhariwal464@gmail.com';
-              const TEACHER_EMAIL = 'srujanhariwal18@gmail.com';
+              const ADMIN_LIBRARIAN_EMAIL = (process.env.ADMIN_EMAIL || 'srujanhariwal464@gmail.com').toLowerCase().trim();
+              const TEACHER_EMAIL = (process.env.TEACHER_EMAIL || 'srujanhariwal18@gmail.com').toLowerCase().trim();
 
               let role = 'student';
               if (email === ADMIN_LIBRARIAN_EMAIL) {
