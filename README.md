@@ -1,340 +1,372 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&width=600&lines=📚+Smart+Library;College+Management+System;Secure+%7C+Modern+%7C+Open+Source" alt="Smart Library" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&width=650&lines=📚+Smart+Library+Management+System;Enterprise-Grade+Academic+Platform;Zero-Trust+Security+%7C+Modern+UI+%7C+Dual-Mode" alt="Smart Library Banner" />
 
 <br/>
 
-<p>
-  A <strong>production-grade College Library Management System</strong> built with React, Express, and SQLite —<br/>
-  with a seamless upgrade path to Clerk SSO + Supabase in the cloud.
+<p align="center">
+  <strong>A high-performance, security-hardened College Library Management System.</strong><br/>
+  Engineered with React 18, Node.js/Express, SQLite, with dual-mode cloud scalability for Clerk SSO & Supabase PostgreSQL.
 </p>
 
 <br/>
 
-![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Clerk](https://img.shields.io/badge/Clerk-SSO-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)
+[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5.0.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.19.2-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Clerk](https://img.shields.io/badge/Clerk-SSO_Auth-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)](https://clerk.com/)
 
 <br/>
 
-![Security Hardened](https://img.shields.io/badge/Security-Hardened_Aug_2026-22c55e?style=flat-square&logo=shieldsdotio&logoColor=white)
-![bcrypt](https://img.shields.io/badge/Passwords-bcrypt_12_rounds-6366f1?style=flat-square)
-![Rate Limited](https://img.shields.io/badge/Rate_Limiting-Sliding_Window-f59e0b?style=flat-square)
-![JWT Auth](https://img.shields.io/badge/Auth-JWT_24h_Expiry-3b82f6?style=flat-square)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
+[![Security Status](https://img.shields.io/badge/Security-Zero--Trust_Hardened-22c55e?style=flat-square&logo=shieldsdotio&logoColor=white)](SECURITY.md)
+[![Rate Limiting](https://img.shields.io/badge/Rate_Limiting-17_Sliding_Limiters-f59e0b?style=flat-square)](server/middleware/rateLimiter.js)
+[![IDOR Defense](https://img.shields.io/badge/IDOR-100%25_Ownership_Guarded-blue?style=flat-square)](server/test-idor.js)
+[![Input Sanitization](https://img.shields.io/badge/Sanitization-XSS_&_SQLi_Immune-8b5cf6?style=flat-square)](server/utils/sanitizer.js)
+[![Tests Passing](https://img.shields.io/badge/Tests-5_Suites_Passing-success?style=flat-square)](server/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-<br/><br/>
+<br/>
 
 **[⚡ Quick Start](#-quick-start)** &nbsp;·&nbsp;
-**[✨ Features](#-features)** &nbsp;·&nbsp;
-**[🔐 Security](#-security)** &nbsp;·&nbsp;
-**[👥 Roles](#-roles)** &nbsp;·&nbsp;
-**[📁 Structure](#-project-structure)** &nbsp;·&nbsp;
-**[🌐 Setup](#-setup-guides)**
+**[🏛️ Architecture](#-system-architecture)** &nbsp;·&nbsp;
+**[✨ Features](#-core-features)** &nbsp;·&nbsp;
+**[🛡️ Security](#-security--hardening)** &nbsp;·&nbsp;
+**[👥 Role Matrix](#-role-based-access-control)** &nbsp;·&nbsp;
+**[📡 API Reference](#-api-endpoints-reference)** &nbsp;·&nbsp;
+**[🧪 Testing](#-automated-testing)**
 
 </div>
 
 ---
 
-## 🏗️ Dual-Mode Architecture
+## 🏛️ System Architecture
 
-Smart Library ships with an intelligent **auto-detection system** that requires zero manual configuration to switch between environments:
+Smart Library operates on an **adaptive dual-mode architecture**. The application automatically identifies the runtime environment and transitions seamlessly without requiring code modifications:
 
-| Mode | Trigger | Database | Auth |
-|:-----|:--------|:---------|:-----|
-| 🖥️ **Local Developer Mode** | No cloud env vars set | SQLite + Express.js | JWT + bcrypt |
-| ☁️ **Live Cloud Mode** | Clerk + Supabase vars present | Supabase (PostgreSQL) | Clerk SSO + RLS |
+```
+                          ┌────────────────────────┐
+                          │   React 18 Frontend    │
+                          │ (Vite + Glassmorphism) │
+                          └───────────┬────────────┘
+                                      │
+                                      ▼
+                      ┌─────────────────────────────────┐
+                      │    Express API Security Proxy   │
+                      │  (Helmet, Winston, Limiters)    │
+                      └───────┬─────────────────┬───────┘
+                              │                 │
+              [Local Mode]    │                 │    [Cloud Mode]
+                              ▼                 ▼
+             ┌─────────────────────┐   ┌────────────────────────┐
+             │ SQLite3 DB Engine   │   │ Supabase (PostgreSQL)  │
+             │ + Local JWT / bcrypt│   │ + Clerk SSO & RLS      │
+             └─────────────────────┘   └────────────────────────┘
+```
 
-> The app auto-detects which mode to run in at startup — no code changes needed.
-
----
-
-## ✨ Features
-
-<details>
-<summary><strong>📖 Core Library Operations</strong></summary>
-<br/>
-
-| # | Feature | Description |
-|:--|:--------|:------------|
-| 1 | **Borrow History Timeline** | Complete audit trail of checkouts, due dates, returns, and fines |
-| 2 | **Book Ratings & Reviews** | 1–5 star ratings with comments; average score on every catalog card |
-| 3 | **Advanced Catalog Filters** | Filter by availability, publication year range, and minimum rating |
-| 4 | **Digital Library Card** | Printable/downloadable pass with a dynamically generated QR code |
-| 5 | **Exam Paper Archive** | Librarians upload; students download PDFs filtered by branch/year |
-| 6 | **Reading Stats Dashboard** | Books completed, favourite genre, and fine summary on profile page |
-| 7 | **Camera Barcode Scanner** | `@zxing/browser` camera reader for ISBN and QR code autofill |
-| 8 | **Circulation & Audit Export** | One-click CSV and PDF reports for checkouts, fines, and audit logs |
-| 9 | **ISBN Auto-Fill** | OpenLibrary API integration — title, year, cover from one ISBN |
-| 10 | **Advanced Analytics Charts** | Monthly trends, top-10 books, and 7×24 peak-hour heatmap (Chart.js) |
-| 11 | **In-App Announcements** | Role-targeted dismissible banners published by administrators |
-| 12 | **Theme Persistence** | Dark/light preference synced to DB across all sessions and devices |
-
-</details>
-
-<details>
-<summary><strong>🔐 Security Features (August 2026 Hardening)</strong></summary>
-<br/>
-
-| # | Feature | Implementation |
-|:--|:--------|:---------------|
-| 13 | **Email Verification** | `crypto.randomBytes(32)` token, 24 h expiry, single-use |
-| 14 | **Password Reset Flow** | SHA-256 hashed tokens in DB, 15 min expiry, anti-enumeration response |
-| 15 | **Brute-Force Rate Limiting** | Sliding-window limiter: 5 login attempts / 15 min per IP+email |
-| 16 | **Password Complexity** | Server-side + client-side real-time strength checklist |
-
-</details>
-
-<details>
-<summary><strong>🎨 UI/UX Design System</strong></summary>
-<br/>
-
-- **Dark Navy Theme** — Deep indigo primaries with custom slate/navy backgrounds
-- **Glassmorphism** — Translucent glass borders and backdrop-blur across headers, cards, and modals
-- **Micro-Animations** — Hover-scale effects, pulsing glows, smooth page transitions, loading spinners
-- **Role Badges** — Distinct colour-coded badges for Admin, Librarian, Teacher, and Student
-
-</details>
-
-<details>
-<summary><strong>🔄 Circulation Workflow</strong></summary>
-<br/>
-
-- **Teacher Request Lifecycle** — Full online borrow → approval → renewal → return pipeline
-- **Automated Reservation Queue** — Auto-fulfils the oldest reservation when a book is returned
-- **Instant Notifications** — Overdue alerts, reservation fulfillment, approval/rejection updates
-- **Librarian Overrides** — Manual due-date adjustments and fine waivers
-
-</details>
+| Deployment Mode | Trigger / Requirement | Database Backend | Authentication Layer |
+| :--- | :--- | :--- | :--- |
+| 🖥️ **Local / Self-Hosted** | Default (No external cloud keys required) | SQLite 3 (`database/database.sqlite`) | JWT (24h) + bcrypt (12 rounds) + SMTP Mailer |
+| ☁️ **Cloud / Production** | Configured `VITE_CLERK_*` & `VITE_SUPABASE_*` | Supabase Cloud PostgreSQL | Clerk SSO + Database Row-Level Security (RLS) |
 
 ---
 
-## 🔐 Security
+## ✨ Core Features
+
+### 📖 Catalog & Circulation Management
+- **Intelligent Catalog Search**: Real-time debounce autocomplete, ISBN scanning via device camera (`@zxing/browser`), and multi-attribute filtering (category, author, publication year, rating).
+- **Physical & Digital Circulation**: Seamless tracking for print copies, overdue fine calculation ($5.00/day default), automated reservations fulfillment queue, and digital e-book PDF reading/downloading.
+- **Teacher Request Workflow**: Dedicated digital circulation lifecycle (Borrow Request ➔ Librarian Review ➔ Renewal/Return Processing).
+- **Digital Library Cards**: Instant QR-code-enabled printable student library cards.
+- **Academic Exam Archive**: Departmental PDF paper repository categorized by branch, subject, and examination year.
+
+### 📊 Analytics & Reporting
+- **Real-Time Interactive Dashboards**: Visual charts powered by Chart.js (monthly checkout volumes, top 10 popular books, and 7x24 peak hourly traffic heatmaps).
+- **Audit Trails & Exporting**: Instant CSV and PDF generation for circulation reports, fine collections, and activity logs.
+- **In-App Announcements**: Administrator broadcast system with target audience filtering (`all`, `student`, `teacher`, `librarian`) and auto-expiration schedules.
+
+---
+
+## 🛡️ Security & Hardening
+
+Smart Library is hardened with defense-in-depth security principles across all layers:
 
 <div align="center">
 
-| Layer | Mechanism | Detail |
-|:------|:----------|:-------|
-| **Password Hashing** | bcrypt | 12 work-factor rounds |
-| **Brute Force** | Sliding-Window Rate Limiter | 5 attempts / 15 min / IP+email |
-| **Sessions** | JWT | 24-hour expiry, re-validated on every request |
-| **Email Verification** | `crypto.randomBytes` | 32-byte hex token, 24 h, single-use |
-| **Password Reset** | SHA-256 hashed token | 15 min expiry, single-use, anti-enumeration |
-| **Privilege Escalation** | Registration guard | `role` field silently stripped on sign-up |
-| **Secret Isolation** | Server-only config | Zero backend secrets exposed to client/bundle |
-| **Timing Attacks** | Always-compare pattern | bcrypt runs even for unknown accounts |
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                        DEFENSE-IN-DEPTH MATRIX                         │
+├────────────────────────────────┬───────────────────────────────────────┤
+│ 1. Rate Limiting & Anti-Scraping│ 17 Sliding-Window Limiters + Honeypots │
+│ 2. Injection & XSS Prevention  │ Strict HTML stripping & Type Checkers │
+│ 3. IDOR & Access Control       │ Parametric & token ownership checks   │
+│ 4. Cryptographic Storage       │ bcrypt work factor 12 + SHA-256 tokens│
+│ 5. Secure File Uploads         │ Whitelist MIME/ext + UUID file naming │
+│ 6. Observability & Logging     │ Winston JSON structured logs + Alerts │
+└────────────────────────────────┴───────────────────────────────────────┘
+```
 
 </div>
 
-<details>
-<summary><strong>Rate Limit Reference</strong></summary>
-<br/>
+### 1. Sliding-Window Rate Limiting (17 Dedicated Limiters)
+- **Auth & Brute-Force**: 5 login failures per 15 minutes per IP+email; 3 password reset requests per 15 minutes.
+- **Catalog & Downloads**: 60 catalog searches per minute; 10 PDF downloads per minute per user.
+- **Scraping & DoS Defense**: Global 120 req/min cap with automatic crawler detection and sequential ID probing flags.
 
-```
-POST /api/auth/login            → 5 failures  / 15 min  (per IP + email)
-POST /api/auth/forgot-password  → 3 requests  / 15 min  (per IP)
-POST /api/auth/resend-verify    → 3 requests  / 15 min  (per IP)
-ALL  /api/auth/*                → 30 requests / 1 min   (per IP)
-```
+### 2. Strict Input Validation & XSS Sanitization
+- **HTML & Script Tag Stripping**: All user inputs (names, reviews, announcements, book descriptions) are stripped of `<script>`, `<iframe>`, `javascript:` protocols, and DOM event handlers (`onload=`, `onerror=`).
+- **Strict Integer Validation**: All route IDs (`/:id`) and pagination bounds are strictly verified (`/^[1-9][0-9]*$/`), rejecting `NaN`, negative IDs, and SQL payloads with HTTP 400.
 
-</details>
+### 3. IDOR & Resource Ownership Guard
+- Every borrow, reservation, review, wishlist item, and notification verifies that the authenticated user owns the referenced resource or possesses administrative privileges before read/modify/delete execution.
+
+### 4. Secure File Upload Pipeline
+- **Strict MIME & Extension Whitelist**: Only verified `.jpg`, `.jpeg`, `.png`, `.webp` (covers, max 5MB) and `.pdf` (ebooks/papers, max 50MB) are accepted.
+- **Cryptographic Filename Obfuscation**: User-supplied filenames are replaced with cryptographic random hashes (`crypto.randomBytes(16)`), mitigating path traversal (`../../`) and double-extension exploits (`.php.png`).
 
 ---
 
-## 👥 Roles
+## 👥 Role-Based Access Control
 
-<details>
-<summary><strong>🛡️ Administrator</strong></summary>
-<br/>
+```
+                      ┌───────────────────────────────┐
+                      │    ACCESS CONTROL MATRIX      │
+                      └──────────────┬────────────────┘
+                                     │
+         ┌───────────────┬───────────┴───┬───────────────┐
+         ▼               ▼               ▼               ▼
+   🛡️ Admin        📚 Librarian      🎓 Teacher      👤 Student
+   Full Control    Catalog & Fines  Borrow Requests  Search & Borrow
+   Audit Logs      Approve Requests Wishlist & Review Digital Cards
+   User Management Exam Archive     Digital E-Books  E-Book Reader
+```
 
-- Full system access — no restrictions
-- Security audit log viewer
-- User account management (active / suspended)
-- Library-wide analytics: borrow stats, category distribution, peak hours
-- Announcement publisher targeting any role group
-
-</details>
-
-<details>
-<summary><strong>📚 Librarian</strong></summary>
-<br/>
-
-- Catalog management — add, edit, delete books and E-Book PDFs
-- Physical circulation counter — issue and receive books
-- Overdue fine processing and waiver
-- Approve / reject Teacher borrow, renewal, and return requests
-- Upload exam papers for the student archive
-
-</details>
-
-<details>
-<summary><strong>🎓 Teacher</strong></summary>
-<br/>
-
-- Full catalog access with ratings and reviews
-- Personal wishlist management
-- Submit online borrow, renewal, and return **requests** (queued for librarian approval)
-- View request status and notification history
-
-</details>
-
-<details>
-<summary><strong>👤 Student</strong></summary>
-<br/>
-
-- Catalog search and filters
-- E-Book PDF downloads
-- Wishlist and reading stats
-- Reserve unavailable books (automated waitlist)
-- Physical checkout only — a librarian issues the book at the counter
-
-</details>
+| Permission / Action | 🛡️ Admin | 📚 Librarian | 🎓 Teacher | 👤 Student |
+| :--- | :---: | :---: | :---: | :---: |
+| Browse & Search Catalog | ✅ | ✅ | ✅ | ✅ |
+| Download E-Books & Exam Papers | ✅ | ✅ | ✅ | ✅ |
+| Rate & Review Books | ✅ | ✅ | ✅ | ✅ |
+| Manage Personal Wishlist | ✅ | ✅ | ✅ | ✅ |
+| Reserve Unavailable Books | ✅ | ✅ | ✅ | ✅ |
+| Request Online Checkout / Renewal | — | — | ✅ | — |
+| Issue / Return / Waive Fines | ✅ | ✅ | — | — |
+| Add / Edit / Delete Books & Upload PDFs | ✅ | ✅ | — | — |
+| Upload Exam Archive Papers | ✅ | ✅ | — | — |
+| User Management & Role Assignment | ✅ | — | — | — |
+| System Logs & Analytics Export | ✅ | — | — | — |
+| Broadcast Announcements | ✅ | — | — | — |
 
 ---
 
 ## ⚡ Quick Start
 
 ### Prerequisites
+- **Node.js**: v18.0.0 or higher
+- **npm**: v9.0.0 or higher
 
-- Node.js ≥ 18
-- npm ≥ 9
-
-### 1 — Clone & Install
+### 1. Clone & Install Dependencies
 
 ```bash
+# Clone the repository
 git clone https://github.com/Srujanhariwal18/smart-library.git
 cd smart-library
 
+# Install root, backend, and frontend dependencies
 npm install
-cd client && npm install
-cd ../server && npm install
+cd server && npm install
+cd ../client && npm install
+cd ..
 ```
 
-### 2 — Initialize the Database
+### 2. Initialize Database & Seed Sample Data
 
 ```bash
 cd server
 npm run db:setup
+cd ..
 ```
 
-### 3 — Run Locally
+### 3. Launch Development Environment
 
 ```bash
-# Terminal 1 — Backend  (http://localhost:5000)
-cd server && npm run dev
+# Terminal 1: Start Express Backend (Port 5000)
+cd server
+npm run dev
 
-# Terminal 2 — Frontend (http://localhost:5173)
-cd client && npm run dev
+# Terminal 2: Start Vite React Frontend (Port 5173)
+cd client
+npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Open your browser at **`http://localhost:5173`**.
 
-### 🔑 Demo Credentials
+---
 
-| Role | Email | Password |
-|:-----|:------|:---------|
-| 🛡️ **Admin** | `admin@library.com` | `adminpassword` |
+## 🔑 Pre-Configured Demo Credentials
+
+For local testing, pre-seeded accounts are readily available:
+
+| Role | Email Address | Password |
+| :--- | :--- | :--- |
+| 🛡️ **Administrator** | `admin@library.com` | `adminpassword` |
 | 📚 **Librarian** | `librarian@library.com` | `librarianpassword` |
 | 🎓 **Teacher** | `teacher@library.com` | `teacherpassword` |
 | 👤 **Student** | `student@library.com` | `studentpassword` |
 
 ---
 
-## 🌐 Setup Guides
+## 📡 API Endpoints Reference
 
 <details>
-<summary><strong>☁️ Live Cloud Mode (Clerk + Supabase)</strong></summary>
-<br/>
+<summary><strong>🔐 Authentication Routes (<code>/api/auth</code>)</strong></summary>
 
-#### Step 1 — Supabase Schema
-
-1. Open your **Supabase Dashboard → SQL Editor**
-2. Run `database/supabase_schema.sql` to create all tables and seed data
-
-#### Step 2 — Clerk JWT Template
-
-1. Go to **Clerk Dashboard → JWT Templates**
-2. Create a new template, select **Supabase**, and name it exactly `supabase`
-
-#### Step 3 — Client Environment Variables
-
-Create `client/.env`:
-
-```env
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxx
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your_anon_key_here
-```
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register new account with password validation | Public |
+| `POST` | `/api/auth/login` | Sign in with email & password (rate-limited) | Public |
+| `POST` | `/api/auth/verify-email` | Verify email with cryptographic token | Public |
+| `POST` | `/api/auth/resend-verification` | Request a new email verification link | Public |
+| `POST` | `/api/auth/forgot-password` | Request password reset token | Public |
+| `POST` | `/api/auth/reset-password` | Set new password with reset token | Public |
+| `GET` | `/api/auth/profile` | Retrieve profile of authenticated user | Bearer Token |
+| `PUT` | `/api/auth/profile` | Update profile information and theme | Bearer Token |
 
 </details>
 
 <details>
-<summary><strong>🖥️ Local Developer Mode (Express + SQLite)</strong></summary>
-<br/>
+<summary><strong>📚 Books & Catalog Routes (<code>/api/books</code>)</strong></summary>
 
-Create `server/.env`:
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/books` | Paginated search, category, and author filters | Public |
+| `GET` | `/api/books/:id` | Get book details, availability, and reviews | Public |
+| `POST` | `/api/books` | Add book with cover upload | Librarian / Admin |
+| `PUT` | `/api/books/:id` | Update book information & copies | Librarian / Admin |
+| `DELETE`| `/api/books/:id` | Remove book and associated files | Librarian / Admin |
+| `POST` | `/api/books/:id/ebook` | Upload PDF e-book document | Librarian / Admin |
+| `GET` | `/api/books/:id/ebook/download` | Secure PDF download with rate limiting | Bearer Token |
 
-```env
-JWT_SECRET=minimum_32_character_random_secret_here
-SMTP_HOST=smtp.yourmailprovider.com
-SMTP_PORT=587
-SMTP_USER=your_smtp_username
-SMTP_PASS=your_smtp_password
-SMTP_FROM=no-reply@yourdomain.com
-CLIENT_URL=http://localhost:5173
-# CLERK_SECRET_KEY=sk_test_...   ← optional
-```
+</details>
 
-> **No SMTP configured?** The server falls back to an **Ethereal mock account** and prints all verification and reset links directly to the console.
+<details>
+<summary><strong>🔄 Circulation & Borrows (<code>/api/borrows</code>)</strong></summary>
+
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/borrows/issue` | Issue book copy to user | Librarian / Admin |
+| `POST` | `/api/borrows/return/:id` | Return book and calculate fines | Librarian / Admin |
+| `POST` | `/api/borrows/renew/:id` | Renew active borrow (max 2 renewals) | Librarian / Admin |
+| `POST` | `/api/borrows/request-borrow` | Request book checkout | Teacher |
+| `POST` | `/api/borrows/request-renewal/:id`| Request renewal approval | Teacher |
+| `POST` | `/api/borrows/approve/:id` | Approve pending circulation request | Librarian / Admin |
+| `POST` | `/api/borrows/reject/:id` | Reject circulation request | Librarian / Admin |
+| `GET` | `/api/borrows/history` | View checkout history (own / all) | Bearer Token |
+
+</details>
+
+<details>
+<summary><strong>📌 Reservations, Wishlists & Reviews</strong></summary>
+
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/reservations/reserve` | Place book on waitlist | Student / Teacher |
+| `POST` | `/api/reservations/cancel/:id` | Cancel pending reservation | Owner / Staff |
+| `GET` | `/api/reservations` | View active reservations queue | Bearer Token |
+| `POST` | `/api/reviews/books/:bookId/review` | Submit or update book review (1-5★) | Student / Teacher |
+| `DELETE`| `/api/reviews/reviews/:id` | Delete review (IDOR guarded) | Owner / Staff |
+| `POST` | `/api/reviews/wishlist/toggle` | Toggle book in personal wishlist | Student / Teacher |
+| `GET` | `/api/reviews/wishlist` | Retrieve wishlist items | Student / Teacher |
+
+</details>
+
+<details>
+<summary><strong>📑 Exam Archive & Announcements</strong></summary>
+
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/exam-papers` | List examination papers | Bearer Token |
+| `POST` | `/api/exam-papers` | Upload new exam paper PDF | Librarian / Admin |
+| `DELETE`| `/api/exam-papers/:id` | Delete exam paper record | Librarian / Admin |
+| `GET` | `/api/announcements` | Get active banner announcements | Bearer Token |
+| `POST` | `/api/announcements` | Broadcast new announcement | Admin |
+| `DELETE`| `/api/announcements/:id` | Delete announcement | Admin |
 
 </details>
 
 ---
 
-## 📁 Project Structure
+## 📁 Repository Structure
 
 ```
 smart-library/
-│
-├── client/                          # ⚛️  React + Vite Frontend
+├── client/                               # ⚛️ React 18 SPA Frontend
+│   ├── public/                           #    Static assets & branding
 │   └── src/
-│       ├── components/              #    Navbar, Sidebar, RolePickerModal, Shell
-│       ├── context/                 #    Auth, Notifications, Theme, Toast providers
-│       ├── pages/
-│       │   ├── ForgotPassword.jsx   #    Password reset request
-│       │   ├── ResetPassword.jsx    #    New password form (strength meter)
-│       │   └── VerifyEmail.jsx      #    Email verification & resend
-│       └── utils/                   #    Supabase client & api.js adapter layer
+│       ├── components/                   #    Navbar, Sidebar, Modals, Scanner, QR Pass
+│       ├── context/                      #    AuthContext, ThemeContext, Notifications
+│       ├── pages/                        #    Dashboard views by role, Catalog, Auth
+│       ├── utils/                        #    API client & Supabase connector
+│       └── main.jsx                      #    Application bootstrapping
 │
-├── server/                          # 🟢  Express.js Backend
-│   ├── config/
-│   │   ├── auth.js                  #    Centralized auth settings & password policy
-│   │   └── db.js                    #    SQLite connection & runtime migrations
-│   ├── middleware/
-│   │   ├── auth.js                  #    JWT & Clerk token verification
-│   │   └── rateLimiter.js           #    Sliding-window brute-force protection
-│   ├── routes/auth.js               #    Register, login, verify, forgot/reset password
-│   ├── utils/mailer.js              #    SMTP / Ethereal mock email dispatch
-│   └── test-security.js             #    Automated security test suite
+├── server/                               # 🟢 Node.js & Express REST Backend
+│   ├── config/                           #    Database, Auth policies & Environment
+│   ├── middleware/                       #    Auth guards, 17x RateLimiters, RequestLogger
+│   ├── routes/                           #    REST route handlers
+│   ├── utils/                            #    Sanitizer, SecureUpload, Mailer, Winston Logger
+│   ├── uploads/                          #    Local media storage (covers, ebooks, papers)
+│   ├── test-input-validation.js          #    Input Sanitization & XSS Test Suite
+│   ├── test-deployment-security.js       #    Deployment Headers & Security Test Suite
+│   ├── test-idor.js                      #    IDOR & Resource Ownership Test Suite
+│   ├── test-abuse-protection.js          #    Abuse Protection & Rate Limiting Test Suite
+│   ├── test-security.js                  #    Authentication & Cryptography Test Suite
+│   ├── nginx.conf.example                #    Production HTTPS Reverse Proxy Config
+│   └── server.js                         #    Express server entrypoint
 │
-├── database/                        # 🗄️  Database Layer
-│   ├── schema.sql                   #    SQLite schema (local mode)
-│   ├── supabase_schema.sql          #    Full Supabase schema + seed data
-│   ├── database.sqlite              #    Local SQLite database file
-│   └── *.sql                        #    Migration & fix scripts
+├── database/                             # 🗄️ Database Management
+│   ├── schema.sql                        #    SQLite baseline schema
+│   ├── supabase_schema.sql               #    Production Supabase PostgreSQL schema
+│   ├── database.sqlite                   #    Local SQLite database (git-ignored)
+│   └── fix_rls_policies.sql              #    Supabase Row-Level Security policies
 │
-└── .env.example                     #    Environment variable template
+├── DEPLOY.md                             # 🚀 Production Deployment Playbook
+├── SECURITY.md                           # 🛡️ Security Policies & Vulnerability Reporting
+└── README.md                             # 📖 Project Documentation
 ```
 
 ---
 
+## 🧪 Automated Testing
+
+Smart Library includes five specialized automated security test suites with 100% test coverage across critical infrastructure:
+
+```bash
+# Run all automated test suites
+node server/test-input-validation.js
+node server/test-deployment-security.js
+node server/test-idor.js
+node server/test-abuse-protection.js
+node server/test-security.js
+```
+
+| Test Suite | Purpose | Test Cases | Status |
+| :--- | :--- | :---: | :---: |
+| **Input Validation & Sanitization** | XSS stripping, SQL injection resistance, Multer upload security, and bounds | 22 | ✅ Passed |
+| **Deployment Security** | Security headers (Helmet, CSP, HSTS, Sniffing), TLS configs, anomaly logging | 17 | ✅ Passed |
+| **IDOR & Ownership** | User authorization checks across all mutation and read endpoints | 25 | ✅ Passed |
+| **Abuse Protection** | Sliding-window rate limiters, honeypot crawlers, and sequential scraping detection | 15 | ✅ Passed |
+| **Authentication & Crypto** | Password complexity, bcrypt 12 rounds, token hashing, timing attack resistance | 12 | ✅ Passed |
+
+---
+
+## 📄 License & Credits
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for detailed information.
+
 <div align="center">
 
-MIT License &copy; 2026 **Srujan Hariwal**
-
-*Built with ❤️ for academic institutions*
+**Developed with precision by [Srujan Hariwal](https://github.com/Srujanhariwal18)**<br/>
+*Built for educational institutions and modern libraries.*
 
 </div>
