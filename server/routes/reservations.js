@@ -95,9 +95,10 @@ router.post('/cancel/:id', authenticateJWT, async (req, res) => {
       return res.status(404).json({ message: 'Pending reservation not found' });
     }
 
-    // Role check: Student can only cancel their own reservation
-    if (['student', 'teacher'].includes(req.user.role) && reservation.user_id !== req.user.id) {
-      return res.status(403).json({ message: 'You can only cancel your own reservations' });
+    // Role & Ownership check: Only privileged staff (admin/librarian) or the owning user can cancel
+    const isPrivileged = ['librarian', 'admin'].includes(req.user.role);
+    if (!isPrivileged && reservation.user_id !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. You can only cancel your own reservations.' });
     }
 
     await dbTransaction(async () => {
@@ -128,7 +129,7 @@ router.post('/cancel/:id', authenticateJWT, async (req, res) => {
   }
 });
 
-// 3. View Reservations (Student view own, Librarian/Admin view all)
+// 3. View Reservations (Own for regular users, All for librarian/admin)
 router.get('/', authenticateJWT, async (req, res) => {
   try {
     let sql = `
@@ -139,7 +140,8 @@ router.get('/', authenticateJWT, async (req, res) => {
     `;
     const params = [];
 
-    if (req.user.role === 'student' || req.user.role === 'teacher') {
+    const isPrivileged = ['librarian', 'admin'].includes(req.user.role);
+    if (!isPrivileged) {
       sql += ' WHERE r.user_id = ?';
       params.push(req.user.id);
     }
@@ -149,6 +151,35 @@ router.get('/', authenticateJWT, async (req, res) => {
     res.json(reservations);
   } catch (err) {
     console.error('Get Reservations Error:', err.message);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// 4. View Single Reservation by ID (Protected against IDOR)
+router.get('/:id', authenticateJWT, async (req, res) => {
+  const reservationId = req.params.id;
+
+  try {
+    const reservation = await dbGet(`
+      SELECT r.*, bk.title, bk.cover_image, u.name as user_name, u.email as user_email
+      FROM reservations r
+      JOIN books bk ON r.book_id = bk.id
+      JOIN users u ON r.user_id = u.id
+      WHERE r.id = ?
+    `, [reservationId]);
+
+    if (!reservation) {
+      return res.status(404).json({ message: 'Reservation not found' });
+    }
+
+    const isPrivileged = ['librarian', 'admin'].includes(req.user.role);
+    if (!isPrivileged && reservation.user_id !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. You can only view your own reservations.' });
+    }
+
+    res.json(reservation);
+  } catch (err) {
+    console.error('Get Reservation By ID Error:', err.message);
     res.status(500).json({ message: 'Internal server error' });
   }
 });

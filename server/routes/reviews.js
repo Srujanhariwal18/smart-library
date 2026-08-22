@@ -55,7 +55,50 @@ router.post('/books/:bookId/review', authenticateJWT, async (req, res) => {
   }
 });
 
-// 2. Toggle Wishlist Item (Student only)
+// 1b. Delete Review (Protected against IDOR: Author or Staff only)
+router.delete('/books/:bookId/review', authenticateJWT, async (req, res) => {
+  const { bookId } = req.params;
+
+  try {
+    const review = await dbGet('SELECT * FROM reviews WHERE user_id = ? AND book_id = ?', [req.user.id, bookId]);
+    if (!review) {
+      return res.status(404).json({ message: 'Review not found' });
+    }
+
+    await dbRun('DELETE FROM reviews WHERE id = ?', [review.id]);
+    await logActivity(req.user.id, 'DELETE_REVIEW', `Deleted review for book ID ${bookId}`);
+    res.json({ message: 'Review deleted successfully' });
+  } catch (err) {
+    console.error('Review deletion error:', err.message);
+    res.status(500).json({ message: 'Failed to delete review' });
+  }
+});
+
+// Delete Review by Review ID (Protected against IDOR)
+router.delete('/reviews/:id', authenticateJWT, async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const review = await dbGet('SELECT * FROM reviews WHERE id = ?', [id]);
+    if (!review) {
+      return res.status(404).json({ message: 'Review not found' });
+    }
+
+    const isPrivileged = ['librarian', 'admin'].includes(req.user.role);
+    if (!isPrivileged && review.user_id !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. You can only delete your own reviews.' });
+    }
+
+    await dbRun('DELETE FROM reviews WHERE id = ?', [id]);
+    await logActivity(req.user.id, 'DELETE_REVIEW', `Deleted review ID ${id}`);
+    res.json({ message: 'Review deleted successfully' });
+  } catch (err) {
+    console.error('Review deletion error:', err.message);
+    res.status(500).json({ message: 'Failed to delete review' });
+  }
+});
+
+// 2. Toggle Wishlist Item (Student/Teacher only)
 router.post('/wishlist/toggle', authenticateJWT, async (req, res) => {
   const { bookId } = req.body;
   const userId = req.user.id;
@@ -77,8 +120,8 @@ router.post('/wishlist/toggle', authenticateJWT, async (req, res) => {
     const existing = await dbGet('SELECT id FROM wishlists WHERE user_id = ? AND book_id = ?', [userId, bookId]);
 
     if (existing) {
-      // Remove from wishlist
-      await dbRun('DELETE FROM wishlists WHERE id = ?', [existing.id]);
+      // Remove from wishlist (strictly checking user_id)
+      await dbRun('DELETE FROM wishlists WHERE id = ? AND user_id = ?', [existing.id, userId]);
       await logActivity(userId, 'REMOVE_WISHLIST', `Removed "${book.title}" from wishlist`);
       res.json({ message: 'Removed from wishlist', inWishlist: false });
     } else {
@@ -93,7 +136,30 @@ router.post('/wishlist/toggle', authenticateJWT, async (req, res) => {
   }
 });
 
-// 3. Get Wishlist Items (Student only)
+// 2b. Delete item from wishlist by ID or Book ID (Strict ownership check)
+router.delete('/wishlist/:id', authenticateJWT, async (req, res) => {
+  const targetId = req.params.id;
+  const userId = req.user.id;
+
+  try {
+    const result = await dbRun(
+      'DELETE FROM wishlists WHERE (id = ? OR book_id = ?) AND user_id = ?',
+      [targetId, targetId, userId]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ message: 'Wishlist item not found or unauthorized' });
+    }
+
+    await logActivity(userId, 'REMOVE_WISHLIST', `Removed item ${targetId} from wishlist`);
+    res.json({ message: 'Item removed from wishlist successfully' });
+  } catch (err) {
+    console.error('Wishlist delete error:', err.message);
+    res.status(500).json({ message: 'Failed to remove from wishlist' });
+  }
+});
+
+// 3. Get Wishlist Items (Student/Teacher only)
 router.get('/wishlist', authenticateJWT, async (req, res) => {
   const userId = req.user.id;
 

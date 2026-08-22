@@ -2,7 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
-import { dbGet, dbRun } from '../config/db.js';
+import { dbAll, dbGet, dbRun } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
 import { AUTH_CONFIG, validatePasswordStrength } from '../config/auth.js';
@@ -591,6 +591,23 @@ router.post('/switch-role', authenticateJWT, async (req, res) => {
   } catch (err) {
     console.error('Switch Role Error:', err.message);
     res.status(500).json({ message: 'Failed to switch role' });
+  }
+});
+
+/**
+ * GET /api/auth/activity-logs
+ * Retrieves personal activity logs strictly scoped to the authenticated user.
+ */
+router.get('/activity-logs', authenticateJWT, async (req, res) => {
+  try {
+    const logs = await dbAll(
+      'SELECT id, action, details, timestamp FROM user_activity_logs WHERE user_id = ? ORDER BY timestamp DESC LIMIT 50',
+      [req.user.id]
+    );
+    res.json(logs);
+  } catch (err) {
+    console.error('Personal Activity Logs Error:', err.message);
+    res.status(500).json({ message: 'Failed to retrieve activity history' });
   }
 });
 

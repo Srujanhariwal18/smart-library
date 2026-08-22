@@ -538,7 +538,7 @@ router.post('/reject/:id', authenticateJWT, requireRole(['librarian', 'admin']),
   }
 });
 
-// 4. Borrowing History (Own for student, All for librarian/admin)
+// 4. Borrowing History (Own for non-privileged users, All for librarian/admin)
 router.get('/history', authenticateJWT, async (req, res) => {
   try {
     let sql = `
@@ -549,7 +549,8 @@ router.get('/history', authenticateJWT, async (req, res) => {
     `;
     const params = [];
 
-    if (req.user.role === 'student' || req.user.role === 'teacher') {
+    const isPrivileged = ['librarian', 'admin'].includes(req.user.role);
+    if (!isPrivileged) {
       sql += ' WHERE b.user_id = ?';
       params.push(req.user.id);
     }
@@ -560,6 +561,35 @@ router.get('/history', authenticateJWT, async (req, res) => {
     res.json(history);
   } catch (err) {
     console.error('Borrow History Error:', err.message);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// 5. View Single Borrow Record by ID (Protected against IDOR)
+router.get('/:id', authenticateJWT, async (req, res) => {
+  const borrowId = req.params.id;
+
+  try {
+    const borrow = await dbGet(`
+      SELECT b.*, bk.title, bk.cover_image, u.name as user_name, u.email as user_email
+      FROM borrows b
+      JOIN books bk ON b.book_id = bk.id
+      JOIN users u ON b.user_id = u.id
+      WHERE b.id = ?
+    `, [borrowId]);
+
+    if (!borrow) {
+      return res.status(404).json({ message: 'Borrow record not found' });
+    }
+
+    const isPrivileged = ['librarian', 'admin'].includes(req.user.role);
+    if (!isPrivileged && borrow.user_id !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied. You can only view your own borrow records.' });
+    }
+
+    res.json(borrow);
+  } catch (err) {
+    console.error('Get Borrow By ID Error:', err.message);
     res.status(500).json({ message: 'Internal server error' });
   }
 });

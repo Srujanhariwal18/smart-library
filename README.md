@@ -1,11 +1,11 @@
-﻿<div align="center">
+<div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&width=600&lines=ðŸ“š+Smart+Library;College+Management+System;Secure+%7C+Modern+%7C+Open+Source" alt="Smart Library" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&width=600&lines=📚+Smart+Library;College+Management+System;Secure+%7C+Modern+%7C+Open+Source" alt="Smart Library" />
 
 <br/>
 
 <p>
-  A <strong>production-grade College Library Management System</strong> built with React, Express, and SQLite â€”<br/>
+  A <strong>production-grade College Library Management System</strong> built with React, Express, and SQLite —<br/>
   with a seamless upgrade path to Clerk SSO + Supabase in the cloud.
 </p>
 
@@ -28,55 +28,55 @@
 
 <br/><br/>
 
-**[âš¡ Quick Start](#-quick-start)** &nbsp;Â·&nbsp;
-**[âœ¨ Features](#-features)** &nbsp;Â·&nbsp;
-**[ðŸ” Security](#-security)** &nbsp;Â·&nbsp;
-**[ðŸ‘¥ Roles](#-roles)** &nbsp;Â·&nbsp;
-**[ðŸ“ Structure](#-project-structure)** &nbsp;Â·&nbsp;
-**[ðŸŒ Setup](#-setup-guides)**
+**[⚡ Quick Start](#-quick-start)** &nbsp;·&nbsp;
+**[✨ Features](#-features)** &nbsp;·&nbsp;
+**[🔐 Security](#-security)** &nbsp;·&nbsp;
+**[👥 Roles](#-roles)** &nbsp;·&nbsp;
+**[📁 Structure](#-project-structure)** &nbsp;·&nbsp;
+**[🌐 Setup](#-setup-guides)**
 
 </div>
 
 ---
 
-## ðŸ—ï¸ Dual-Mode Architecture
+## 🏗️ Dual-Mode Architecture
 
 Smart Library ships with an intelligent **auto-detection system** that requires zero manual configuration to switch between environments:
 
 | Mode | Trigger | Database | Auth |
 |:-----|:--------|:---------|:-----|
-| ðŸ–¥ï¸ **Local Developer Mode** | No cloud env vars set | SQLite + Express.js | JWT + bcrypt |
-| â˜ï¸ **Live Cloud Mode** | Clerk + Supabase vars present | Supabase (PostgreSQL) | Clerk SSO + RLS |
+| 🖥️ **Local Developer Mode** | No cloud env vars set | SQLite + Express.js | JWT + bcrypt |
+| ☁️ **Live Cloud Mode** | Clerk + Supabase vars present | Supabase (PostgreSQL) | Clerk SSO + RLS |
 
-> The app auto-detects which mode to run in at startup â€” no code changes needed.
+> The app auto-detects which mode to run in at startup — no code changes needed.
 
 ---
 
-## âœ¨ Features
+## ✨ Features
 
 <details>
-<summary><strong>ðŸ“– Core Library Operations</strong></summary>
+<summary><strong>📖 Core Library Operations</strong></summary>
 <br/>
 
 | # | Feature | Description |
 |:--|:--------|:------------|
 | 1 | **Borrow History Timeline** | Complete audit trail of checkouts, due dates, returns, and fines |
-| 2 | **Book Ratings & Reviews** | 1â€“5 star ratings with comments; average score on every catalog card |
+| 2 | **Book Ratings & Reviews** | 1–5 star ratings with comments; average score on every catalog card |
 | 3 | **Advanced Catalog Filters** | Filter by availability, publication year range, and minimum rating |
 | 4 | **Digital Library Card** | Printable/downloadable pass with a dynamically generated QR code |
 | 5 | **Exam Paper Archive** | Librarians upload; students download PDFs filtered by branch/year |
 | 6 | **Reading Stats Dashboard** | Books completed, favourite genre, and fine summary on profile page |
 | 7 | **Camera Barcode Scanner** | `@zxing/browser` camera reader for ISBN and QR code autofill |
 | 8 | **Circulation & Audit Export** | One-click CSV and PDF reports for checkouts, fines, and audit logs |
-| 9 | **ISBN Auto-Fill** | OpenLibrary API integration â€” title, year, cover from one ISBN |
-| 10 | **Advanced Analytics Charts** | Monthly trends, top-10 books, and 7Ã—24 peak-hour heatmap (Chart.js) |
+| 9 | **ISBN Auto-Fill** | OpenLibrary API integration — title, year, cover from one ISBN |
+| 10 | **Advanced Analytics Charts** | Monthly trends, top-10 books, and 7×24 peak-hour heatmap (Chart.js) |
 | 11 | **In-App Announcements** | Role-targeted dismissible banners published by administrators |
 | 12 | **Theme Persistence** | Dark/light preference synced to DB across all sessions and devices |
 
 </details>
 
 <details>
-<summary><strong>ðŸ” Security Features (August 2026 Hardening)</strong></summary>
+<summary><strong>🔐 Security Features (August 2026 Hardening)</strong></summary>
 <br/>
 
 | # | Feature | Implementation |
@@ -89,30 +89,30 @@ Smart Library ships with an intelligent **auto-detection system** that requires 
 </details>
 
 <details>
-<summary><strong>ðŸŽ¨ UI/UX Design System</strong></summary>
+<summary><strong>🎨 UI/UX Design System</strong></summary>
 <br/>
 
-- **Dark Navy Theme** â€” Deep indigo primaries with custom slate/navy backgrounds
-- **Glassmorphism** â€” Translucent glass borders and backdrop-blur across headers, cards, and modals
-- **Micro-Animations** â€” Hover-scale effects, pulsing glows, smooth page transitions, loading spinners
-- **Role Badges** â€” Distinct colour-coded badges for Admin, Librarian, Teacher, and Student
+- **Dark Navy Theme** — Deep indigo primaries with custom slate/navy backgrounds
+- **Glassmorphism** — Translucent glass borders and backdrop-blur across headers, cards, and modals
+- **Micro-Animations** — Hover-scale effects, pulsing glows, smooth page transitions, loading spinners
+- **Role Badges** — Distinct colour-coded badges for Admin, Librarian, Teacher, and Student
 
 </details>
 
 <details>
-<summary><strong>ðŸ”„ Circulation Workflow</strong></summary>
+<summary><strong>🔄 Circulation Workflow</strong></summary>
 <br/>
 
-- **Teacher Request Lifecycle** â€” Full online borrow â†’ approval â†’ renewal â†’ return pipeline
-- **Automated Reservation Queue** â€” Auto-fulfils the oldest reservation when a book is returned
-- **Instant Notifications** â€” Overdue alerts, reservation fulfillment, approval/rejection updates
-- **Librarian Overrides** â€” Manual due-date adjustments and fine waivers
+- **Teacher Request Lifecycle** — Full online borrow → approval → renewal → return pipeline
+- **Automated Reservation Queue** — Auto-fulfils the oldest reservation when a book is returned
+- **Instant Notifications** — Overdue alerts, reservation fulfillment, approval/rejection updates
+- **Librarian Overrides** — Manual due-date adjustments and fine waivers
 
 </details>
 
 ---
 
-## ðŸ” Security
+## 🔐 Security
 
 <div align="center">
 
@@ -134,23 +134,23 @@ Smart Library ships with an intelligent **auto-detection system** that requires 
 <br/>
 
 ```
-POST /api/auth/login            â†’ 5 failures  / 15 min  (per IP + email)
-POST /api/auth/forgot-password  â†’ 3 requests  / 15 min  (per IP)
-POST /api/auth/resend-verify    â†’ 3 requests  / 15 min  (per IP)
-ALL  /api/auth/*                â†’ 30 requests / 1 min   (per IP)
+POST /api/auth/login            → 5 failures  / 15 min  (per IP + email)
+POST /api/auth/forgot-password  → 3 requests  / 15 min  (per IP)
+POST /api/auth/resend-verify    → 3 requests  / 15 min  (per IP)
+ALL  /api/auth/*                → 30 requests / 1 min   (per IP)
 ```
 
 </details>
 
 ---
 
-## ðŸ‘¥ Roles
+## 👥 Roles
 
 <details>
-<summary><strong>ðŸ›¡ï¸ Administrator</strong></summary>
+<summary><strong>🛡️ Administrator</strong></summary>
 <br/>
 
-- Full system access â€” no restrictions
+- Full system access — no restrictions
 - Security audit log viewer
 - User account management (active / suspended)
 - Library-wide analytics: borrow stats, category distribution, peak hours
@@ -159,11 +159,11 @@ ALL  /api/auth/*                â†’ 30 requests / 1 min   (per IP)
 </details>
 
 <details>
-<summary><strong>ðŸ“š Librarian</strong></summary>
+<summary><strong>📚 Librarian</strong></summary>
 <br/>
 
-- Catalog management â€” add, edit, delete books and E-Book PDFs
-- Physical circulation counter â€” issue and receive books
+- Catalog management — add, edit, delete books and E-Book PDFs
+- Physical circulation counter — issue and receive books
 - Overdue fine processing and waiver
 - Approve / reject Teacher borrow, renewal, and return requests
 - Upload exam papers for the student archive
@@ -171,7 +171,7 @@ ALL  /api/auth/*                â†’ 30 requests / 1 min   (per IP)
 </details>
 
 <details>
-<summary><strong>ðŸŽ“ Teacher</strong></summary>
+<summary><strong>🎓 Teacher</strong></summary>
 <br/>
 
 - Full catalog access with ratings and reviews
@@ -182,27 +182,27 @@ ALL  /api/auth/*                â†’ 30 requests / 1 min   (per IP)
 </details>
 
 <details>
-<summary><strong>ðŸ‘¤ Student</strong></summary>
+<summary><strong>👤 Student</strong></summary>
 <br/>
 
 - Catalog search and filters
 - E-Book PDF downloads
 - Wishlist and reading stats
 - Reserve unavailable books (automated waitlist)
-- Physical checkout only â€” a librarian issues the book at the counter
+- Physical checkout only — a librarian issues the book at the counter
 
 </details>
 
 ---
 
-## âš¡ Quick Start
+## ⚡ Quick Start
 
 ### Prerequisites
 
-- Node.js â‰¥ 18
-- npm â‰¥ 9
+- Node.js ≥ 18
+- npm ≥ 9
 
-### 1 â€” Clone & Install
+### 1 — Clone & Install
 
 ```bash
 git clone https://github.com/Srujanhariwal18/smart-library.git
@@ -213,53 +213,53 @@ cd client && npm install
 cd ../server && npm install
 ```
 
-### 2 â€” Initialize the Database
+### 2 — Initialize the Database
 
 ```bash
 cd server
 npm run db:setup
 ```
 
-### 3 â€” Run Locally
+### 3 — Run Locally
 
 ```bash
-# Terminal 1 â€” Backend  (http://localhost:5000)
+# Terminal 1 — Backend  (http://localhost:5000)
 cd server && npm run dev
 
-# Terminal 2 â€” Frontend (http://localhost:5173)
+# Terminal 2 — Frontend (http://localhost:5173)
 cd client && npm run dev
 ```
 
 Open **http://localhost:5173** in your browser.
 
-### ðŸ”‘ Demo Credentials
+### 🔑 Demo Credentials
 
 | Role | Email | Password |
 |:-----|:------|:---------|
-| ðŸ›¡ï¸ **Admin** | `admin@library.com` | `adminpassword` |
-| ðŸ“š **Librarian** | `librarian@library.com` | `librarianpassword` |
-| ðŸŽ“ **Teacher** | `teacher@library.com` | `teacherpassword` |
-| ðŸ‘¤ **Student** | `student@library.com` | `studentpassword` |
+| 🛡️ **Admin** | `admin@library.com` | `adminpassword` |
+| 📚 **Librarian** | `librarian@library.com` | `librarianpassword` |
+| 🎓 **Teacher** | `teacher@library.com` | `teacherpassword` |
+| 👤 **Student** | `student@library.com` | `studentpassword` |
 
 ---
 
-## ðŸŒ Setup Guides
+## 🌐 Setup Guides
 
 <details>
-<summary><strong>â˜ï¸ Live Cloud Mode (Clerk + Supabase)</strong></summary>
+<summary><strong>☁️ Live Cloud Mode (Clerk + Supabase)</strong></summary>
 <br/>
 
-#### Step 1 â€” Supabase Schema
+#### Step 1 — Supabase Schema
 
-1. Open your **Supabase Dashboard â†’ SQL Editor**
+1. Open your **Supabase Dashboard → SQL Editor**
 2. Run `database/supabase_schema.sql` to create all tables and seed data
 
-#### Step 2 â€” Clerk JWT Template
+#### Step 2 — Clerk JWT Template
 
-1. Go to **Clerk Dashboard â†’ JWT Templates**
+1. Go to **Clerk Dashboard → JWT Templates**
 2. Create a new template, select **Supabase**, and name it exactly `supabase`
 
-#### Step 3 â€” Client Environment Variables
+#### Step 3 — Client Environment Variables
 
 Create `client/.env`:
 
@@ -272,7 +272,7 @@ VITE_SUPABASE_ANON_KEY=your_anon_key_here
 </details>
 
 <details>
-<summary><strong>ðŸ–¥ï¸ Local Developer Mode (Express + SQLite)</strong></summary>
+<summary><strong>🖥️ Local Developer Mode (Express + SQLite)</strong></summary>
 <br/>
 
 Create `server/.env`:
@@ -285,7 +285,7 @@ SMTP_USER=your_smtp_username
 SMTP_PASS=your_smtp_password
 SMTP_FROM=no-reply@yourdomain.com
 CLIENT_URL=http://localhost:5173
-# CLERK_SECRET_KEY=sk_test_...   â† optional
+# CLERK_SECRET_KEY=sk_test_...   ← optional
 ```
 
 > **No SMTP configured?** The server falls back to an **Ethereal mock account** and prints all verification and reset links directly to the console.
@@ -294,39 +294,39 @@ CLIENT_URL=http://localhost:5173
 
 ---
 
-## ðŸ“ Project Structure
+## 📁 Project Structure
 
 ```
 smart-library/
-â”‚
-â”œâ”€â”€ client/                          # âš›ï¸  React + Vite Frontend
-â”‚   â””â”€â”€ src/
-â”‚       â”œâ”€â”€ components/              #    Navbar, Sidebar, RolePickerModal, Shell
-â”‚       â”œâ”€â”€ context/                 #    Auth, Notifications, Theme, Toast providers
-â”‚       â”œâ”€â”€ pages/
-â”‚       â”‚   â”œâ”€â”€ ForgotPassword.jsx   #    Password reset request
-â”‚       â”‚   â”œâ”€â”€ ResetPassword.jsx    #    New password form (strength meter)
-â”‚       â”‚   â””â”€â”€ VerifyEmail.jsx      #    Email verification & resend
-â”‚       â””â”€â”€ utils/                   #    Supabase client & api.js adapter layer
-â”‚
-â”œâ”€â”€ server/                          # ðŸŸ¢  Express.js Backend
-â”‚   â”œâ”€â”€ config/
-â”‚   â”‚   â”œâ”€â”€ auth.js                  #    Centralized auth settings & password policy
-â”‚   â”‚   â””â”€â”€ db.js                    #    SQLite connection & runtime migrations
-â”‚   â”œâ”€â”€ middleware/
-â”‚   â”‚   â”œâ”€â”€ auth.js                  #    JWT & Clerk token verification
-â”‚   â”‚   â””â”€â”€ rateLimiter.js           #    Sliding-window brute-force protection
-â”‚   â”œâ”€â”€ routes/auth.js               #    Register, login, verify, forgot/reset password
-â”‚   â”œâ”€â”€ utils/mailer.js              #    SMTP / Ethereal mock email dispatch
-â”‚   â””â”€â”€ test-security.js             #    Automated security test suite
-â”‚
-â”œâ”€â”€ database/                        # ðŸ—„ï¸  Database Layer
-â”‚   â”œâ”€â”€ schema.sql                   #    SQLite schema (local mode)
-â”‚   â”œâ”€â”€ supabase_schema.sql          #    Full Supabase schema + seed data
-â”‚   â”œâ”€â”€ database.sqlite              #    Local SQLite database file
-â”‚   â””â”€â”€ *.sql                        #    Migration & fix scripts
-â”‚
-â””â”€â”€ .env.example                     #    Environment variable template
+│
+├── client/                          # ⚛️  React + Vite Frontend
+│   └── src/
+│       ├── components/              #    Navbar, Sidebar, RolePickerModal, Shell
+│       ├── context/                 #    Auth, Notifications, Theme, Toast providers
+│       ├── pages/
+│       │   ├── ForgotPassword.jsx   #    Password reset request
+│       │   ├── ResetPassword.jsx    #    New password form (strength meter)
+│       │   └── VerifyEmail.jsx      #    Email verification & resend
+│       └── utils/                   #    Supabase client & api.js adapter layer
+│
+├── server/                          # 🟢  Express.js Backend
+│   ├── config/
+│   │   ├── auth.js                  #    Centralized auth settings & password policy
+│   │   └── db.js                    #    SQLite connection & runtime migrations
+│   ├── middleware/
+│   │   ├── auth.js                  #    JWT & Clerk token verification
+│   │   └── rateLimiter.js           #    Sliding-window brute-force protection
+│   ├── routes/auth.js               #    Register, login, verify, forgot/reset password
+│   ├── utils/mailer.js              #    SMTP / Ethereal mock email dispatch
+│   └── test-security.js             #    Automated security test suite
+│
+├── database/                        # 🗄️  Database Layer
+│   ├── schema.sql                   #    SQLite schema (local mode)
+│   ├── supabase_schema.sql          #    Full Supabase schema + seed data
+│   ├── database.sqlite              #    Local SQLite database file
+│   └── *.sql                        #    Migration & fix scripts
+│
+└── .env.example                     #    Environment variable template
 ```
 
 ---
@@ -335,6 +335,6 @@ smart-library/
 
 MIT License &copy; 2026 **Srujan Hariwal**
 
-*Built with â¤ï¸ for academic institutions*
+*Built with ❤️ for academic institutions*
 
 </div>

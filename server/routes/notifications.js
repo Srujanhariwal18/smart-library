@@ -49,4 +49,35 @@ router.put('/read-all', authenticateJWT, async (req, res) => {
   }
 });
 
+// Delete single notification (Strict ownership check against IDOR)
+router.delete('/:id', authenticateJWT, async (req, res) => {
+  try {
+    const result = await dbRun(
+      'DELETE FROM notifications WHERE id = ? AND user_id = ?',
+      [req.params.id, req.user.id]
+    );
+    if (result.changes === 0) {
+      return res.status(404).json({ message: 'Notification not found or not authorized to delete' });
+    }
+    res.json({ message: 'Notification deleted successfully' });
+  } catch (err) {
+    console.error('Failed to delete notification:', err.message);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+// Delete all notifications for current user
+router.delete('/', authenticateJWT, async (req, res) => {
+  try {
+    await dbRun(
+      'DELETE FROM notifications WHERE user_id = ?',
+      [req.user.id]
+    );
+    res.json({ message: 'All notifications cleared successfully' });
+  } catch (err) {
+    console.error('Failed to clear notifications:', err.message);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 export default router;
