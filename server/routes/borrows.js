@@ -2,6 +2,7 @@ import express from 'express';
 import { dbAll, dbGet, dbRun, dbTransaction } from '../config/db.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { logActivity, createNotification } from '../utils/logger.js';
+import { borrowRequestRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 const FINE_RATE = parseFloat(process.env.FINE_RATE_PER_DAY) || 5.0;
@@ -205,7 +206,7 @@ router.post('/renew/:id', authenticateJWT, requireRole(['librarian', 'admin']), 
 });
 
 // 3a. Request to Borrow Book (Teacher only)
-router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), async (req, res) => {
+router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, async (req, res) => {
   const { bookId } = req.body;
 
   if (!bookId) {
@@ -255,7 +256,7 @@ router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), async 
 });
 
 // 3b. Request Renewal (Teacher only)
-router.post('/request-renewal/:id', authenticateJWT, requireRole(['teacher']), async (req, res) => {
+router.post('/request-renewal/:id', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, async (req, res) => {
   const borrowId = req.params.id;
 
   try {
@@ -301,7 +302,7 @@ router.post('/request-renewal/:id', authenticateJWT, requireRole(['teacher']), a
 });
 
 // 3c. Request Return (Teacher only)
-router.post('/request-return/:id', authenticateJWT, requireRole(['teacher']), async (req, res) => {
+router.post('/request-return/:id', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, async (req, res) => {
   const borrowId = req.params.id;
 
   try {

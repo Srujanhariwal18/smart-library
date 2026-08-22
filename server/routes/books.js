@@ -6,6 +6,11 @@ import { fileURLToPath } from 'url';
 import { dbAll, dbGet, dbRun, dbTransaction } from '../config/db.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
+import {
+  bookCatalogRateLimiter,
+  downloadRateLimiter,
+  aiGenerationRateLimiter
+} from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -61,7 +66,7 @@ const upload = multer({
 
 
 // Autocomplete suggestions
-router.get('/autocomplete', async (req, res) => {
+router.get('/autocomplete', bookCatalogRateLimiter, async (req, res) => {
   const { query } = req.query;
   if (!query || query.length < 2) {
     return res.json([]);
@@ -131,7 +136,7 @@ router.post('/authors', authenticateJWT, requireRole(['librarian', 'admin']), as
 });
 
 // Search & Paginate Books
-router.get('/', async (req, res) => {
+router.get('/', bookCatalogRateLimiter, async (req, res) => {
   const { search, category, author, status, page = 1, limit = 6 } = req.query;
   const offset = (page - 1) * limit;
 
@@ -404,7 +409,7 @@ router.post('/:id/ebook', authenticateJWT, requireRole(['librarian', 'admin']), 
 });
 
 // Download Ebook PDF (Student/Librarian/Admin)
-router.get('/:id/ebook/download', authenticateJWT, async (req, res) => {
+router.get('/:id/ebook/download', authenticateJWT, downloadRateLimiter, async (req, res) => {
   const { id } = req.params;
 
   try {
@@ -448,7 +453,7 @@ router.get('/:id/ebook/download', authenticateJWT, async (req, res) => {
 // Logic: find the user's top 1-2 most-borrowed genres, then return available
 // books in those genres that the user has not already borrowed or wishlisted.
 // Falls back to newest available books if the user has no history.
-router.get('/recommendations', authenticateJWT, async (req, res) => {
+router.get('/recommendations', authenticateJWT, aiGenerationRateLimiter, async (req, res) => {
   try {
     const userId = req.user.id;
 

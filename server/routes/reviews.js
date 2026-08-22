@@ -2,11 +2,12 @@ import express from 'express';
 import { dbAll, dbGet, dbRun } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
+import { reviewSubmitRateLimiter, wishlistRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
 // 1. Submit or Edit Review (Student only)
-router.post('/books/:bookId/review', authenticateJWT, async (req, res) => {
+router.post('/books/:bookId/review', authenticateJWT, reviewSubmitRateLimiter, async (req, res) => {
   const { bookId } = req.params;
   const { rating, comment } = req.body;
   const userId = req.user.id;
@@ -99,7 +100,7 @@ router.delete('/reviews/:id', authenticateJWT, async (req, res) => {
 });
 
 // 2. Toggle Wishlist Item (Student/Teacher only)
-router.post('/wishlist/toggle', authenticateJWT, async (req, res) => {
+router.post('/wishlist/toggle', authenticateJWT, wishlistRateLimiter, async (req, res) => {
   const { bookId } = req.body;
   const userId = req.user.id;
 

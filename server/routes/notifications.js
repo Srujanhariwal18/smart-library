@@ -1,11 +1,12 @@
 import express from 'express';
 import { dbAll, dbRun } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
+import { notificationRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
 // Get current user's notifications
-router.get('/', authenticateJWT, async (req, res) => {
+router.get('/', authenticateJWT, notificationRateLimiter, async (req, res) => {
   try {
     const notifications = await dbAll(
       'SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50',

@@ -12,7 +12,9 @@ import {
   clearLoginRateLimit,
   forgotPasswordRateLimiter,
   resendVerificationRateLimiter,
-  generalAuthRateLimiter
+  generalAuthRateLimiter,
+  registerRateLimiter,
+  clerkSyncRateLimiter
 } from '../middleware/rateLimiter.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/mailer.js';
 
@@ -37,7 +39,7 @@ const resolveRoleForEmail = (email, requestedRole = null) => {
  * POST /api/auth/clerk-sync
  * Called after Clerk authenticates a user.
  */
-router.post('/clerk-sync', generalAuthRateLimiter, async (req, res) => {
+router.post('/clerk-sync', clerkSyncRateLimiter, async (req, res) => {
   const { clerkId, email, name, requestedRole } = req.body;
 
   if (!clerkId || !email) {
@@ -200,7 +202,7 @@ router.post('/clerk-role-pick', generalAuthRateLimiter, async (req, res) => {
  * POST /api/auth/register
  * Register a new user with password complexity checks, bcrypt 12 hashing, and email verification.
  */
-router.post('/register', generalAuthRateLimiter, async (req, res) => {
+router.post('/register', registerRateLimiter, async (req, res) => {
   const { name, email, password, role } = req.body;
 
   if (!name || !email || !password) {

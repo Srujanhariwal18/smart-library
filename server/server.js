@@ -162,7 +162,17 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// 9. Mount Application API Routes
+import { globalApiRateLimiter } from './middleware/rateLimiter.js';
+
+// 9. Bot Honeypot Traps (Decoys to catch scrapers and scanners)
+app.all(['/api/v0/catalog', '/api/admin/backup', '/api/honeypot', '/api/hidden-books', '/api/crawler-trap'], (req, res) => {
+  res.status(403).json({ error: 'Access Denied', message: 'Automated crawler / bot detected.' });
+});
+
+// 10. Global API Catch-All Rate Limiter (100 req/min per IP)
+app.use('/api', globalApiRateLimiter);
+
+// 11. Mount Application API Routes
 app.use('/api/auth', authRouter);
 app.use('/api/books', booksRouter);
 app.use('/api/borrows', borrowsRouter);
@@ -173,7 +183,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api/exam-papers', exampapersRouter);
 app.use('/api/announcements', announcementsRouter);
 
-// 10. 404 Route Handler
+// 12. 404 Route Handler
 app.use((req, res) => {
   res.status(404).json({ message: 'Resource endpoint not found' });
 });

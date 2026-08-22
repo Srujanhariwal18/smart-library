@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { dbAll, dbGet, dbRun } from '../config/db.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
+import { examPaperRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -29,7 +30,7 @@ const upload = multer({ storage, fileFilter: (req, file, cb) => {
 }});
 
 // GET /api/exam-papers — List all papers
-router.get('/', authenticateJWT, async (req, res) => {
+router.get('/', authenticateJWT, examPaperRateLimiter, async (req, res) => {
   try {
     const papers = await dbAll('SELECT * FROM exam_papers ORDER BY created_at DESC');
     res.json(papers);

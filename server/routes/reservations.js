@@ -2,11 +2,12 @@ import express from 'express';
 import { dbAll, dbGet, dbRun, dbTransaction } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import { logActivity, createNotification } from '../utils/logger.js';
+import { reservationRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
 // 1. Reserve Book (Student only)
-router.post('/reserve', authenticateJWT, async (req, res) => {
+router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res) => {
   const { bookId } = req.body;
   const userId = req.user.id;
 
