@@ -1,255 +1,340 @@
-# Smart Library - College Management System
+﻿<div align="center">
 
-A state-of-the-art College Library Management System with rich analytics, customized dark theme styling (Deep Navy/Indigo), and dynamic user roles. The system features a robust **dual-mode architecture**: it runs automatically in local mock developer mode if database keys are unconfigured, and upgrades to live cloud serverless mode as soon as Clerk and Supabase environment variables are provided.
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&width=600&lines=ðŸ“š+Smart+Library;College+Management+System;Secure+%7C+Modern+%7C+Open+Source" alt="Smart Library" />
 
----
+<br/>
 
-## 🔐 Security Architecture (August 2026 Hardening)
+<p>
+  A <strong>production-grade College Library Management System</strong> built with React, Express, and SQLite â€”<br/>
+  with a seamless upgrade path to Clerk SSO + Supabase in the cloud.
+</p>
 
-The authentication system has been reviewed and hardened by a senior security engineering audit. Every layer of the auth pipeline now meets production-grade security standards:
+<br/>
 
-### ✅ Password Security
-- **bcrypt (12 rounds)**: All passwords are hashed with bcrypt using a work factor of 12 (up from 10), making brute-force cracking significantly more expensive.
-- **Password Complexity Policy**: Server-side and client-side validation enforces a minimum of 8 characters with at least one uppercase letter, one lowercase letter, one number, and one special character.
-- **Real-Time Strength Indicator**: The registration form shows a live checklist of password requirements as you type.
-- **Timing-Attack Resistance**: Login always performs a bcrypt comparison (even for non-existent accounts) to prevent user enumeration via response timing.
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Clerk](https://img.shields.io/badge/Clerk-SSO-6C47FF?style=for-the-badge&logo=clerk&logoColor=white)
 
-### ✅ Brute-Force & Abuse Protection (Rate Limiting)
-A custom sliding-window in-memory rate limiter (`server/middleware/rateLimiter.js`) enforces limits on all sensitive auth endpoints:
-- **Login**: Max 5 failed attempts per 15 minutes per IP + email. Returns `HTTP 429 Too Many Requests` with a `Retry-After` header.
-- **Password Reset Requests**: Max 3 requests per 15 minutes per IP.
-- **Verification Resend**: Max 3 resend attempts per 15 minutes per IP.
-- **General Auth Routes**: Max 30 requests per minute per IP.
+<br/>
 
-### ✅ Email Verification
-- New user accounts require email verification before they are fully activated.
-- Generates a cryptographically secure 32-byte hex token (`crypto.randomBytes(32)`) with a **24-hour expiration window**.
-- Token is cleared from the database immediately after first successful verification (single-use).
-- Dedicated UI pages: `/verify-email` and `/resend-verification`.
+![Security Hardened](https://img.shields.io/badge/Security-Hardened_Aug_2026-22c55e?style=flat-square&logo=shieldsdotio&logoColor=white)
+![bcrypt](https://img.shields.io/badge/Passwords-bcrypt_12_rounds-6366f1?style=flat-square)
+![Rate Limited](https://img.shields.io/badge/Rate_Limiting-Sliding_Window-f59e0b?style=flat-square)
+![JWT Auth](https://img.shields.io/badge/Auth-JWT_24h_Expiry-3b82f6?style=flat-square)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)
 
-### ✅ Expiring Single-Use Password Reset Tokens
-- `POST /api/auth/forgot-password` returns a **generic anti-enumeration response** regardless of whether the email exists.
-- Raw random tokens are sent by email, but only a **SHA-256 hash** is stored in the database (protecting against token leakage from database dumps).
-- Reset tokens expire in **15 minutes** and are invalidated immediately after use (single-use guarantee).
-- Dedicated UI pages: `/forgot-password` and `/reset-password/:token`.
+<br/><br/>
 
-### ✅ JWT Session Expiry
-- All local JWTs expire in **24 hours**.
-- Every authenticated API request re-checks the user's existence and active status in the database.
-- `TokenExpiredError` is detected separately and returns a `401 Session expired` message.
+**[âš¡ Quick Start](#-quick-start)** &nbsp;Â·&nbsp;
+**[âœ¨ Features](#-features)** &nbsp;Â·&nbsp;
+**[ðŸ” Security](#-security)** &nbsp;Â·&nbsp;
+**[ðŸ‘¥ Roles](#-roles)** &nbsp;Â·&nbsp;
+**[ðŸ“ Structure](#-project-structure)** &nbsp;Â·&nbsp;
+**[ðŸŒ Setup](#-setup-guides)**
 
-### ✅ Privilege Escalation Prevention
-- Self-registration always defaults to `student` role. Attempting to pass `role: "admin"` in the request body is silently ignored.
-- The profile update endpoint (`PUT /api/auth/profile`) no longer accepts a `role` field, eliminating role mutation through profile edits.
-- Privileged roles (`admin`/`librarian`) can only be assigned via verified email whitelists.
-
-### ✅ Secret Isolation
-- Backend secrets (`JWT_SECRET`, `CLERK_SECRET_KEY`, SMTP credentials) are never accessible in client/frontend code or build bundles.
-- Auth configuration is centralized in `server/config/auth.js` with startup validation that throws on missing production secrets.
+</div>
 
 ---
 
-## 🎨 Premium Dark UI/UX Redesign
+## ðŸ—ï¸ Dual-Mode Architecture
 
-The user interface has been completely overhauled with a modern, high-fidelity dark navy aesthetic designed for visual excellence:
-- **Consistent Visual Language**: Deep indigo primaries coupled with custom slate/navy backgrounds.
-- **Glassmorphism**: Headers, drop-down cards, modals, and input fields utilize translucent glass borders and background blur filters.
-- **Micro-Animations**: Hover-scaling zoom effects, pulsing glow states, smooth transitions, and loading spinners.
-- **Tailored Badges**: Distinct role badges (Admin, Librarian, Teacher, Student) and status badges rendered in curated pastel-like borders.
+Smart Library ships with an intelligent **auto-detection system** that requires zero manual configuration to switch between environments:
 
----
+| Mode | Trigger | Database | Auth |
+|:-----|:--------|:---------|:-----|
+| ðŸ–¥ï¸ **Local Developer Mode** | No cloud env vars set | SQLite + Express.js | JWT + bcrypt |
+| â˜ï¸ **Live Cloud Mode** | Clerk + Supabase vars present | Supabase (PostgreSQL) | Clerk SSO + RLS |
 
-## 🏗️ Architecture & Dual-Mode System
-
-Smart Library is engineered with a **hybrid architecture** that accommodates both sandboxed developer setups and fully integrated live serverless environments:
-
-- **Local Mock Developer Mode (Default)**: Uses a local **SQLite** database and an Express.js backend. User authentication is managed locally with standard credential forms, and mock transactional emails are routed to an Ethereal SMTP server. Ideal for local coding and offline testing.
-- **Live Cloud Serverless Mode**: Discovers Clerk and Supabase variables in the client environment, instantly shifting into a production-ready model. All transactions, books, and RLS (Row-Level Security) operations run against **Supabase (PostgreSQL)**, while login security is managed via **Clerk SSO**.
+> The app auto-detects which mode to run in at startup â€” no code changes needed.
 
 ---
 
-## 👥 Dynamic Roles & Permissions Whitelist
+## âœ¨ Features
 
-The application enforces fine-grained permissions and custom portals tailored to 4 academic personas:
+<details>
+<summary><strong>ðŸ“– Core Library Operations</strong></summary>
+<br/>
 
-### 1. 🛡️ Administrator
-* **Access**: Full system permissions.
-* **Key Capabilities**: Accesses security audit logs, manages user account statuses (active/suspended), oversees entire circulation transactions, and reviews library-wide performance analytics charts (borrow statistics, category distributions).
+| # | Feature | Description |
+|:--|:--------|:------------|
+| 1 | **Borrow History Timeline** | Complete audit trail of checkouts, due dates, returns, and fines |
+| 2 | **Book Ratings & Reviews** | 1â€“5 star ratings with comments; average score on every catalog card |
+| 3 | **Advanced Catalog Filters** | Filter by availability, publication year range, and minimum rating |
+| 4 | **Digital Library Card** | Printable/downloadable pass with a dynamically generated QR code |
+| 5 | **Exam Paper Archive** | Librarians upload; students download PDFs filtered by branch/year |
+| 6 | **Reading Stats Dashboard** | Books completed, favourite genre, and fine summary on profile page |
+| 7 | **Camera Barcode Scanner** | `@zxing/browser` camera reader for ISBN and QR code autofill |
+| 8 | **Circulation & Audit Export** | One-click CSV and PDF reports for checkouts, fines, and audit logs |
+| 9 | **ISBN Auto-Fill** | OpenLibrary API integration â€” title, year, cover from one ISBN |
+| 10 | **Advanced Analytics Charts** | Monthly trends, top-10 books, and 7Ã—24 peak-hour heatmap (Chart.js) |
+| 11 | **In-App Announcements** | Role-targeted dismissible banners published by administrators |
+| 12 | **Theme Persistence** | Dark/light preference synced to DB across all sessions and devices |
 
-### 2. 📚 Librarian
-* **Access**: Core library operations.
-* **Key Capabilities**: Curates the catalog (adds, updates, and deletes books), uploads digital E-Books (PDFs), issues books physically to students at the circulation counter, receives and registers returns, processes overdue fines, and acts as the gatekeeper to approve/reject Teacher circulation requests (borrows, renewals, and returns).
+</details>
 
-### 3. 🎓 Teacher
-* **Access**: Enhanced circulation rights.
-* **Key Capabilities**: Accesses the online book catalog, rates and reviews titles, manages a personal wishlist, and borrows books by submitting online borrow, renewal, and return requests. These requests queue in the Librarian's dashboard for verification and approval.
+<details>
+<summary><strong>ðŸ” Security Features (August 2026 Hardening)</strong></summary>
+<br/>
 
-### 4. 👤 Student
-* **Access**: Standard circulation client.
-* **Key Capabilities**: Searches and filters catalog books, downloads E-Book PDFs, and manages personal wishlists. If a book has 0 copies available, the student can reserve it to enter an automated waitlist queue.
-* *Restriction*: Students cannot directly request or issue checkouts online; they must present themselves at the circulation counter to have a librarian issue the book.
+| # | Feature | Implementation |
+|:--|:--------|:---------------|
+| 13 | **Email Verification** | `crypto.randomBytes(32)` token, 24 h expiry, single-use |
+| 14 | **Password Reset Flow** | SHA-256 hashed tokens in DB, 15 min expiry, anti-enumeration response |
+| 15 | **Brute-Force Rate Limiting** | Sliding-window limiter: 5 login attempts / 15 min per IP+email |
+| 16 | **Password Complexity** | Server-side + client-side real-time strength checklist |
 
-### 🔐 Clerk SSO Whitelist & Role Picker Modal
-When running in **Live Cloud Mode** with Clerk enabled, the system uses email whitelists for secure, automated role assignments during SSO sync:
-- **`srujanhariwal464@gmail.com`**: Automatically flagged as administrative/library staff. Upon first login, they are greeted by a **Role Picker Modal** allowing them to select whether to enter the workspace as an **Admin** or a **Librarian** (saved permanently to the user account).
-- **`srujanhariwal18@gmail.com`**: Automatically whitelisted and assigned the **Teacher** role.
-- **All other emails**: Default to **Student** status.
+</details>
+
+<details>
+<summary><strong>ðŸŽ¨ UI/UX Design System</strong></summary>
+<br/>
+
+- **Dark Navy Theme** â€” Deep indigo primaries with custom slate/navy backgrounds
+- **Glassmorphism** â€” Translucent glass borders and backdrop-blur across headers, cards, and modals
+- **Micro-Animations** â€” Hover-scale effects, pulsing glows, smooth page transitions, loading spinners
+- **Role Badges** â€” Distinct colour-coded badges for Admin, Librarian, Teacher, and Student
+
+</details>
+
+<details>
+<summary><strong>ðŸ”„ Circulation Workflow</strong></summary>
+<br/>
+
+- **Teacher Request Lifecycle** â€” Full online borrow â†’ approval â†’ renewal â†’ return pipeline
+- **Automated Reservation Queue** â€” Auto-fulfils the oldest reservation when a book is returned
+- **Instant Notifications** â€” Overdue alerts, reservation fulfillment, approval/rejection updates
+- **Librarian Overrides** â€” Manual due-date adjustments and fine waivers
+
+</details>
 
 ---
 
-## ⚙️ Key Technical Features
+## ðŸ” Security
 
-- 🔄 **Teacher Circulation Workflow**: Complete online requests lifecycle for borrows, returns, and renewals, with real-time approvals, automated due dates calculations, and manual librarian overrides.
-- 📅 **Automated Reservation Queue**: When a checked-out book is returned, the system automatically fulfills the oldest pending reservation on that book and triggers a notification.
-- 📊 **Dynamic Visual Analytics**: Custom-tailored dark mode charts powered by **Chart.js** displaying real-time borrow rates, catalog category breakdowns, and audit timelines.
-- 🔔 **Instant Notification System**: Built-in notifications for overdue books, reservation fulfillment alerts, return approvals, and librarian decisions.
-- 🎨 **Premium Aesthetic Shell**: Styled with glassmorphism, harmonious Tailwind palettes, custom micro-animations, loading spinners, and context-dependent sidebar options.
+<div align="center">
 
----
+| Layer | Mechanism | Detail |
+|:------|:----------|:-------|
+| **Password Hashing** | bcrypt | 12 work-factor rounds |
+| **Brute Force** | Sliding-Window Rate Limiter | 5 attempts / 15 min / IP+email |
+| **Sessions** | JWT | 24-hour expiry, re-validated on every request |
+| **Email Verification** | `crypto.randomBytes` | 32-byte hex token, 24 h, single-use |
+| **Password Reset** | SHA-256 hashed token | 15 min expiry, single-use, anti-enumeration |
+| **Privilege Escalation** | Registration guard | `role` field silently stripped on sign-up |
+| **Secret Isolation** | Server-only config | Zero backend secrets exposed to client/bundle |
+| **Timing Attacks** | Always-compare pattern | bcrypt runs even for unknown accounts |
 
-## 📁 Project Structure
+</div>
 
-```text
-smart-library/
-├── client/                 # React frontend application
-│   ├── src/
-│   │   ├── components/     # UI shell, layout, navbar, sidebar, and RolePickerModal
-│   │   ├── context/        # Auth, notifications, theme, and toast providers
-│   │   ├── pages/          # Admin, Librarian, Student, and Auth screens
-│   │   │   ├── ForgotPassword.jsx   # Password reset request page
-│   │   │   ├── ResetPassword.jsx    # New password form with strength meter
-│   │   │   └── VerifyEmail.jsx      # Email verification & resend page
-│   │   ├── utils/          # Supabase client setup and api.js translation layer
-│   │   └── main.jsx        # Clerk provider wrapping & app mount
-│   └── .env                # Client-side env variables
-├── server/                 # Express backend server
-│   ├── config/
-│   │   ├── auth.js         # Centralized auth config & password policy
-│   │   └── db.js           # SQLite connection & migrations
-│   ├── middleware/
-│   │   ├── auth.js         # JWT & Clerk token verification
-│   │   └── rateLimiter.js  # Sliding-window brute-force protection
-│   ├── routes/auth.js      # Secure auth endpoints (register, login, verify, reset)
-│   ├── utils/mailer.js     # Email dispatch (verification & password reset)
-│   └── test-security.js    # Automated security verification test suite
-├── database/               # Local SQLite database files (fallback mode)
-├── supabase_schema.sql     # Full SQL script to instantiate cloud tables and seed data
-└── .gitignore              # Repository file exclusion configuration
+<details>
+<summary><strong>Rate Limit Reference</strong></summary>
+<br/>
+
+```
+POST /api/auth/login            â†’ 5 failures  / 15 min  (per IP + email)
+POST /api/auth/forgot-password  â†’ 3 requests  / 15 min  (per IP)
+POST /api/auth/resend-verify    â†’ 3 requests  / 15 min  (per IP)
+ALL  /api/auth/*                â†’ 30 requests / 1 min   (per IP)
 ```
 
+</details>
+
 ---
 
-## 🌐 Live Cloud Setup Guide
+## ðŸ‘¥ Roles
 
-To run the application connected to your live **Clerk** and **Supabase** accounts:
+<details>
+<summary><strong>ðŸ›¡ï¸ Administrator</strong></summary>
+<br/>
 
-### 1. Database Schema Initialization
-1. Go to your **Supabase Dashboard**.
-2. Open the **SQL Editor** on your project.
-3. Copy the contents of the root [supabase_schema.sql](supabase_schema.sql) file and run it to create the tables, relationships, and populate seed data.
+- Full system access â€” no restrictions
+- Security audit log viewer
+- User account management (active / suspended)
+- Library-wide analytics: borrow stats, category distribution, peak hours
+- Announcement publisher targeting any role group
 
-### 2. Configure Clerk JWT Template (For Row-Level Security)
-1. Go to your **Clerk Dashboard** and choose your project.
-2. Select **JWT Templates** in the sidebar.
-3. Click **New Template** and choose **Supabase**.
-4. Save the template with the name `supabase` (the client is configured to request this specific template).
+</details>
 
-### 3. Setup Environment Variables
+<details>
+<summary><strong>ðŸ“š Librarian</strong></summary>
+<br/>
 
-**Client** (`client/.env`):
-```env
-VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+- Catalog management â€” add, edit, delete books and E-Book PDFs
+- Physical circulation counter â€” issue and receive books
+- Overdue fine processing and waiver
+- Approve / reject Teacher borrow, renewal, and return requests
+- Upload exam papers for the student archive
+
+</details>
+
+<details>
+<summary><strong>ðŸŽ“ Teacher</strong></summary>
+<br/>
+
+- Full catalog access with ratings and reviews
+- Personal wishlist management
+- Submit online borrow, renewal, and return **requests** (queued for librarian approval)
+- View request status and notification history
+
+</details>
+
+<details>
+<summary><strong>ðŸ‘¤ Student</strong></summary>
+<br/>
+
+- Catalog search and filters
+- E-Book PDF downloads
+- Wishlist and reading stats
+- Reserve unavailable books (automated waitlist)
+- Physical checkout only â€” a librarian issues the book at the counter
+
+</details>
+
+---
+
+## âš¡ Quick Start
+
+### Prerequisites
+
+- Node.js â‰¥ 18
+- npm â‰¥ 9
+
+### 1 â€” Clone & Install
+
+```bash
+git clone https://github.com/Srujanhariwal18/smart-library.git
+cd smart-library
+
+npm install
+cd client && npm install
+cd ../server && npm install
 ```
 
-**Server** (`server/.env`) — required for local developer mode:
+### 2 â€” Initialize the Database
+
+```bash
+cd server
+npm run db:setup
+```
+
+### 3 â€” Run Locally
+
+```bash
+# Terminal 1 â€” Backend  (http://localhost:5000)
+cd server && npm run dev
+
+# Terminal 2 â€” Frontend (http://localhost:5173)
+cd client && npm run dev
+```
+
+Open **http://localhost:5173** in your browser.
+
+### ðŸ”‘ Demo Credentials
+
+| Role | Email | Password |
+|:-----|:------|:---------|
+| ðŸ›¡ï¸ **Admin** | `admin@library.com` | `adminpassword` |
+| ðŸ“š **Librarian** | `librarian@library.com` | `librarianpassword` |
+| ðŸŽ“ **Teacher** | `teacher@library.com` | `teacherpassword` |
+| ðŸ‘¤ **Student** | `student@library.com` | `studentpassword` |
+
+---
+
+## ðŸŒ Setup Guides
+
+<details>
+<summary><strong>â˜ï¸ Live Cloud Mode (Clerk + Supabase)</strong></summary>
+<br/>
+
+#### Step 1 â€” Supabase Schema
+
+1. Open your **Supabase Dashboard â†’ SQL Editor**
+2. Run `database/supabase_schema.sql` to create all tables and seed data
+
+#### Step 2 â€” Clerk JWT Template
+
+1. Go to **Clerk Dashboard â†’ JWT Templates**
+2. Create a new template, select **Supabase**, and name it exactly `supabase`
+
+#### Step 3 â€” Client Environment Variables
+
+Create `client/.env`:
+
 ```env
-JWT_SECRET=your_long_random_secret_here_minimum_32_chars
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxx
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your_anon_key_here
+```
+
+</details>
+
+<details>
+<summary><strong>ðŸ–¥ï¸ Local Developer Mode (Express + SQLite)</strong></summary>
+<br/>
+
+Create `server/.env`:
+
+```env
+JWT_SECRET=minimum_32_character_random_secret_here
 SMTP_HOST=smtp.yourmailprovider.com
 SMTP_PORT=587
 SMTP_USER=your_smtp_username
 SMTP_PASS=your_smtp_password
 SMTP_FROM=no-reply@yourdomain.com
 CLIENT_URL=http://localhost:5173
-CLERK_SECRET_KEY=sk_test_your_clerk_secret_key   # optional, enables Clerk token verification
+# CLERK_SECRET_KEY=sk_test_...   â† optional
 ```
 
-> **Note**: If `SMTP_*` variables are not set, the server falls back to an Ethereal mock SMTP account and logs all email links to the console for local testing.
+> **No SMTP configured?** The server falls back to an **Ethereal mock account** and prints all verification and reset links directly to the console.
 
-> **Note**: If the client `.env` variables are not found, the system automatically runs in Developer Mode, fetching data from the local SQLite/Express backend.
+</details>
 
 ---
 
-## 🛠️ Development Setup
+## ðŸ“ Project Structure
 
-To run the project locally:
-
-### 1. Install Dependencies
-```bash
-# Install root dependencies
-npm install
-
-# Install client dependencies
-cd client && npm install
-
-# Install server dependencies
-cd ../server && npm install
 ```
-
-### 2. Initialize the Local Database
-```bash
-cd server
-npm run db:setup
+smart-library/
+â”‚
+â”œâ”€â”€ client/                          # âš›ï¸  React + Vite Frontend
+â”‚   â””â”€â”€ src/
+â”‚       â”œâ”€â”€ components/              #    Navbar, Sidebar, RolePickerModal, Shell
+â”‚       â”œâ”€â”€ context/                 #    Auth, Notifications, Theme, Toast providers
+â”‚       â”œâ”€â”€ pages/
+â”‚       â”‚   â”œâ”€â”€ ForgotPassword.jsx   #    Password reset request
+â”‚       â”‚   â”œâ”€â”€ ResetPassword.jsx    #    New password form (strength meter)
+â”‚       â”‚   â””â”€â”€ VerifyEmail.jsx      #    Email verification & resend
+â”‚       â””â”€â”€ utils/                   #    Supabase client & api.js adapter layer
+â”‚
+â”œâ”€â”€ server/                          # ðŸŸ¢  Express.js Backend
+â”‚   â”œâ”€â”€ config/
+â”‚   â”‚   â”œâ”€â”€ auth.js                  #    Centralized auth settings & password policy
+â”‚   â”‚   â””â”€â”€ db.js                    #    SQLite connection & runtime migrations
+â”‚   â”œâ”€â”€ middleware/
+â”‚   â”‚   â”œâ”€â”€ auth.js                  #    JWT & Clerk token verification
+â”‚   â”‚   â””â”€â”€ rateLimiter.js           #    Sliding-window brute-force protection
+â”‚   â”œâ”€â”€ routes/auth.js               #    Register, login, verify, forgot/reset password
+â”‚   â”œâ”€â”€ utils/mailer.js              #    SMTP / Ethereal mock email dispatch
+â”‚   â””â”€â”€ test-security.js             #    Automated security test suite
+â”‚
+â”œâ”€â”€ database/                        # ðŸ—„ï¸  Database Layer
+â”‚   â”œâ”€â”€ schema.sql                   #    SQLite schema (local mode)
+â”‚   â”œâ”€â”€ supabase_schema.sql          #    Full Supabase schema + seed data
+â”‚   â”œâ”€â”€ database.sqlite              #    Local SQLite database file
+â”‚   â””â”€â”€ *.sql                        #    Migration & fix scripts
+â”‚
+â””â”€â”€ .env.example                     #    Environment variable template
 ```
-
-### 3. Start the Servers
-
-```bash
-# Terminal 1 — Backend
-cd server && npm run dev
-
-# Terminal 2 — Frontend
-cd client && npm run dev
-```
-
-Open [http://localhost:5173/](http://localhost:5173/) in your browser.
-
-### 🔑 Local Developer Demo Accounts
-When running in **Local Mock Developer Mode**, you can use the following default credentials to test each portal role:
-
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Student** | `student@library.com` | `studentpassword` |
-| **Teacher** | `teacher@library.com` | `teacherpassword` |
-| **Librarian** | `librarian@library.com` | `librarianpassword` |
-| **Admin** | `admin@library.com` | `adminpassword` |
 
 ---
 
-## 🚀 Features
+<div align="center">
 
-### Core Library Features
-1. **Borrow History Timeline**: Review complete history of book checkouts, due dates, return timestamps, and overdue fines paid.
-2. **Book Ratings & Reviews**: Students can submit 1-5 star ratings with comments for books they have previously borrowed and returned. Average ratings and review counts are rendered on each catalog card.
-3. **Advanced Catalog Filters**: A client-side filter panel on the Home page allowing users to refine catalog books by availability status, publication year ranges, and minimum star ratings.
-4. **Digital Library Card**: A custom printable/downloadable library pass containing a student's card details and a dynamically generated QR code.
-5. **Past Exam Paper Archive**: A repository supporting PDF question paper upload (librarians) and download (students) filtered by academic branch, subject, and publication year.
-6. **Reading Stats Dashboard**: Displays user-specific metrics on the profile page, including total books completed, favorite category, and aggregate fines.
-7. **Camera Barcode Scanner**: Integrates a client-side camera reader utilizing `@zxing/browser` to scan ISBN book barcodes or student library card QR codes for circulation autofills.
-8. **Circulation & Audit Export**: One-click **CSV** and **PDF** report extraction for active checkouts, overdue fines, and system audit records.
-9. **ISBN Auto-Fill Tool**: Integrates OpenLibrary catalog API query within the Add Book modal; auto-populates book titles, publication years, descriptions, and cover image URLs upon providing a valid ISBN.
-10. **Advanced Charts Section**: Renders monthly circulation trends, horizontal top-10 borrowed book lists, and a 7×24 weekly peak borrowing hours heatmap grid under the admin dashboard.
-11. **In-App Announcements**: Allows administrators to publish announcements targeting specific roles (or all). Displayed as dismissible dashboard banners for active sessions.
-12. **Theme Persistence**: Persists user dark/light mode preference inside a JSONB column (`preferences`) in Supabase (or TEXT in SQLite) so it remains synced across browser sessions and devices.
+MIT License &copy; 2026 **Srujan Hariwal**
 
-### Security Features (August 2026)
-13. **Email Verification**: Cryptographically secure token-based verification with 24-hour expiry and single-use guarantee.
-14. **Password Reset Flow**: Anti-enumeration forgot-password with SHA-256-hashed tokens expiring in 15 minutes.
-15. **Brute-Force Rate Limiting**: Sliding-window per-IP+email limiter on login and sensitive auth endpoints.
-16. **Password Complexity Enforcement**: Server-side strength validation with client-side real-time checklist.
+*Built with â¤ï¸ for academic institutions*
 
----
-
-## 📄 License
-MIT License. Created by Srujan Hariwal.
+</div>
