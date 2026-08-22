@@ -1,5 +1,4 @@
 import express from 'express';
-import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -11,63 +10,25 @@ import {
   downloadRateLimiter,
   aiGenerationRateLimiter
 } from '../middleware/rateLimiter.js';
+import { bookUpload } from '../utils/secureUpload.js';
+import { validateIdParam, validatePagination } from '../middleware/validator.js';
+import {
+  sanitizeString,
+  isValidPositiveInt,
+  isValidISBN,
+  isValidEnum,
+  sanitizeSearchQuery
+} from '../utils/sanitizer.js';
 
 const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Setup multer storage for covers and ebooks
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (file.fieldname === 'cover') {
-      cb(null, path.join(__dirname, '../uploads/covers'));
-    } else if (file.fieldname === 'pdf') {
-      cb(null, path.join(__dirname, '../uploads/ebooks'));
-    } else {
-      cb(new Error('Invalid field name'), null);
-    }
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
-  }
-});
-
-
-// Ensure upload directories exist before multer tries to write to them
-const coversDir = path.join(__dirname, '../uploads/covers');
-const ebooksDir = path.join(__dirname, '../uploads/ebooks');
-if (!fs.existsSync(coversDir)) fs.mkdirSync(coversDir, { recursive: true });
-if (!fs.existsSync(ebooksDir)) fs.mkdirSync(ebooksDir, { recursive: true });
-
-const upload = multer({
-  storage,
-  limits: {
-    fileSize: 50 * 1024 * 1024, // 50 MB max — covers large PDFs; images are well under this
-  },
-  fileFilter: (req, file, cb) => {
-    if (file.fieldname === 'cover') {
-      if (file.mimetype.startsWith('image/')) {
-        cb(null, true);
-      } else {
-        cb(new Error('Only image files are allowed for book covers!'), false);
-      }
-    } else if (file.fieldname === 'pdf') {
-      if (file.mimetype === 'application/pdf') {
-        cb(null, true);
-      } else {
-        cb(new Error('Only PDF files are allowed for e-books!'), false);
-      }
-    } else {
-      cb(null, false);
-    }
-  }
-});
 
 
 // Autocomplete suggestions
 router.get('/autocomplete', bookCatalogRateLimiter, async (req, res) => {
-  const { query } = req.query;
+  const query = sanitizeString(req.query.query, 100);
   if (!query || query.length < 2) {
     return res.json([]);
   }
@@ -104,8 +65,12 @@ router.get('/meta', async (req, res) => {
 
 // Create Category (Librarian/Admin only)
 router.post('/categories', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const { name, description } = req.body;
-  if (!name) return res.status(400).json({ message: 'Category name is required' });
+  const name = sanitizeString(req.body.name, 100);
+  const description = sanitizeString(req.body.description, 500);
+
+  if (!name) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Category name is required' });
+  }
 
   try {
     const existing = await dbGet('SELECT id FROM categories WHERE name = ?', [name]);
@@ -122,8 +87,12 @@ router.post('/categories', authenticateJWT, requireRole(['librarian', 'admin']),
 
 // Create Author (Librarian/Admin only)
 router.post('/authors', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const { name, biography } = req.body;
-  if (!name) return res.status(400).json({ message: 'Author name is required' });
+  const name = sanitizeString(req.body.name, 100);
+  const biography = sanitizeString(req.body.biography, 5000);
+
+  if (!name) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Author name is required' });
+  }
 
   try {
     const { id } = await dbRun('INSERT INTO authors (name, biography) VALUES (?, ?)', [name, biography]);
@@ -136,9 +105,9 @@ router.post('/authors', authenticateJWT, requireRole(['librarian', 'admin']), as
 });
 
 // Search & Paginate Books
-router.get('/', bookCatalogRateLimiter, async (req, res) => {
-  const { search, category, author, status, page = 1, limit = 6 } = req.query;
-  const offset = (page - 1) * limit;
+router.get('/', bookCatalogRateLimiter, validatePagination(6, 100), async (req, res) => {
+  const { search, category, author, status } = req.query;
+  const { page, limit, offset } = req.pagination;
 
   try {
     let sql = `
@@ -156,13 +125,13 @@ router.get('/', bookCatalogRateLimiter, async (req, res) => {
       const p = `%${search}%`;
       params.push(p, p, p);
     }
-    if (category) {
+    if (category && isValidPositiveInt(category, 1)) {
       sql += ' AND b.category_id = ?';
-      params.push(category);
+      params.push(parseInt(category, 10));
     }
-    if (author) {
+    if (author && isValidPositiveInt(author, 1)) {
       sql += ' AND b.author_id = ?';
-      params.push(author);
+      params.push(parseInt(author, 10));
     }
     if (status === 'available') {
       sql += ' AND b.available_copies > 0';
@@ -177,14 +146,14 @@ router.get('/', bookCatalogRateLimiter, async (req, res) => {
 
     // Apply pagination
     sql += ' ORDER BY b.title ASC LIMIT ? OFFSET ?';
-    params.push(parseInt(limit), parseInt(offset));
+    params.push(limit, offset);
 
     const books = await dbAll(sql, params);
     res.json({
       books,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page,
+        limit,
         totalItems: totalCount,
         totalPages: Math.ceil(totalCount / limit)
       }
@@ -196,8 +165,8 @@ router.get('/', bookCatalogRateLimiter, async (req, res) => {
 });
 
 // Get Book Details by ID
-router.get('/:id', async (req, res) => {
-  const { id } = req.params;
+router.get('/:id', validateIdParam(['id']), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
 
   try {
     const book = await dbGet(`
@@ -230,12 +199,31 @@ router.get('/:id', async (req, res) => {
 });
 
 // Add Book (Librarian/Admin only)
-router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.single('cover'), async (req, res) => {
-  const { title, isbn, category_id, author_id, publication_year, description, total_copies, location } = req.body;
+router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), bookUpload.single('cover'), async (req, res) => {
+  const title = sanitizeString(req.body.title, 255);
+  const isbn = sanitizeString(req.body.isbn, 30);
+  const description = sanitizeString(req.body.description, 5000);
+  const location = sanitizeString(req.body.location, 100);
+  const total_copies = req.body.total_copies;
+  const category_id = req.body.category_id;
+  const author_id = req.body.author_id;
+  const publication_year = req.body.publication_year;
 
-  if (!title || !isbn || !total_copies) {
-    return res.status(400).json({ message: 'Title, ISBN, and total copies are required' });
+  if (!title || !isbn || total_copies === undefined) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Title, ISBN, and total copies are required' });
   }
+
+  if (!isValidISBN(isbn)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid ISBN format. Must be a valid 10 or 13-digit ISBN.' });
+  }
+
+  if (!isValidPositiveInt(total_copies, 1, 10000)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Total copies must be a positive integer between 1 and 10000.' });
+  }
+
+  const validCategoryId = category_id && isValidPositiveInt(category_id, 1) ? parseInt(category_id, 10) : null;
+  const validAuthorId = author_id && isValidPositiveInt(author_id, 1) ? parseInt(author_id, 10) : null;
+  const validYear = publication_year && isValidPositiveInt(publication_year, 1000, 2100) ? parseInt(publication_year, 10) : null;
 
   try {
     const existing = await dbGet('SELECT id FROM books WHERE isbn = ?', [isbn]);
@@ -245,9 +233,11 @@ router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.si
 
     const coverPath = req.file 
       ? `/uploads/covers/${req.file.filename}` 
-      : (req.body.cover_image && (req.body.cover_image.startsWith('http://') || req.body.cover_image.startsWith('https://'))
+      : (req.body.cover_image && typeof req.body.cover_image === 'string' && req.body.cover_image.startsWith('https://')
         ? req.body.cover_image
         : '/uploads/covers/placeholder.jpg');
+
+    const totalCopiesNum = parseInt(total_copies, 10);
 
     const { id } = await dbRun(`
       INSERT INTO books (title, isbn, category_id, author_id, publication_year, description, cover_image, total_copies, available_copies, location)
@@ -255,13 +245,13 @@ router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.si
     `, [
       title,
       isbn,
-      category_id || null,
-      author_id || null,
-      publication_year || null,
+      validCategoryId,
+      validAuthorId,
+      validYear,
       description || '',
       coverPath,
-      total_copies,
-      total_copies, // available copies start at total
+      totalCopiesNum,
+      totalCopiesNum, // available copies start at total
       location || ''
     ]);
 
@@ -275,9 +265,24 @@ router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.si
 });
 
 // Edit Book (Librarian/Admin only)
-router.put('/:id', authenticateJWT, requireRole(['librarian', 'admin']), upload.single('cover'), async (req, res) => {
-  const { id } = req.params;
-  const { title, isbn, category_id, author_id, publication_year, description, total_copies, location } = req.body;
+router.put('/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), bookUpload.single('cover'), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const title = req.body.title !== undefined ? sanitizeString(req.body.title, 255) : undefined;
+  const isbn = req.body.isbn !== undefined ? sanitizeString(req.body.isbn, 30) : undefined;
+  const description = req.body.description !== undefined ? sanitizeString(req.body.description, 5000) : undefined;
+  const location = req.body.location !== undefined ? sanitizeString(req.body.location, 100) : undefined;
+  const total_copies = req.body.total_copies;
+  const category_id = req.body.category_id;
+  const author_id = req.body.author_id;
+  const publication_year = req.body.publication_year;
+
+  if (isbn && !isValidISBN(isbn)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid ISBN format.' });
+  }
+
+  if (total_copies !== undefined && !isValidPositiveInt(total_copies, 1, 10000)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Total copies must be a positive integer between 1 and 10000.' });
+  }
 
   try {
     const book = await dbGet('SELECT * FROM books WHERE id = ?', [id]);
@@ -301,13 +306,18 @@ router.put('/:id', authenticateJWT, requireRole(['librarian', 'admin']), upload.
         const oldPath = path.join(__dirname, '..', book.cover_image);
         if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
       }
-    } else if (req.body.cover_image && (req.body.cover_image.startsWith('http://') || req.body.cover_image.startsWith('https://'))) {
+    } else if (req.body.cover_image && typeof req.body.cover_image === 'string' && req.body.cover_image.startsWith('https://')) {
       coverPath = req.body.cover_image;
     }
 
     // Adjust availability based on total_copies difference
-    const diff = parseInt(total_copies) - book.total_copies;
+    const newTotal = total_copies !== undefined ? parseInt(total_copies, 10) : book.total_copies;
+    const diff = newTotal - book.total_copies;
     const newAvailable = Math.max(0, book.available_copies + diff);
+
+    const validCategoryId = category_id !== undefined ? (category_id && isValidPositiveInt(category_id, 1) ? parseInt(category_id, 10) : null) : book.category_id;
+    const validAuthorId = author_id !== undefined ? (author_id && isValidPositiveInt(author_id, 1) ? parseInt(author_id, 10) : null) : book.author_id;
+    const validYear = publication_year !== undefined ? (publication_year && isValidPositiveInt(publication_year, 1000, 2100) ? parseInt(publication_year, 10) : null) : book.publication_year;
 
     await dbRun(`
       UPDATE books
@@ -317,14 +327,14 @@ router.put('/:id', authenticateJWT, requireRole(['librarian', 'admin']), upload.
     `, [
       title || book.title,
       isbn || book.isbn,
-      category_id || book.category_id,
-      author_id || book.author_id,
-      publication_year || book.publication_year,
-      description || book.description,
+      validCategoryId,
+      validAuthorId,
+      validYear,
+      description !== undefined ? description : book.description,
       coverPath,
-      total_copies || book.total_copies,
+      newTotal,
       newAvailable,
-      location || book.location,
+      location !== undefined ? location : book.location,
       id
     ]);
 
@@ -338,8 +348,8 @@ router.put('/:id', authenticateJWT, requireRole(['librarian', 'admin']), upload.
 });
 
 // Delete Book (Librarian/Admin only)
-router.delete('/:id', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const { id } = req.params;
+router.delete('/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
 
   try {
     const book = await dbGet('SELECT * FROM books WHERE id = ?', [id]);
@@ -372,11 +382,11 @@ router.delete('/:id', authenticateJWT, requireRole(['librarian', 'admin']), asyn
 });
 
 // Upload Ebook PDF (Librarian/Admin only)
-router.post('/:id/ebook', authenticateJWT, requireRole(['librarian', 'admin']), upload.single('pdf'), async (req, res) => {
-  const { id } = req.params;
+router.post('/:id/ebook', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), bookUpload.single('pdf'), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
 
   if (!req.file) {
-    return res.status(400).json({ message: 'Please upload a PDF file' });
+    return res.status(400).json({ error: 'Validation Error', message: 'Please upload a valid PDF document' });
   }
 
   try {
@@ -409,8 +419,8 @@ router.post('/:id/ebook', authenticateJWT, requireRole(['librarian', 'admin']), 
 });
 
 // Download Ebook PDF (Student/Librarian/Admin)
-router.get('/:id/ebook/download', authenticateJWT, downloadRateLimiter, async (req, res) => {
-  const { id } = req.params;
+router.get('/:id/ebook/download', authenticateJWT, downloadRateLimiter, validateIdParam(['id']), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
 
   try {
     const ebook = await dbGet(`
@@ -424,9 +434,11 @@ router.get('/:id/ebook/download', authenticateJWT, downloadRateLimiter, async (r
       return res.status(404).json({ message: 'E-book not found for this book' });
     }
 
-    const fullFilePath = path.join(__dirname, '..', ebook.file_path);
+    const canonicalUploadsDir = path.resolve(__dirname, '../uploads/ebooks');
+    const fullFilePath = path.resolve(__dirname, '..', ebook.file_path.replace(/^\//, ''));
 
-    if (!fs.existsSync(fullFilePath)) {
+    // Path traversal defense
+    if (!fullFilePath.startsWith(canonicalUploadsDir) || !fs.existsSync(fullFilePath)) {
       return res.status(404).json({ message: 'E-book file is missing from server storage' });
     }
 
@@ -434,11 +446,8 @@ router.get('/:id/ebook/download', authenticateJWT, downloadRateLimiter, async (r
     await dbRun('UPDATE ebooks SET download_count = download_count + 1 WHERE id = ?', [ebook.id]);
     await logActivity(req.user.id, 'DOWNLOAD_EBOOK', `Downloaded e-book: "${ebook.title}"`);
 
-    const safeFilename = `${ebook.title.replace(/[^a-zA-Z0-9_\- ]/g, '_')}.pdf`;
+    const safeFilename = `${sanitizeString(ebook.title, 50).replace(/[^a-zA-Z0-9_\- ]/g, '_')}.pdf`;
 
-    // Explicitly set Content-Type to application/pdf so browsers always render
-    // the PDF correctly. res.download() relies on OS MIME type registry which
-    // can fail on Windows, causing blank pages.
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
     res.sendFile(fullFilePath);

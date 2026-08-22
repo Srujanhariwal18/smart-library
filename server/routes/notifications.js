@@ -2,6 +2,7 @@ import express from 'express';
 import { dbAll, dbRun } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import { notificationRateLimiter } from '../middleware/rateLimiter.js';
+import { validateIdParam } from '../middleware/validator.js';
 
 const router = express.Router();
 
@@ -20,11 +21,12 @@ router.get('/', authenticateJWT, notificationRateLimiter, async (req, res) => {
 });
 
 // Mark single notification as read
-router.put('/:id/read', authenticateJWT, async (req, res) => {
+router.put('/:id/read', authenticateJWT, validateIdParam(['id']), async (req, res) => {
+  const notifId = parseInt(req.params.id, 10);
   try {
     const result = await dbRun(
       'UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?',
-      [req.params.id, req.user.id]
+      [notifId, req.user.id]
     );
     if (result.changes === 0) {
       return res.status(404).json({ message: 'Notification not found' });
@@ -51,11 +53,12 @@ router.put('/read-all', authenticateJWT, async (req, res) => {
 });
 
 // Delete single notification (Strict ownership check against IDOR)
-router.delete('/:id', authenticateJWT, async (req, res) => {
+router.delete('/:id', authenticateJWT, validateIdParam(['id']), async (req, res) => {
+  const notifId = parseInt(req.params.id, 10);
   try {
     const result = await dbRun(
       'DELETE FROM notifications WHERE id = ? AND user_id = ?',
-      [req.params.id, req.user.id]
+      [notifId, req.user.id]
     );
     if (result.changes === 0) {
       return res.status(404).json({ message: 'Notification not found or not authorized to delete' });

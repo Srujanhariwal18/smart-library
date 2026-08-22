@@ -17,6 +17,7 @@ import {
   clerkSyncRateLimiter
 } from '../middleware/rateLimiter.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/mailer.js';
+import { sanitizeString, isValidEmail } from '../utils/sanitizer.js';
 
 const router = express.Router();
 
@@ -206,22 +207,24 @@ router.post('/register', registerRateLimiter, async (req, res) => {
   const { name, email, password, role } = req.body;
 
   if (!name || !email || !password) {
-    return res.status(400).json({ message: 'Name, email, and password are required' });
+    return res.status(400).json({ error: 'Validation Error', message: 'Name, email, and password are required' });
   }
 
-  const cleanName = String(name).trim();
+  const cleanName = sanitizeString(name, 100);
   const lowerEmail = String(email).toLowerCase().trim();
 
-  // Basic email format check
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(lowerEmail)) {
-    return res.status(400).json({ message: 'Please enter a valid email address' });
+  if (!cleanName) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Please provide a valid name' });
+  }
+
+  if (!isValidEmail(lowerEmail)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Please enter a valid email address' });
   }
 
   // Validate Password Complexity
   const passwordCheck = validatePasswordStrength(password);
   if (!passwordCheck.valid) {
-    return res.status(400).json({ message: passwordCheck.message });
+    return res.status(400).json({ error: 'Validation Error', message: passwordCheck.message });
   }
 
   try {

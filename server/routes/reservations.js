@@ -3,10 +3,12 @@ import { dbAll, dbGet, dbRun, dbTransaction } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import { logActivity, createNotification } from '../utils/logger.js';
 import { reservationRateLimiter } from '../middleware/rateLimiter.js';
+import { validateIdParam } from '../middleware/validator.js';
+import { isValidPositiveInt } from '../utils/sanitizer.js';
 
 const router = express.Router();
 
-// 1. Reserve Book (Student only)
+// 1. Reserve Book (Student/Teacher only)
 router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res) => {
   const { bookId } = req.body;
   const userId = req.user.id;
@@ -15,13 +17,14 @@ router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res
     return res.status(403).json({ message: 'Only students and teachers can reserve books' });
   }
 
-  if (!bookId) {
-    return res.status(400).json({ message: 'Book ID is required' });
+  if (!bookId || !isValidPositiveInt(bookId, 1)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Valid positive integer Book ID is required' });
   }
+  const numericBookId = parseInt(bookId, 10);
 
   try {
     // 1. Check if book exists
-    const book = await dbGet('SELECT title, available_copies FROM books WHERE id = ?', [bookId]);
+    const book = await dbGet('SELECT title, available_copies FROM books WHERE id = ?', [numericBookId]);
     if (!book) {
       return res.status(404).json({ message: 'Book not found' });
     }
@@ -34,7 +37,7 @@ router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res
     // 3. Check if user already has an active reservation for this book
     const existingRes = await dbGet(
       'SELECT id FROM reservations WHERE user_id = ? AND book_id = ? AND status = \'pending\'',
-      [userId, bookId]
+      [userId, numericBookId]
     );
     if (existingRes) {
       return res.status(400).json({ message: 'You already have a pending reservation for this book.' });
@@ -43,7 +46,7 @@ router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res
     // 4. Check if user currently borrows this book
     const existingBorrow = await dbGet(
       'SELECT id FROM borrows WHERE user_id = ? AND book_id = ? AND status = \'borrowed\'',
-      [userId, bookId]
+      [userId, numericBookId]
     );
     if (existingBorrow) {
       return res.status(400).json({ message: 'You currently have this book borrowed.' });
@@ -55,7 +58,7 @@ router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res
       // Get count of pending reservations to determine waitlist position
       const queueCount = await dbGet(
         'SELECT COUNT(*) as count FROM reservations WHERE book_id = ? AND status = \'pending\'',
-        [bookId]
+        [numericBookId]
       );
       newPos = queueCount.count + 1;
 
@@ -63,14 +66,14 @@ router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res
       await dbRun(`
         INSERT INTO reservations (user_id, book_id, reservation_date, status, waitlist_position)
         VALUES (?, ?, datetime('now'), 'pending', ?)
-      `, [userId, bookId, newPos]);
+      `, [userId, numericBookId, newPos]);
 
       await createNotification(
         userId,
         `You have successfully reserved "${book.title}". Your waitlist position is ${newPos}.`
       );
 
-      await logActivity(userId, 'RESERVE_BOOK', `Reserved book "${book.title}" (ID: ${bookId}) at queue position ${newPos}`);
+      await logActivity(userId, 'RESERVE_BOOK', `Reserved book "${book.title}" (ID: ${numericBookId}) at queue position ${newPos}`);
     });
 
     res.status(201).json({ message: 'Book reserved successfully', waitlist_position: newPos });
@@ -81,8 +84,8 @@ router.post('/reserve', authenticateJWT, reservationRateLimiter, async (req, res
 });
 
 // 2. Cancel Reservation (Student, Librarian, Admin)
-router.post('/cancel/:id', authenticateJWT, async (req, res) => {
-  const reservationId = req.params.id;
+router.post('/cancel/:id', authenticateJWT, validateIdParam(['id']), async (req, res) => {
+  const reservationId = parseInt(req.params.id, 10);
 
   try {
     const reservation = await dbGet(`
@@ -157,8 +160,8 @@ router.get('/', authenticateJWT, async (req, res) => {
 });
 
 // 4. View Single Reservation by ID (Protected against IDOR)
-router.get('/:id', authenticateJWT, async (req, res) => {
-  const reservationId = req.params.id;
+router.get('/:id', authenticateJWT, validateIdParam(['id']), async (req, res) => {
+  const reservationId = parseInt(req.params.id, 10);
 
   try {
     const reservation = await dbGet(`

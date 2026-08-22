@@ -1,33 +1,13 @@
 import express from 'express';
-import multer from 'multer';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { dbAll, dbGet, dbRun } from '../config/db.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
 import { examPaperRateLimiter } from '../middleware/rateLimiter.js';
+import { examPaperUpload } from '../utils/secureUpload.js';
+import { validateIdParam } from '../middleware/validator.js';
+import { sanitizeString, isValidPositiveInt } from '../utils/sanitizer.js';
 
 const router = express.Router();
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Multer storage for paper PDFs
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = path.join(__dirname, '../uploads/papers');
-    import('fs').then(fs => {
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      cb(null, dir);
-    });
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname.replace(/\s+/g, '_')}`);
-  }
-});
-const upload = multer({ storage, fileFilter: (req, file, cb) => {
-  if (file.mimetype === 'application/pdf') cb(null, true);
-  else cb(new Error('Only PDF files are allowed'), false);
-}});
 
 // GET /api/exam-papers — List all papers
 router.get('/', authenticateJWT, examPaperRateLimiter, async (req, res) => {
@@ -41,11 +21,18 @@ router.get('/', authenticateJWT, examPaperRateLimiter, async (req, res) => {
 });
 
 // POST /api/exam-papers — Upload new paper (librarian/admin only)
-router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.single('paper'), async (req, res) => {
-  const { title, subject, branch, year } = req.body;
+router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), examPaperUpload.single('paper'), async (req, res) => {
+  const title = sanitizeString(req.body.title, 200);
+  const subject = sanitizeString(req.body.subject, 100);
+  const branch = sanitizeString(req.body.branch, 100);
+  const year = req.body.year;
 
   if (!title || !subject || !branch || !year) {
-    return res.status(400).json({ message: 'Title, subject, branch, and year are required' });
+    return res.status(400).json({ error: 'Validation Error', message: 'Title, subject, branch, and year are required' });
+  }
+
+  if (!isValidPositiveInt(year, 2000, 2100)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Year must be a valid 4-digit year between 2000 and 2100.' });
   }
 
   try {
@@ -54,15 +41,17 @@ router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.si
       : null;
 
     if (!fileUrl) {
-      return res.status(400).json({ message: 'PDF file is required' });
+      return res.status(400).json({ error: 'Validation Error', message: 'PDF document file is required' });
     }
+
+    const yearNum = parseInt(year, 10);
 
     const result = await dbRun(
       'INSERT INTO exam_papers (title, subject, branch, year, file_url, uploaded_by) VALUES (?, ?, ?, ?, ?, ?)',
-      [title, subject, branch, parseInt(year), fileUrl, req.user.id]
+      [title, subject, branch, yearNum, fileUrl, req.user.id]
     );
 
-    await logActivity(req.user.id, 'UPLOAD_EXAM_PAPER', `Uploaded exam paper: "${title}" (${branch} - ${subject} ${year})`);
+    await logActivity(req.user.id, 'UPLOAD_EXAM_PAPER', `Uploaded exam paper: "${title}" (${branch} - ${subject} ${yearNum})`);
 
     res.status(201).json({ id: result.id, message: 'Exam paper uploaded successfully' });
   } catch (err) {
@@ -72,8 +61,8 @@ router.post('/', authenticateJWT, requireRole(['librarian', 'admin']), upload.si
 });
 
 // DELETE /api/exam-papers/:id (librarian/admin only)
-router.delete('/:id', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const { id } = req.params;
+router.delete('/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
   try {
     const paper = await dbGet('SELECT * FROM exam_papers WHERE id = ?', [id]);
     if (!paper) return res.status(404).json({ message: 'Exam paper not found' });

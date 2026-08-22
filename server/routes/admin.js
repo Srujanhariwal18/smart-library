@@ -3,8 +3,12 @@ import bcrypt from 'bcryptjs';
 import { dbAll, dbGet, dbRun, dbTransaction } from '../config/db.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
+import { validateIdParam } from '../middleware/validator.js';
+import { sanitizeString, isValidEmail, isValidEnum, isValidDate } from '../utils/sanitizer.js';
 
 const router = express.Router();
+const ALLOWED_ROLES = ['student', 'teacher', 'librarian', 'admin'];
+const ALLOWED_STATUSES = ['active', 'suspended'];
 
 // Apply admin guard to all routes in this router
 router.use(authenticateJWT);
@@ -88,14 +92,21 @@ router.get('/users', async (req, res) => {
 
 // Create student or librarian
 router.post('/users', async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const name = sanitizeString(req.body.name, 100);
+  const email = req.body.email ? req.body.email.toLowerCase().trim() : '';
+  const password = req.body.password;
+  const role = req.body.role ? req.body.role.trim() : '';
 
   if (!name || !email || !password || !role) {
-    return res.status(400).json({ message: 'All fields are required' });
+    return res.status(400).json({ error: 'Validation Error', message: 'All fields are required' });
   }
 
-  if (!['student', 'teacher', 'librarian', 'admin'].includes(role)) {
-    return res.status(400).json({ message: 'Invalid role type' });
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid email address format' });
+  }
+
+  if (!isValidEnum(role, ALLOWED_ROLES)) {
+    return res.status(400).json({ error: 'Validation Error', message: `Invalid role type. Allowed: ${ALLOWED_ROLES.join(', ')}` });
   }
 
   try {
@@ -122,9 +133,25 @@ router.post('/users', async (req, res) => {
 });
 
 // Edit user status or role
-router.put('/users/:id', async (req, res) => {
-  const { id } = req.params;
-  const { name, email, role, status, password } = req.body;
+router.put('/users/:id', validateIdParam(['id']), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const name = req.body.name !== undefined ? sanitizeString(req.body.name, 100) : undefined;
+  const email = req.body.email !== undefined ? req.body.email.toLowerCase().trim() : undefined;
+  const role = req.body.role !== undefined ? req.body.role.trim() : undefined;
+  const status = req.body.status !== undefined ? req.body.status.trim() : undefined;
+  const password = req.body.password;
+
+  if (email && !isValidEmail(email)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid email address format' });
+  }
+
+  if (role && !isValidEnum(role, ALLOWED_ROLES)) {
+    return res.status(400).json({ error: 'Validation Error', message: `Invalid role type. Allowed: ${ALLOWED_ROLES.join(', ')}` });
+  }
+
+  if (status && !isValidEnum(status, ALLOWED_STATUSES)) {
+    return res.status(400).json({ error: 'Validation Error', message: `Invalid status. Allowed: ${ALLOWED_STATUSES.join(', ')}` });
+  }
 
   try {
     const user = await dbGet('SELECT * FROM users WHERE id = ?', [id]);
@@ -149,10 +176,10 @@ router.put('/users/:id', async (req, res) => {
       SET name = ?, email = ?, role = ?, status = ?, password_hash = ?
       WHERE id = ?
     `, [
-      name || user.name,
-      email || user.email,
-      role || user.role,
-      status || user.status,
+      name !== undefined ? name : user.name,
+      email !== undefined ? email : user.email,
+      role !== undefined ? role : user.role,
+      status !== undefined ? status : user.status,
       passwordHash,
       id
     ]);
@@ -171,10 +198,10 @@ router.put('/users/:id', async (req, res) => {
 });
 
 // Delete User
-router.delete('/users/:id', async (req, res) => {
-  const { id } = req.params;
+router.delete('/users/:id', validateIdParam(['id']), async (req, res) => {
+  const id = parseInt(req.params.id, 10);
 
-  if (parseInt(id) === req.user.id) {
+  if (id === req.user.id) {
     return res.status(400).json({ message: 'You cannot delete your own account' });
   }
 
@@ -200,6 +227,13 @@ router.delete('/users/:id', async (req, res) => {
 // Borrowing Reports (with date filter)
 router.get('/reports/borrows', async (req, res) => {
   const { startDate, endDate } = req.query;
+
+  if (startDate && !isValidDate(startDate)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid start date' });
+  }
+  if (endDate && !isValidDate(endDate)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid end date' });
+  }
 
   try {
     let sql = `
@@ -232,6 +266,13 @@ router.get('/reports/borrows', async (req, res) => {
 // Fine Collection Reports (with date filter)
 router.get('/reports/fines', async (req, res) => {
   const { startDate, endDate } = req.query;
+
+  if (startDate && !isValidDate(startDate)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid start date' });
+  }
+  if (endDate && !isValidDate(endDate)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid end date' });
+  }
 
   try {
     let sql = `

@@ -3,6 +3,8 @@ import { dbAll, dbGet, dbRun, dbTransaction } from '../config/db.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { logActivity, createNotification } from '../utils/logger.js';
 import { borrowRequestRateLimiter } from '../middleware/rateLimiter.js';
+import { validateIdParam } from '../middleware/validator.js';
+import { isValidPositiveInt, isValidEmail } from '../utils/sanitizer.js';
 
 const router = express.Router();
 const FINE_RATE = parseFloat(process.env.FINE_RATE_PER_DAY) || 5.0;
@@ -14,12 +16,23 @@ router.post('/issue', authenticateJWT, requireRole(['librarian', 'admin']), asyn
   const { email, bookId } = req.body;
 
   if (!email || !bookId) {
-    return res.status(400).json({ message: 'Student email and Book ID are required' });
+    return res.status(400).json({ error: 'Validation Error', message: 'Student email and Book ID are required' });
   }
+
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Invalid student email address' });
+  }
+
+  if (!isValidPositiveInt(bookId, 1)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Book ID must be a positive integer' });
+  }
+
+  const cleanEmail = email.toLowerCase().trim();
+  const numericBookId = parseInt(bookId, 10);
 
   try {
     // Check if user exists and is active
-    const user = await dbGet('SELECT id, role, status FROM users WHERE email = ?', [email]);
+    const user = await dbGet('SELECT id, role, status FROM users WHERE email = ?', [cleanEmail]);
     if (!user) {
       return res.status(404).json({ message: 'User with this email not found' });
     }
@@ -74,8 +87,8 @@ router.post('/issue', authenticateJWT, requireRole(['librarian', 'admin']), asyn
 });
 
 // 2. Return Book (Librarian/Admin only)
-router.post('/return/:id', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const borrowId = req.params.id;
+router.post('/return/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
@@ -149,8 +162,8 @@ router.post('/return/:id', authenticateJWT, requireRole(['librarian', 'admin']),
 });
 
 // 3. Renew Borrowed Book (Librarian/Admin only)
-router.post('/renew/:id', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const borrowId = req.params.id;
+router.post('/renew/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
@@ -209,13 +222,14 @@ router.post('/renew/:id', authenticateJWT, requireRole(['librarian', 'admin']), 
 router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, async (req, res) => {
   const { bookId } = req.body;
 
-  if (!bookId) {
-    return res.status(400).json({ message: 'Book ID is required' });
+  if (!bookId || !isValidPositiveInt(bookId, 1)) {
+    return res.status(400).json({ error: 'Validation Error', message: 'Valid Book ID is required' });
   }
+  const numericBookId = parseInt(bookId, 10);
 
   try {
     // Check if book exists and has copies available
-    const book = await dbGet('SELECT id, title, available_copies FROM books WHERE id = ?', [bookId]);
+    const book = await dbGet('SELECT id, title, available_copies FROM books WHERE id = ?', [numericBookId]);
     if (!book) {
       return res.status(404).json({ message: 'Book not found' });
     }
@@ -228,7 +242,7 @@ router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), borrow
     const existing = await dbGet(`
       SELECT id FROM borrows 
       WHERE user_id = ? AND book_id = ? AND status IN ('pending_borrow', 'borrowed', 'overdue', 'pending_return', 'pending_renewal')
-    `, [req.user.id, bookId]);
+    `, [req.user.id, numericBookId]);
 
     if (existing) {
       return res.status(400).json({ message: 'You already have an active checkout or pending request for this book.' });
@@ -239,14 +253,14 @@ router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), borrow
     await dbRun(`
       INSERT INTO borrows (user_id, book_id, borrow_date, due_date, status, fine_amount, renewal_count)
       VALUES (?, ?, datetime('now'), datetime('now'), 'pending_borrow', 0.0, 0)
-    `, [req.user.id, bookId]);
+    `, [req.user.id, numericBookId]);
 
     await createNotification(
       req.user.id,
       `Your request to borrow "${book.title}" has been submitted for librarian approval.`
     );
 
-    await logActivity(req.user.id, 'REQUEST_BORROW', `Requested to borrow book "${book.title}" (ID: ${bookId})`);
+    await logActivity(req.user.id, 'REQUEST_BORROW', `Requested to borrow book "${book.title}" (ID: ${numericBookId})`);
 
     res.status(201).json({ message: 'Borrow request submitted successfully' });
   } catch (err) {
@@ -256,8 +270,8 @@ router.post('/request-borrow', authenticateJWT, requireRole(['teacher']), borrow
 });
 
 // 3b. Request Renewal (Teacher only)
-router.post('/request-renewal/:id', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, async (req, res) => {
-  const borrowId = req.params.id;
+router.post('/request-renewal/:id', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
@@ -302,8 +316,8 @@ router.post('/request-renewal/:id', authenticateJWT, requireRole(['teacher']), b
 });
 
 // 3c. Request Return (Teacher only)
-router.post('/request-return/:id', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, async (req, res) => {
-  const borrowId = req.params.id;
+router.post('/request-return/:id', authenticateJWT, requireRole(['teacher']), borrowRequestRateLimiter, validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
@@ -353,8 +367,8 @@ router.get('/requests', authenticateJWT, requireRole(['librarian', 'admin']), as
 });
 
 // 3e. Approve pending request (Librarian/Admin only)
-router.post('/approve/:id', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const borrowId = req.params.id;
+router.post('/approve/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
@@ -486,8 +500,8 @@ router.post('/approve/:id', authenticateJWT, requireRole(['librarian', 'admin'])
 });
 
 // 3f. Reject pending request (Librarian/Admin only)
-router.post('/reject/:id', authenticateJWT, requireRole(['librarian', 'admin']), async (req, res) => {
-  const borrowId = req.params.id;
+router.post('/reject/:id', authenticateJWT, requireRole(['librarian', 'admin']), validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
@@ -567,8 +581,8 @@ router.get('/history', authenticateJWT, async (req, res) => {
 });
 
 // 5. View Single Borrow Record by ID (Protected against IDOR)
-router.get('/:id', authenticateJWT, async (req, res) => {
-  const borrowId = req.params.id;
+router.get('/:id', authenticateJWT, validateIdParam(['id']), async (req, res) => {
+  const borrowId = parseInt(req.params.id, 10);
 
   try {
     const borrow = await dbGet(`
