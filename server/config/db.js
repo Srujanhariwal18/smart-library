@@ -37,6 +37,48 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
         console.log('Database users table migrated with preferences successfully.');
       }
     });
+    // Add is_verified column if it doesn't exist
+    db.run('ALTER TABLE users ADD COLUMN is_verified INTEGER NOT NULL DEFAULT 0;', (err) => {
+      if (err) {
+        if (!err.message.includes('duplicate column name') && !err.message.includes('already exists')) {
+          console.error('Failed to migrate users table for is_verified:', err.message);
+        }
+      } else {
+        console.log('Database users table migrated with is_verified successfully.');
+      }
+    });
+    // Add verification_token column if it doesn't exist
+    db.run('ALTER TABLE users ADD COLUMN verification_token TEXT;', (err) => {
+      if (err) {
+        if (!err.message.includes('duplicate column name') && !err.message.includes('already exists')) {
+          console.error('Failed to migrate users table for verification_token:', err.message);
+        }
+      }
+    });
+    // Add verification_token_expires column if it doesn't exist
+    db.run('ALTER TABLE users ADD COLUMN verification_token_expires DATETIME;', (err) => {
+      if (err) {
+        if (!err.message.includes('duplicate column name') && !err.message.includes('already exists')) {
+          console.error('Failed to migrate users table for verification_token_expires:', err.message);
+        }
+      }
+    });
+    // Add reset_password_token column if it doesn't exist
+    db.run('ALTER TABLE users ADD COLUMN reset_password_token TEXT;', (err) => {
+      if (err) {
+        if (!err.message.includes('duplicate column name') && !err.message.includes('already exists')) {
+          console.error('Failed to migrate users table for reset_password_token:', err.message);
+        }
+      }
+    });
+    // Add reset_password_expires column if it doesn't exist
+    db.run('ALTER TABLE users ADD COLUMN reset_password_expires DATETIME;', (err) => {
+      if (err) {
+        if (!err.message.includes('duplicate column name') && !err.message.includes('already exists')) {
+          console.error('Failed to migrate users table for reset_password_expires:', err.message);
+        }
+      }
+    });
     // Create new tables if they don't exist (migrations)
     db.run(`
       CREATE TABLE IF NOT EXISTS exam_papers (

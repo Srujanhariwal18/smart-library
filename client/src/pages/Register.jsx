@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
 import { apiPost } from '../utils/api.js';
-import { User, Mail, Lock, UserPlus, AlertCircle } from 'lucide-react';
+import { User, Mail, Lock, UserPlus, AlertCircle, Check, X, MailCheck, ArrowRight } from 'lucide-react';
 import { SignUp } from '@clerk/clerk-react';
 
 const LogoMark = ({ size = 40 }) => (
@@ -22,17 +22,31 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState('student');
   const [submitting, setSubmitting] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState(null);
+  
   const { addToast } = useToast();
   const navigate = useNavigate();
 
   const isClerkEnabled = !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
+  // Password requirements criteria
+  const hasMinLength = password.length >= 8;
+  const hasUpperCase = /[A-Z]/.test(password);
+  const hasLowerCase = /[a-z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSpecial = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password);
+  const isStrong = hasMinLength && hasUpperCase && hasLowerCase && hasNumber && hasSpecial;
+
   const handleRegister = async (e) => {
     e.preventDefault();
     if (!name || !email || !password) {
       addToast('All fields are required', 'error');
+      return;
+    }
+
+    if (!isStrong) {
+      addToast('Please ensure your password satisfies all security criteria', 'error');
       return;
     }
 
@@ -43,9 +57,9 @@ const Register = () => {
 
     setSubmitting(true);
     try {
-      await apiPost('/auth/register', { name, email, password, role });
-      addToast('Registration successful! Please log in.', 'success');
-      navigate('/login');
+      const res = await apiPost('/auth/register', { name, email, password });
+      addToast('Registration successful! Please verify your email.', 'success');
+      setRegisteredEmail(email);
     } catch (err) {
       addToast(err.message || 'Registration failed.', 'error');
     } finally {
@@ -77,7 +91,7 @@ const Register = () => {
         <h1 style={{ fontSize: '1.75rem', fontWeight: 900, letterSpacing: '-0.03em', color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
           Create your account
         </h1>
-        {!isClerkEnabled && (
+        {!isClerkEnabled && !registeredEmail && (
           <p style={{ fontSize: '0.8375rem', color: 'var(--text-secondary)' }}>
             Or{' '}
             <Link to="/login" style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'none' }}>
@@ -119,6 +133,45 @@ const Register = () => {
               }}
             />
           </div>
+        ) : registeredEmail ? (
+          /* Verification prompt after registration */
+          <div className="p-4 sm:p-7" style={{
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border)',
+            borderRadius: '14px',
+            boxShadow: 'var(--shadow-card)',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '1rem'
+          }}>
+            <div style={{
+              width: '54px', height: '54px', borderRadius: '50%',
+              background: 'var(--accent-glow)', border: '1px solid var(--border-md)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)'
+            }}>
+              <MailCheck size={28} />
+            </div>
+
+            <div>
+              <h3 style={{ fontWeight: 800, fontSize: '1.15rem', color: 'var(--text-primary)', marginBottom: '0.375rem' }}>
+                Verify Your Email
+              </h3>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                We've sent a verification link to <strong style={{ color: 'var(--text-primary)' }}>{registeredEmail}</strong>. Please check your inbox and click the link to activate your library account.
+              </p>
+            </div>
+
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <Link to={`/verify-email?email=${encodeURIComponent(registeredEmail)}`} className="btn btn-primary" style={{ justifyContent: 'center', width: '100%', fontSize: '0.8125rem' }}>
+                <span>Enter Verification Code / Token</span> <ArrowRight size={14} />
+              </Link>
+              <Link to="/login" className="btn btn-ghost" style={{ justifyContent: 'center', width: '100%', fontSize: '0.8125rem' }}>
+                Proceed to Sign In
+              </Link>
+            </div>
+          </div>
         ) : (
           <div className="p-4 sm:p-7" style={{
             background: 'var(--bg-surface)',
@@ -126,36 +179,7 @@ const Register = () => {
             borderRadius: '14px',
             boxShadow: 'var(--shadow-card)',
           }}>
-            <div style={{
-              display: 'flex', gap: '0.625rem', alignItems: 'flex-start',
-              padding: '0.75rem', borderRadius: '99px', marginBottom: '1.5rem',
-              background: 'var(--warning-bg)', border: '1px solid var(--warning-border)',
-            }}>
-              <AlertCircle size={15} style={{ color: 'var(--warning)', flexShrink: 0, marginTop: '1px' }} />
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                <strong style={{ color: 'var(--warning)' }}>Developer Mode:</strong> Add <code style={{ background: 'rgba(255,255,255,0.06)', padding: '1px 4px', borderRadius: '4px' }}>VITE_CLERK_PUBLISHABLE_KEY</code> to enable Clerk auth.
-              </p>
-            </div>
-
             <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {/* Role */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.375rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  I am a
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <User size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                  <select
-                    id="role" value={role} onChange={(e) => setRole(e.target.value)}
-                    className="input-field"
-                    style={{ paddingLeft: '2.25rem', appearance: 'none' }}
-                  >
-                    <option value="student">Student</option>
-                    <option value="teacher">Teacher</option>
-                  </select>
-                </div>
-              </div>
-
               {/* Name */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.375rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -164,7 +188,7 @@ const Register = () => {
                 <div style={{ position: 'relative' }}>
                   <User size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                   <input
-                    id="name" type="text" required
+                    id="name" name="name" type="text" required
                     value={name} onChange={(e) => setName(e.target.value)}
                     placeholder="John Smith"
                     className="input-field"
@@ -181,7 +205,7 @@ const Register = () => {
                 <div style={{ position: 'relative' }}>
                   <Mail size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                   <input
-                    id="email" type="email" required
+                    id="email" name="email" type="email" required
                     value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="john@college.edu"
                     className="input-field"
@@ -198,7 +222,7 @@ const Register = () => {
                 <div style={{ position: 'relative' }}>
                   <Lock size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                   <input
-                    id="password" type="password" required
+                    id="password" name="password" type="password" required
                     value={password} onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     className="input-field"
@@ -206,6 +230,34 @@ const Register = () => {
                   />
                 </div>
               </div>
+
+              {/* Password criteria indicator */}
+              {password.length > 0 && (
+                <div style={{
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
+                  borderRadius: '8px',
+                  padding: '0.625rem 0.75rem',
+                  fontSize: '0.72rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.25rem',
+                  color: 'var(--text-muted)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: hasMinLength ? 'var(--success)' : 'inherit' }}>
+                    {hasMinLength ? <Check size={12} /> : <X size={12} />} At least 8 characters
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: (hasUpperCase && hasLowerCase) ? 'var(--success)' : 'inherit' }}>
+                    {(hasUpperCase && hasLowerCase) ? <Check size={12} /> : <X size={12} />} Upper & lowercase letters
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: hasNumber ? 'var(--success)' : 'inherit' }}>
+                    {hasNumber ? <Check size={12} /> : <X size={12} />} At least 1 number
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: hasSpecial ? 'var(--success)' : 'inherit' }}>
+                    {hasSpecial ? <Check size={12} /> : <X size={12} />} At least 1 special character (!@#$...)
+                  </div>
+                </div>
+              )}
 
               {/* Confirm Password */}
               <div>
@@ -215,7 +267,7 @@ const Register = () => {
                 <div style={{ position: 'relative' }}>
                   <Lock size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                   <input
-                    id="confirmPassword" type="password" required
+                    id="confirmPassword" name="confirmPassword" type="password" required
                     value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
                     className="input-field"
@@ -224,7 +276,12 @@ const Register = () => {
                 </div>
               </div>
 
-              <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '0.7rem 1rem', fontSize: '0.875rem', marginTop: '0.25rem' }}>
+              <button
+                type="submit"
+                disabled={submitting || !isStrong}
+                className="btn btn-primary"
+                style={{ width: '100%', justifyContent: 'center', padding: '0.75rem 1rem', fontSize: '0.875rem', marginTop: '0.25rem' }}
+              >
                 {submitting ? <span className="spinner-sm" /> : <><span>Create Account</span><UserPlus size={15} /></>}
               </button>
             </form>

@@ -9,6 +9,11 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT,
     role TEXT NOT NULL CHECK(role IN ('student', 'teacher', 'librarian', 'admin')),
     status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'suspended')),
+    is_verified INTEGER NOT NULL DEFAULT 0 CHECK(is_verified IN (0, 1)),
+    verification_token TEXT,
+    verification_token_expires DATETIME,
+    reset_password_token TEXT,
+    reset_password_expires DATETIME,
     clerk_id TEXT UNIQUE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

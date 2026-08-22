@@ -10,11 +10,14 @@ import RolePickerModal from './components/RolePickerModal.jsx';
 import Layout from './components/Layout.jsx';
 
 // Pages
-import Login       from './pages/Login.jsx';
-import Register    from './pages/Register.jsx';
-import Home        from './pages/Home.jsx';
-import BookDetail  from './pages/BookDetail.jsx';
-import Profile     from './pages/Profile.jsx';
+import Login          from './pages/Login.jsx';
+import Register       from './pages/Register.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword  from './pages/ResetPassword.jsx';
+import VerifyEmail    from './pages/VerifyEmail.jsx';
+import Home           from './pages/Home.jsx';
+import BookDetail     from './pages/BookDetail.jsx';
+import Profile        from './pages/Profile.jsx';
 
 import StudentHistory      from './pages/student/History.jsx';
 import StudentWishlist     from './pages/student/Wishlist.jsx';
@@ -78,8 +81,12 @@ function App() {
 
               <Routes>
                 {/* Public */}
-                <Route path="/login"    element={<Login />} />
-                <Route path="/register" element={<Register />} />
+                <Route path="/login"                  element={<Login />} />
+                <Route path="/register"               element={<Register />} />
+                <Route path="/forgot-password"        element={<ForgotPassword />} />
+                <Route path="/reset-password/:token"  element={<ResetPassword />} />
+                <Route path="/reset-password"         element={<ResetPassword />} />
+                <Route path="/verify-email"           element={<VerifyEmail />} />
 
                 {/* Protected shell routes */}
                 <Route path="/" element={<Layout />}>

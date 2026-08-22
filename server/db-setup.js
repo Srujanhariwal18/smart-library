@@ -69,20 +69,20 @@ async function seedData() {
   console.log('Seeding initial data...');
 
   try {
-    const adminPasswordHash = await bcrypt.hash('adminpassword', 10);
-    const librarianPasswordHash = await bcrypt.hash('librarianpassword', 10);
-    const studentPasswordHash = await bcrypt.hash('studentpassword', 10);
-    const teacherPasswordHash = await bcrypt.hash('teacherpassword', 10);
+    const adminPasswordHash = await bcrypt.hash('adminpassword', 12);
+    const librarianPasswordHash = await bcrypt.hash('librarianpassword', 12);
+    const studentPasswordHash = await bcrypt.hash('studentpassword', 12);
+    const teacherPasswordHash = await bcrypt.hash('teacherpassword', 12);
 
     const insertUser = db.prepare(`
-      INSERT OR IGNORE INTO users (name, email, password_hash, role, status)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT OR IGNORE INTO users (name, email, password_hash, role, status, is_verified)
+      VALUES (?, ?, ?, ?, ?, ?)
     `);
 
-    insertUser.run('System Admin', 'admin@library.com', adminPasswordHash, 'admin', 'active');
-    insertUser.run('Jane Doe (Librarian)', 'librarian@library.com', librarianPasswordHash, 'librarian', 'active');
-    insertUser.run('John Smith (Student)', 'student@library.com', studentPasswordHash, 'student', 'active');
-    insertUser.run('Jane Smith (Teacher)', 'teacher@library.com', teacherPasswordHash, 'teacher', 'active');
+    insertUser.run('System Admin', 'admin@library.com', adminPasswordHash, 'admin', 'active', 1);
+    insertUser.run('Jane Doe (Librarian)', 'librarian@library.com', librarianPasswordHash, 'librarian', 'active', 1);
+    insertUser.run('John Smith (Student)', 'student@library.com', studentPasswordHash, 'student', 'active', 1);
+    insertUser.run('Jane Smith (Teacher)', 'teacher@library.com', teacherPasswordHash, 'teacher', 'active', 1);
     insertUser.finalize();
     console.log('Seeded users.');
 
