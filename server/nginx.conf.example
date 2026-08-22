@@ -1,0 +1,128 @@
+# ==============================================================================
+# Smart Library - Production Nginx Reverse Proxy Configuration
+# Place in /etc/nginx/sites-available/smart-library and symlink to sites-enabled/
+# ==============================================================================
+
+# Rate limiting zones (protects against DDoS, brute force, and scraping)
+limit_req_zone $binary_remote_addr zone=general_limit:10m rate=30r/s;
+limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=5r/s;
+
+# 1. HTTP Server - Permanent 301 Redirect to HTTPS
+server {
+    listen 80;
+    listen [::]:80;
+    server_name library.yourdomain.com;
+
+    # Let's Encrypt ACME challenge location
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    # Redirect all HTTP requests to HTTPS
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# 2. HTTPS Server - Secure SSL Termination & Proxy
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name library.yourdomain.com;
+
+    # ─── SSL Certificate Configuration ─────────────────────────────────────────
+    ssl_certificate /etc/letsencrypt/live/library.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/library.yourdomain.com/privkey.pem;
+    ssl_trusted_certificate /etc/letsencrypt/live/library.yourdomain.com/chain.pem;
+
+    # Modern SSL Protocol & Cipher Suites (Mozilla Modern Guidelines)
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
+
+    # SSL Session Optimization
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:SSL:50m;
+    ssl_session_tickets off;
+
+    # OCSP Stapling
+    ssl_stapling on;
+    ssl_stapling_verify on;
+    resolver 8.8.8.8 1.1.1.1 valid=300s;
+    resolver_timeout 5s;
+
+    # ─── Security Headers ───────────────────────────────────────────────────────
+    # HTTP Strict Transport Security (HSTS) - 1 Year with subdomains & preload
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    # Maximum allowed request body (e.g. for eBook PDF and exam paper uploads)
+    client_max_body_size 50M;
+
+    # ─── Block Sensitive & Hidden Files ────────────────────────────────────────
+    # Prohibit direct access to database files, env files, and git repositories
+    location ~* (\.sqlite|\.db|\.env|\.git|\.bak|\.sql|\.htaccess)$ {
+        deny all;
+        return 404;
+    }
+
+    # ─── Rate Limited Authentication Endpoints ─────────────────────────────────
+    location /api/auth/ {
+        limit_req zone=auth_limit burst=10 nodelay;
+        
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # ─── General API Proxy ─────────────────────────────────────────────────────
+    location /api/ {
+        limit_req zone=general_limit burst=20 nodelay;
+
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # ─── Uploaded Static Assets (Covers & E-Books) ──────────────────────────────
+    location /uploads/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        
+        # Cache public covers for 30 days
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }
+
+    # ─── Frontend Single Page Application (SPA) ────────────────────────────────
+    location / {
+        root /var/www/smart-library/client/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+
+        # Static assets cache
+        location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+    }
+}

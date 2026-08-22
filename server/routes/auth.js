@@ -6,6 +6,7 @@ import { dbAll, dbGet, dbRun } from '../config/db.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import { logActivity } from '../utils/logger.js';
 import { AUTH_CONFIG, validatePasswordStrength } from '../config/auth.js';
+import { logSecurityEvent } from '../utils/appLogger.js';
 import {
   loginRateLimiter,
   clearLoginRateLimit,
@@ -108,6 +109,7 @@ router.post('/clerk-sync', generalAuthRateLimiter, async (req, res) => {
     }
 
     if (user.status === 'suspended') {
+      logSecurityEvent('AUTH_SUSPENDED_ATTEMPT', { userId: user.id, userEmail: user.email }, req);
       return res.status(403).json({ message: 'Your account is suspended. Contact administration.' });
     }
 
@@ -118,6 +120,7 @@ router.post('/clerk-sync', generalAuthRateLimiter, async (req, res) => {
     );
 
     await logActivity(user.id, 'LOGIN', 'Clerk SSO login successful');
+    logSecurityEvent('LOGIN_SUCCESS', { userId: user.id, userEmail: user.email, method: 'clerk_sso' }, req);
 
     res.json({
       token,
@@ -149,6 +152,7 @@ router.post('/clerk-role-pick', generalAuthRateLimiter, async (req, res) => {
 
   const lowerEmail = email.toLowerCase().trim();
   if (lowerEmail !== ADMIN_LIBRARIAN_EMAIL) {
+    logSecurityEvent('ROLE_ESCALATION_ATTEMPT', { targetEmail: lowerEmail, requestedRole: role }, req);
     return res.status(403).json({ message: 'Role picking is not allowed for this email' });
   }
 
@@ -224,6 +228,15 @@ router.post('/register', generalAuthRateLimiter, async (req, res) => {
       return res.status(400).json({ message: 'An account with this email already exists' });
     }
 
+    // Role Escalation Detection
+    if (role && role !== 'student' && lowerEmail !== ADMIN_LIBRARIAN_EMAIL && lowerEmail !== TEACHER_EMAIL) {
+      logSecurityEvent('ROLE_ESCALATION_ATTEMPT', {
+        email: lowerEmail,
+        attemptedRole: role,
+        assignedRole: 'student'
+      }, req);
+    }
+
     // Hash password with 12 rounds
     const salt = await bcrypt.genSalt(AUTH_CONFIG.BCRYPT_SALT_ROUNDS);
     const passwordHash = await bcrypt.hash(password, salt);
@@ -247,6 +260,7 @@ router.post('/register', generalAuthRateLimiter, async (req, res) => {
     );
 
     await logActivity(id, 'REGISTER', `User registered with email: ${lowerEmail} as ${targetRole}`);
+    logSecurityEvent('REGISTRATION_SUCCESS', { userId: id, userEmail: lowerEmail, assignedRole: targetRole }, req);
 
     // Dispatch verification email asynchronously
     sendVerificationEmail(lowerEmail, cleanName, verificationToken).catch(err => {
@@ -282,11 +296,13 @@ router.post('/verify-email', generalAuthRateLimiter, async (req, res) => {
     );
 
     if (!user) {
+      logSecurityEvent('VERIFICATION_INVALID_TOKEN', { tokenSnippet: token.substring(0, 10) + '...' }, req);
       return res.status(400).json({ message: 'Invalid or already used verification token.' });
     }
 
     // Check expiration
     if (user.verification_token_expires && new Date(user.verification_token_expires) < new Date()) {
+      logSecurityEvent('VERIFICATION_EXPIRED_TOKEN', { userId: user.id, userEmail: user.email }, req);
       return res.status(400).json({
         message: 'Verification token has expired. Please request a new verification email.',
         expired: true
@@ -300,6 +316,7 @@ router.post('/verify-email', generalAuthRateLimiter, async (req, res) => {
     );
 
     await logActivity(user.id, 'VERIFY_EMAIL', `User email verified: ${user.email}`);
+    logSecurityEvent('VERIFICATION_SUCCESS', { userId: user.id, userEmail: user.email }, req);
 
     res.json({
       message: 'Email successfully verified! You can now log in.',
@@ -346,6 +363,7 @@ router.post('/resend-verification', resendVerificationRateLimiter, async (req, r
 
     await sendVerificationEmail(user.email, user.name, verificationToken);
     await logActivity(user.id, 'RESEND_VERIFICATION', `Resent verification email to ${user.email}`);
+    logSecurityEvent('RESEND_VERIFICATION', { userId: user.id, userEmail: user.email }, req);
 
     res.json({ message: 'A fresh verification email has been sent. Please check your inbox.' });
   } catch (err) {
@@ -376,10 +394,15 @@ router.post('/login', loginRateLimiter, async (req, res) => {
     const isMatch = await bcrypt.compare(password, hashToCompare);
 
     if (!user || !isMatch) {
+      logSecurityEvent('LOGIN_FAILURE', {
+        attemptedEmail: lowerEmail,
+        reason: !user ? 'ACCOUNT_NOT_FOUND' : 'INVALID_PASSWORD'
+      }, req);
       return res.status(400).json({ message: 'Invalid email or password' });
     }
 
     if (user.status === 'suspended') {
+      logSecurityEvent('AUTH_SUSPENDED_ATTEMPT', { userId: user.id, userEmail: user.email }, req);
       return res.status(403).json({ message: 'Your account has been suspended. Please contact the library administration.' });
     }
 
@@ -394,6 +417,7 @@ router.post('/login', loginRateLimiter, async (req, res) => {
     );
 
     await logActivity(user.id, 'LOGIN', 'User logged in successfully');
+    logSecurityEvent('LOGIN_SUCCESS', { userId: user.id, userEmail: user.email, role: user.role }, req);
 
     res.json({
       token,
@@ -443,6 +467,9 @@ router.post('/forgot-password', forgotPasswordRateLimiter, async (req, res) => {
       // Send rawToken in email link
       await sendPasswordResetEmail(user.email, user.name, rawToken);
       await logActivity(user.id, 'FORGOT_PASSWORD', `Password reset requested for ${user.email}`);
+      logSecurityEvent('PASSWORD_RESET_REQUESTED', { userId: user.id, userEmail: user.email }, req);
+    } else {
+      logSecurityEvent('PASSWORD_RESET_NONEXISTENT_EMAIL', { attemptedEmail: lowerEmail }, req);
     }
 
     // Always respond with the exact same success message to prevent user enumeration attacks
@@ -482,11 +509,13 @@ router.post('/reset-password', generalAuthRateLimiter, async (req, res) => {
     );
 
     if (!user) {
+      logSecurityEvent('PASSWORD_RESET_INVALID_TOKEN', {}, req);
       return res.status(400).json({ message: 'Invalid or expired password reset link.' });
     }
 
     // Check expiration
     if (new Date(user.reset_password_expires) < new Date()) {
+      logSecurityEvent('PASSWORD_RESET_EXPIRED_TOKEN', { userId: user.id, userEmail: user.email }, req);
       // Invalidate expired token
       await dbRun('UPDATE users SET reset_password_token = NULL, reset_password_expires = NULL WHERE id = ?', [user.id]);
       return res.status(400).json({ message: 'Password reset link has expired. Please request a new one.' });
@@ -503,6 +532,7 @@ router.post('/reset-password', generalAuthRateLimiter, async (req, res) => {
     );
 
     await logActivity(user.id, 'RESET_PASSWORD', `Password successfully reset for ${user.email}`);
+    logSecurityEvent('PASSWORD_RESET_SUCCESS', { userId: user.id, userEmail: user.email }, req);
 
     res.json({
       message: 'Password has been successfully updated! You can now sign in with your new password.',
@@ -538,10 +568,19 @@ router.get('/profile', authenticateJWT, async (req, res) => {
  * Update user display name. Privilege escalation strictly prevented.
  */
 router.put('/profile', authenticateJWT, async (req, res) => {
-  const { name } = req.body;
+  const { name, role } = req.body;
   
   if (!name || typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ message: 'Valid name is required' });
+  }
+
+  // Attempting to change role via profile update is logged as an escalation attempt
+  if (role && role !== req.user.role) {
+    logSecurityEvent('ROLE_ESCALATION_ATTEMPT', {
+      userId: req.user.id,
+      currentRole: req.user.role,
+      attemptedRole: role
+    }, req);
   }
 
   try {
@@ -581,12 +620,14 @@ router.post('/switch-role', authenticateJWT, async (req, res) => {
 
   const lowerEmail = req.user.email.toLowerCase();
   if (lowerEmail !== ADMIN_LIBRARIAN_EMAIL) {
+    logSecurityEvent('UNAUTHORIZED_ROLE_SWITCH_ATTEMPT', { userId: req.user.id, email: lowerEmail, attemptedRole: role }, req);
     return res.status(403).json({ message: 'Role switching is restricted to system administrators' });
   }
 
   try {
     await dbRun('UPDATE users SET role = ? WHERE id = ?', [role, req.user.id]);
     await logActivity(req.user.id, 'SWITCH_ROLE', `Switched active role to: ${role}`);
+    logSecurityEvent('ROLE_SWITCH_SUCCESS', { userId: req.user.id, newRole: role }, req);
     res.json({ message: 'Role switched successfully', role });
   } catch (err) {
     console.error('Switch Role Error:', err.message);
