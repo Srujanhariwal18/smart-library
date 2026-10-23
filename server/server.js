@@ -217,12 +217,16 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Express Server
-const server = app.listen(PORT, () => {
-  appLogger.info(`Smart Library backend running on port ${PORT} [Mode: ${process.env.NODE_ENV || 'development'}]`);
-  
-  // Start cron scheduler for email reminders
-  initCronScheduler();
-});
+// Start Express Server in standalone Node.js runtime (avoid starting listener in serverless or test environments)
+let server = null;
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+  server = app.listen(PORT, () => {
+    appLogger.info(`Smart Library backend running on port ${PORT} [Mode: ${process.env.NODE_ENV || 'development'}]`);
+    
+    // Start cron scheduler for email reminders
+    initCronScheduler();
+  });
+}
 
+export { server };
 export default app;

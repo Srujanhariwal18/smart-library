@@ -1,6 +1,9 @@
 import { supabase, supabaseClient } from './supabase.js';
 
-const BASE_URL = '/api';
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const BASE_URL = rawApiUrl
+  ? (rawApiUrl.endsWith('/api') ? rawApiUrl.replace(/\/$/, '') : `${rawApiUrl.replace(/\/$/, '')}/api`)
+  : '/api';
 
 // When Clerk is enabled, we use our own Express API (which talks to SQLite).
 // When neither Clerk nor Supabase is configured, we also use Express API (mock mode).

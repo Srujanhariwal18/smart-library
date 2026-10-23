@@ -1,49 +1,159 @@
-# Vercel Deployment Guide — Smart Library
+# Smart Library Management System — Production Deployment Guide
 
-## Prerequisites
-- Supabase project created and schema initialized (run supabase_schema.sql)
-- Clerk application created with Supabase JWT template configured (named: supabase)
-- Vercel account connected to your GitHub repository
+This guide provides end-to-end instructions for deploying the Smart Library Management System to **Vercel** (Frontend / Cloud UI) in conjunction with **Clerk** (Authentication) and **Supabase** (PostgreSQL Database & Storage), or with a dedicated Express backend host.
 
-## Environment Variables to set in Vercel Dashboard
-Go to: Vercel Project → Settings → Environment Variables
-Add these three variables for Production, Preview, and Development environments:
+---
 
-| Variable Name                  | Where to get it                          |
-|-------------------------------|------------------------------------------|
-| VITE_CLERK_PUBLISHABLE_KEY    | Clerk Dashboard → API Keys               |
-| VITE_SUPABASE_URL             | Supabase Dashboard → Project Settings → API |
-| VITE_SUPABASE_ANON_KEY        | Supabase Dashboard → Project Settings → API |
+## 1. Architecture Overview
 
-## Deploy steps
-1. Push your code to GitHub (main or dev branch)
-2. Import the repository in Vercel Dashboard → Add New Project
-3. When Vercel asks for configuration, leave everything blank — 
-   vercel.json at the root handles all settings automatically
-4. Add the three environment variables listed above
-5. Click Deploy
+The system supports two complementary deployment modes:
 
-## After deployment
-- Your app URL will be: https://your-project-name.vercel.app
-- All routes (e.g. /student/catalog, /admin/dashboard) will work directly
-- The app will automatically run in Live Cloud Mode (Supabase + Clerk)
-- The local Express server and SQLite are never used in production
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ MODE A: Live Cloud Mode (Recommended for Vercel Serverless)             │
+│                                                                        │
+│   Browser (Vercel SPA) ──> Clerk (Auth & JWTs)                         │
+│            │                                                           │
+│            └───────────────> Supabase (PostgreSQL + RLS + Storage)     │
+└────────────────────────────────────────────────────────────────────────┘
 
-## Redeployment
-Every push to the connected branch triggers an automatic redeployment.
-No manual steps needed after the first deploy.
+┌────────────────────────────────────────────────────────────────────────┐
+│ MODE B: Hybrid Mode (Vercel Frontend + Continuous Express API Host)     │
+│                                                                        │
+│   Browser (Vercel SPA) ──> Express API (Render / Railway / Fly.io / VPS)│
+│            │                                │                          │
+│            └──────> Clerk                   └────> Database / Storage  │
+└────────────────────────────────────────────────────────────────────────┘
+```
 
-## What is NOT on Vercel
-- server/ (Express backend) — local development only
-- database/ (SQLite) — local development only
-- SQL files — run manually in Supabase SQL Editor
+* **Vercel Frontend:** Serves the high-performance Vite React SPA, handles direct SPA route refreshes without 404s, and routes `/api/health` serverless checks.
+* **Clerk Auth:** Manages authentication, MFA, sessions, and issues cryptographic tokens (including Supabase JWTs).
+* **Supabase:** Provides managed PostgreSQL with Row Level Security (RLS) enforcement and cloud object storage for book covers, exam papers, and ebooks.
+* **Express Backend:** Can be run locally (SQLite) or deployed to a long-running container service (Render, Railway, Fly.io, AWS) with persistent database connections and cron workers.
 
-## Troubleshooting
+---
 
-| Problem                        | Fix                                                    |
-|-------------------------------|--------------------------------------------------------|
-| Blank page on load             | Check VITE_ env vars are set in Vercel Dashboard       |
-| 404 on page refresh            | Confirm vercel.json rewrites rule is present           |
-| Auth not working               | Check Clerk publishable key and JWT template name      |
-| Database errors                | Confirm supabase_schema.sql was run in SQL Editor      |
-| Build fails                    | Check Vercel build logs — likely a missing dependency  |
+## 2. Vercel Configuration & Import
+
+### A. Root Directory Selection
+You can import the repository into Vercel in either of two ways:
+
+1. **Monorepo Root (`./` — Recommended):**
+   * **Root Directory:** `./` (Leave default)
+   * **Framework Preset:** `Vite`
+   * **Build Command:** `npm run build --prefix client` (configured in root `vercel.json`)
+   * **Output Directory:** `client/dist` (configured in root `vercel.json`)
+   * **Install Command:** `npm install --prefix client` (configured in root `vercel.json`)
+
+2. **Client Subdirectory (`client`):**
+   * **Root Directory:** `client`
+   * **Framework Preset:** `Vite`
+   * **Build Command:** `npm run build`
+   * **Output Directory:** `dist`
+   * **Install Command:** `npm install`
+
+Both configurations are supported via root `vercel.json` and `client/vercel.json`.
+
+---
+
+## 3. Environment Variables Reference
+
+Configure these in **Vercel Dashboard → Project Settings → Environment Variables**:
+
+| Variable Name | Environment | Description / Source | Client-Safe? |
+|---|---|---|:---:|
+| `VITE_CLERK_PUBLISHABLE_KEY` | Production, Preview, Dev | Clerk Frontend API key (`pk_live_...` or `pk_test_...`) from Clerk Dashboard → API Keys | ✅ Yes |
+| `VITE_SUPABASE_URL` | Production, Preview, Dev | Supabase Project URL (`https://xyz.supabase.co`) from Supabase Dashboard → Settings → API | ✅ Yes |
+| `VITE_SUPABASE_ANON_KEY` | Production, Preview, Dev | Supabase Anon / Public Key from Supabase Dashboard → Settings → API | ✅ Yes |
+| `VITE_API_URL` | Optional | Custom backend API base URL (e.g. `https://api.library.edu`). Leave blank to use relative `/api`. | ✅ Yes |
+
+> [!CAUTION]
+> **Never** expose server secrets (`CLERK_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, or `JWT_SECRET`) in `VITE_*` variables or Vercel frontend settings.
+
+---
+
+## 4. Clerk Production Setup
+
+1. **Configure Production Instance:**
+   * Go to [Clerk Dashboard](https://dashboard.clerk.com) and switch from Development to Production.
+   * Add your production domain under **Configure → Domains** (e.g. `smart-library.vercel.app` or `library.yourcollege.edu`).
+2. **Configure Supabase JWT Template:**
+   * In Clerk Dashboard, navigate to **Configure → JWT Templates**.
+   * Click **New template** → Select **Supabase**.
+   * Ensure the template name is strictly `supabase` (lowercase).
+   * Enter your Supabase JWT Secret (found in Supabase Dashboard → Project Settings → API → JWT Secret).
+3. **Set Redirect URLs:**
+   * Sign-in redirect: `https://your-domain.vercel.app/`
+   * Sign-up redirect: `https://your-domain.vercel.app/`
+
+---
+
+## 5. Supabase Database & Storage Setup
+
+1. **Execute Database Schemas:**
+   Run the following scripts in sequence inside **Supabase Dashboard → SQL Editor**:
+   * `database/supabase_schema.sql` (Core tables: users, books, borrows, reservations, reviews)
+   * `database/new_features_schema.sql` (Activity logs, exam papers, announcements)
+   * `database/fix_rls_policies.sql` (Row Level Security enforcement)
+2. **Instantiate Storage Buckets:**
+   * Run `database/supabase_storage_setup.sql` in the Supabase SQL Editor.
+   * This creates `library` (covers), `exam-papers` (PDFs), and `ebooks` buckets with proper RLS access policies.
+
+---
+
+## 6. SPA Routing & API Preservation
+
+Vercel rewrites in `vercel.json` are configured to prevent routing collisions:
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|uploads/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+* **Direct Page Refreshes:** Visiting deep URLs like `/student/catalog` or `/admin/dashboard` serves `index.html`, allowing the client router to resolve the page seamlessly without 404s.
+* **API Route Isolation:** Requests targeting `/api/*` or `/uploads/*` are never rewritten to `index.html`, ensuring API endpoints return JSON error responses rather than HTML.
+* **Serverless Health Check:** The endpoint `GET /api/health` is served by `api/health.js` and returns HTTP 200 with JSON status.
+
+---
+
+## 7. Storage & Serverless Limitations
+
+When running on Vercel:
+* **Ephemeral Filesystem:** Vercel functions cannot persist files written to disk. All user uploads (book covers, PDF exam papers, ebooks) in cloud mode are streamed directly to **Supabase Storage**.
+* **SQLite Constraint:** SQLite requires local disk access and native C++ compilation; it is intended for local development and offline automated testing. Production persistence requires **Supabase PostgreSQL**.
+* **Cron Workers:** Long-running `node-cron` daemon intervals are inactive in serverless environments. If automated overdue reminder emails are required, deploy the Express server to a continuous host or trigger scheduled webhooks via Vercel Cron.
+
+---
+
+## 8. Verification & Smoke Testing Checklist
+
+After deploying to Vercel:
+
+- [ ] **Direct Navigation:** Open `https://your-app.vercel.app/student/catalog` and hit browser refresh (F5). Confirm the page reloads cleanly without a 404.
+- [ ] **Health Check:** Open `https://your-app.vercel.app/api/health` and verify HTTP 200 with JSON payload `{"status":"healthy",...}`.
+- [ ] **Clerk Authentication:** Test sign-in and sign-up with email verification on your live domain.
+- [ ] **Supabase Connectivity:** Check that the catalog loads real books from the database.
+- [ ] **Role Authorization:** Confirm student accounts cannot access `/admin/*` views or trigger privileged mutations.
+
+---
+
+## 9. Troubleshooting & Rollback
+
+| Issue | Root Cause | Solution |
+|---|---|---|
+| Blank screen on initial load | Missing `VITE_` environment variables | Verify `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_SUPABASE_URL` in Vercel Dashboard → Environment Variables; trigger redeploy. |
+| 404 on page refresh | Missing SPA rewrite rules | Confirm root `vercel.json` and `client/vercel.json` contain the SPA rewrite rule. |
+| Clerk JWT Error during sync | Supabase JWT template not configured | Verify JWT template in Clerk Dashboard is named `supabase` and uses the Supabase JWT secret. |
+| API returns `<!DOCTYPE html>` | API route hijacked by SPA fallback | Ensure SPA rewrite uses `((?!api/|uploads/).*)` to exclude `/api/` from HTML rewrites. |
+| Database query permission denied | Supabase RLS policy rejection | Run `database/fix_rls_policies.sql` in Supabase SQL Editor to refresh RLS permissions. |
+
+To roll back a faulty deployment in Vercel:
+1. Navigate to **Vercel Dashboard → Project → Deployments**.
+2. Find the previous stable deployment.
+3. Click the three dots `...` → **Instant Rollback**.

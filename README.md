@@ -339,15 +339,19 @@ smart-library/
 
 ## 🧪 Automated Testing
 
-Smart Library includes five specialized automated security test suites with 100% test coverage across critical infrastructure:
+Smart Library includes six specialized automated security test suites with comprehensive test coverage across critical infrastructure:
 
 ```bash
-# Run all automated test suites
+# Run all automated test suites from project root
+npm test
+
+# Or run individual security test suites
 node server/test-input-validation.js
 node server/test-deployment-security.js
 node server/test-idor.js
 node server/test-abuse-protection.js
 node server/test-security.js
+node server/test-auth-clerk.js
 ```
 
 | Test Suite | Purpose | Test Cases | Status |
@@ -357,6 +361,7 @@ node server/test-security.js
 | **IDOR & Ownership** | User authorization checks across all mutation and read endpoints | 25 | ✅ Passed |
 | **Abuse Protection** | Sliding-window rate limiters, honeypot crawlers, and sequential scraping detection | 15 | ✅ Passed |
 | **Authentication & Crypto** | Password complexity, bcrypt 12 rounds, token hashing, timing attack resistance | 12 | ✅ Passed |
+| **Clerk Auth & RBAC Security** | Cryptographic session verification, account collision defense, privilege escalation prevention | 13 | ✅ Passed |
 
 ---
 
