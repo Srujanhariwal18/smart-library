@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiGet, apiPost, apiPut, apiDelete } from '../../utils/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Users, Plus, Edit, Trash2, X, ShieldAlert, CheckCircle, UserPlus } from 'lucide-react';
+import { Users, Edit, Trash2, X, ShieldAlert, CheckCircle, UserPlus } from 'lucide-react';
 
 const ROLE_BADGE = {
   admin:     'badge-amber',

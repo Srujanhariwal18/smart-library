@@ -82,7 +82,7 @@ const AdminLogs = () => {
         new Date(log.timestamp).toLocaleString(),
       ]),
       styles: { fontSize: 8 },
-      headStyles: { fillColor: [108, 93, 211] }
+      headStyles: { fillColor: [37, 99, 235] }
     });
 
     doc.save(`library-activity-logs-${new Date().toISOString().split('T')[0]}.pdf`);

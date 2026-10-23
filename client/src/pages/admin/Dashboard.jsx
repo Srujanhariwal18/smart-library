@@ -68,8 +68,8 @@ const AdminDashboard = () => {
       {
         label: 'Borrow Count',
         data: charts.popularBooks.map(b => b.borrow_count),
-        backgroundColor: 'rgba(108, 93, 211, 0.75)',
-        borderColor: 'rgb(108, 93, 211)',
+        backgroundColor: 'rgba(37, 99, 235, 0.75)',
+        borderColor: 'rgb(37, 99, 235)',
         borderWidth: 1,
         borderRadius: 5
       }
@@ -98,12 +98,12 @@ const AdminDashboard = () => {
       {
         data: charts.statusDist.map(s => s.count),
         backgroundColor: [
-          'rgba(108, 93, 211, 0.75)', // primary: borrowed
+          'rgba(37, 99, 235, 0.75)',  // cobalt: borrowed
           'rgba(16, 185, 129, 0.75)', // emerald: returned
           'rgba(225, 29, 72, 0.75)'   // rose: overdue
         ],
         borderColor: [
-          'rgb(108, 93, 211)',
+          'rgb(37, 99, 235)',
           'rgb(16, 185, 129)',
           'rgb(225, 29, 72)'
         ],
@@ -124,7 +124,7 @@ const AdminDashboard = () => {
     scales: {
       y: {
         ticks: { color: 'rgba(30,30,45,0.5)', stepSize: 1 },
-        grid: { color: 'rgba(108,93,211,0.08)' }
+        grid: { color: 'rgba(37,99,235,0.08)' }
       },
       x: {
         ticks: { color: 'rgba(30,30,45,0.5)' },

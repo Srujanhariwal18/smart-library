@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -10,18 +10,26 @@ const Layout = () => {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isAuth = isAuthenticated();
+
+  useEffect(() => {
+    if (!loading && !isAuth && location.pathname === '/') {
+      window.location.replace('/landing.html');
+    }
+  }, [loading, isAuth, location.pathname]);
+
   if (loading) {
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-4" style={{ background: 'var(--bg-base)' }}>
         {/* Logo mark */}
         <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="48" height="48" rx="14" fill="rgba(108,93,211,0.15)" />
-          <rect x="10" y="14" width="18" height="22" rx="3" fill="rgba(108,93,211,0.5)" />
-          <rect x="14" y="12" width="18" height="22" rx="3" fill="rgba(108,93,211,0.7)" />
-          <rect x="18" y="10" width="18" height="22" rx="3" fill="#6C5DD3" />
-          <rect x="22" y="16" width="8" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
-          <rect x="22" y="20" width="10" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
-          <rect x="22" y="24" width="6" height="1.5" rx="1" fill="rgba(255,255,255,0.6)" />
+          <rect width="48" height="48" rx="14" fill="rgba(59,130,246,0.15)" />
+          <rect x="10" y="14" width="18" height="22" rx="3" fill="rgba(59,130,246,0.5)" />
+          <rect x="14" y="12" width="18" height="22" rx="3" fill="rgba(37,99,235,0.7)" />
+          <rect x="18" y="10" width="18" height="22" rx="3" fill="#2563EB" />
+          <rect x="22" y="16" width="8" height="1.5" rx="1" fill="rgba(255,255,255,0.7)" />
+          <rect x="22" y="20" width="10" height="1.5" rx="1" fill="rgba(255,255,255,0.7)" />
+          <rect x="22" y="24" width="6" height="1.5" rx="1" fill="rgba(255,255,255,0.7)" />
         </svg>
         <div className="spinner" />
         <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', letterSpacing: '0.05em', fontWeight: 600 }}>
@@ -43,9 +51,8 @@ const Layout = () => {
     );
   }
 
-  if (!isAuthenticated()) {
+  if (!isAuth) {
     if (location.pathname === '/') {
-      window.location.href = '/landing.html';
       return null;
     }
     return <Navigate to="/login" replace />;

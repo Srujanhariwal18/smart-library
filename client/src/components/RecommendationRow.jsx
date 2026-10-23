@@ -75,7 +75,7 @@ const RecommendationRow = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div style={{
             width: '28px', height: '28px', borderRadius: '8px',
-            background: 'var(--accent-glow)', border: '1px solid rgba(108,93,211,0.25)',
+            background: 'var(--accent-glow)', border: '1px solid rgba(37,99,235,0.25)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <Sparkles size={13} style={{ color: 'var(--accent)' }} />
@@ -148,8 +148,8 @@ const RecommendationRow = () => {
                 }}
                 onMouseEnter={e => {
                   e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(108,93,211,0.15)';
-                  e.currentTarget.style.borderColor = 'rgba(108,93,211,0.3)';
+                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(37,99,235,0.15)';
+                  e.currentTarget.style.borderColor = 'rgba(37,99,235,0.3)';
                 }}
                 onMouseLeave={e => {
                   e.currentTarget.style.transform = 'translateY(0)';

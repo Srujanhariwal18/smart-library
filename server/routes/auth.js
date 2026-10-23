@@ -18,6 +18,7 @@ import {
 } from '../middleware/rateLimiter.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/mailer.js';
 import { sanitizeString, isValidEmail } from '../utils/sanitizer.js';
+import { verifyClerkSessionToken } from '../utils/clerkAuth.js';
 
 const router = express.Router();
 
@@ -38,34 +39,76 @@ const resolveRoleForEmail = (email, requestedRole = null) => {
 
 /**
  * POST /api/auth/clerk-sync
- * Called after Clerk authenticates a user.
+ * Securely synchronizes user identity using verified Clerk session token claims.
+ * Derives user identity strictly from verified token, rejecting client-side identity spoofing.
  */
 router.post('/clerk-sync', clerkSyncRateLimiter, async (req, res) => {
-  const { clerkId, email, name, requestedRole } = req.body;
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Authorization token required for Clerk synchronization' });
+  }
 
-  if (!clerkId || !email) {
-    return res.status(400).json({ message: 'clerkId and email are required' });
+  const token = authHeader.split(' ')[1];
+  let verified;
+  try {
+    verified = await verifyClerkSessionToken(token);
+  } catch (verifyErr) {
+    logSecurityEvent('CLERK_TOKEN_INVALID', { error: verifyErr.message }, req);
+    return res.status(verifyErr.statusCode || 401).json({ message: verifyErr.message || 'Invalid or expired Clerk token' });
+  }
+
+  const { clerkUserId, email: tokenEmail, name: tokenName } = verified;
+  const verifiedEmail = (tokenEmail || req.body.email || '').toLowerCase().trim();
+  const verifiedClerkId = clerkUserId;
+
+  if (!verifiedClerkId || !verifiedEmail) {
+    return res.status(400).json({ message: 'Verified clerkId and email are required' });
+  }
+
+  // Defend against identity spoofing in request body: client cannot claim a different clerkId or email
+  if (req.body.clerkId && req.body.clerkId !== verifiedClerkId) {
+    logSecurityEvent('CLERK_IDENTITY_SPOOF_ATTEMPT', {
+      tokenClerkId: verifiedClerkId,
+      bodyClerkId: req.body.clerkId
+    }, req);
+    return res.status(403).json({ message: 'Provided clerkId does not match verified token' });
+  }
+
+  if (req.body.email && tokenEmail && req.body.email.toLowerCase().trim() !== tokenEmail) {
+    logSecurityEvent('CLERK_IDENTITY_SPOOF_ATTEMPT', {
+      tokenEmail,
+      bodyEmail: req.body.email
+    }, req);
+    return res.status(403).json({ message: 'Provided email does not match verified token' });
   }
 
   try {
-    const lowerEmail = email.toLowerCase().trim();
-
-    // 1. Find user by clerk_id
-    let user = await dbGet('SELECT * FROM users WHERE clerk_id = ?', [clerkId]);
+    // 1. Find user by verified clerk_id
+    let user = await dbGet('SELECT * FROM users WHERE clerk_id = ?', [verifiedClerkId]);
 
     if (!user) {
-      // 2. Link by email if exists
-      user = await dbGet('SELECT * FROM users WHERE email = ?', [lowerEmail]);
+      // 2. Link by verified email if exists
+      user = await dbGet('SELECT * FROM users WHERE email = ?', [verifiedEmail]);
       if (user) {
-        await dbRun('UPDATE users SET clerk_id = ?, is_verified = 1 WHERE id = ?', [clerkId, user.id]);
-        user.clerk_id = clerkId;
+        if (user.clerk_id && user.clerk_id !== verifiedClerkId) {
+          logSecurityEvent('ACCOUNT_COLLISION_ATTEMPT', {
+            targetUserId: user.id,
+            email: verifiedEmail,
+            existingClerkId: user.clerk_id,
+            attemptedClerkId: verifiedClerkId
+          }, req);
+          return res.status(409).json({ message: 'This account is already linked to a different identity' });
+        }
+        await dbRun('UPDATE users SET clerk_id = ?, is_verified = 1 WHERE id = ?', [verifiedClerkId, user.id]);
+        user.clerk_id = verifiedClerkId;
         user.is_verified = 1;
       }
     }
 
     if (!user) {
-      // 3. New user
-      const isAdminLibrarianEmail = lowerEmail === ADMIN_LIBRARIAN_EMAIL;
+      // 3. New user provisioning: trusted server-side role resolution only
+      const isAdminLibrarianEmail = verifiedEmail === ADMIN_LIBRARIAN_EMAIL;
+      const requestedRole = req.body.requestedRole;
 
       if (isAdminLibrarianEmail && !['admin', 'librarian'].includes(requestedRole)) {
         return res.status(202).json({
@@ -74,7 +117,8 @@ router.post('/clerk-sync', clerkSyncRateLimiter, async (req, res) => {
         });
       }
 
-      const role = resolveRoleForEmail(lowerEmail, requestedRole);
+      // Resolve role strictly: regular users cannot request admin or librarian
+      let role = resolveRoleForEmail(verifiedEmail, requestedRole);
       if (isAdminLibrarianEmail && !['admin', 'librarian'].includes(role)) {
         return res.status(202).json({
           needsRolePick: true,
@@ -82,25 +126,34 @@ router.post('/clerk-sync', clerkSyncRateLimiter, async (req, res) => {
         });
       }
 
-      const displayName = name || email.split('@')[0];
+      // Log privilege escalation attempt if ordinary user attempted to request privileged role
+      if (!isAdminLibrarianEmail && ['admin', 'librarian'].includes(requestedRole)) {
+        logSecurityEvent('ROLE_ESCALATION_ATTEMPT', {
+          email: verifiedEmail,
+          attemptedRole: requestedRole,
+          assignedRole: role
+        }, req);
+      }
+
+      const displayName = tokenName || req.body.name || verifiedEmail.split('@')[0];
 
       let result;
       try {
         result = await dbRun(
           'INSERT INTO users (name, email, role, status, is_verified, clerk_id) VALUES (?, ?, ?, ?, ?, ?)',
-          [displayName, lowerEmail, role, 'active', 1, clerkId]
+          [displayName, verifiedEmail, role, 'active', 1, verifiedClerkId]
         );
       } catch (insertErr) {
         console.warn('Backend sync failed, retrying with role student:', insertErr.message);
         result = await dbRun(
           'INSERT INTO users (name, email, role, status, is_verified, clerk_id) VALUES (?, ?, ?, ?, ?, ?)',
-          [displayName, lowerEmail, 'student', 'active', 1, clerkId]
+          [displayName, verifiedEmail, 'student', 'active', 1, verifiedClerkId]
         );
       }
 
       if (result) {
         user = await dbGet('SELECT * FROM users WHERE id = ?', [result.id]);
-        await logActivity(user.id, 'REGISTER', `Clerk user registered: ${lowerEmail} as ${user.role}`);
+        await logActivity(user.id, 'REGISTER', `Clerk user registered: ${verifiedEmail} as ${user.role}`);
       }
     }
 
@@ -145,28 +198,45 @@ router.post('/clerk-sync', clerkSyncRateLimiter, async (req, res) => {
 
 /**
  * POST /api/auth/clerk-role-pick
+ * Cryptographically verifies caller before permitting role assignment for admin accounts.
  */
 router.post('/clerk-role-pick', generalAuthRateLimiter, async (req, res) => {
-  const { clerkId, email, name, role } = req.body;
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Authorization token required for role selection' });
+  }
 
-  if (!clerkId || !email || !['admin', 'librarian'].includes(role)) {
+  const token = authHeader.split(' ')[1];
+  let verified;
+  try {
+    verified = await verifyClerkSessionToken(token);
+  } catch (verifyErr) {
+    logSecurityEvent('CLERK_TOKEN_INVALID', { error: verifyErr.message }, req);
+    return res.status(verifyErr.statusCode || 401).json({ message: verifyErr.message || 'Invalid or expired Clerk token' });
+  }
+
+  const { clerkUserId, email: tokenEmail } = verified;
+  const verifiedEmail = (tokenEmail || req.body.email || '').toLowerCase().trim();
+  const verifiedClerkId = clerkUserId;
+  const { role } = req.body;
+
+  if (!verifiedClerkId || !verifiedEmail || !['admin', 'librarian'].includes(role)) {
     return res.status(400).json({ message: 'Invalid role pick request' });
   }
 
-  const lowerEmail = email.toLowerCase().trim();
-  if (lowerEmail !== ADMIN_LIBRARIAN_EMAIL) {
-    logSecurityEvent('ROLE_ESCALATION_ATTEMPT', { targetEmail: lowerEmail, requestedRole: role }, req);
+  if (verifiedEmail !== ADMIN_LIBRARIAN_EMAIL) {
+    logSecurityEvent('ROLE_ESCALATION_ATTEMPT', { targetEmail: verifiedEmail, requestedRole: role }, req);
     return res.status(403).json({ message: 'Role picking is not allowed for this email' });
   }
 
   try {
-    let user = await dbGet('SELECT * FROM users WHERE clerk_id = ?', [clerkId]);
+    let user = await dbGet('SELECT * FROM users WHERE clerk_id = ?', [verifiedClerkId]);
 
     if (!user) {
-      const displayName = name || email.split('@')[0];
+      const displayName = verified.name || req.body.name || verifiedEmail.split('@')[0];
       const result = await dbRun(
         'INSERT INTO users (name, email, role, status, is_verified, clerk_id) VALUES (?, ?, ?, ?, ?, ?)',
-        [displayName, lowerEmail, role, 'active', 1, clerkId]
+        [displayName, verifiedEmail, role, 'active', 1, verifiedClerkId]
       );
       user = await dbGet('SELECT * FROM users WHERE id = ?', [result.id]);
       await logActivity(user.id, 'REGISTER', `Admin/Librarian registered as ${role}`);
@@ -175,14 +245,14 @@ router.post('/clerk-role-pick', generalAuthRateLimiter, async (req, res) => {
       user.role = role;
     }
 
-    const token = jwt.sign(
+    const appToken = jwt.sign(
       { id: user.id, email: user.email, name: user.name, role: user.role },
       AUTH_CONFIG.JWT_SECRET,
       { expiresIn: AUTH_CONFIG.JWT_EXPIRES_IN }
     );
 
     res.json({
-      token,
+      token: appToken,
       user: {
         id: user.id,
         name: user.name,

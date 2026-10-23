@@ -5,8 +5,18 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import {
   Heart, Download, Star, Calendar, MessageSquare,
-  MapPin, BookOpen, Layers, User, Award, ArrowLeft
+  MapPin, Layers, User, ArrowLeft
 } from 'lucide-react';
+
+const MetaRow = ({ label, value, icon: Icon, valueStyle = {} }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+    <span style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>{label}</span>
+    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.3rem', ...valueStyle }}>
+      {Icon && <Icon size={13} />}
+      {value}
+    </span>
+  </div>
+);
 
 const BookDetail = () => {
   const { id } = useParams();
@@ -157,16 +167,6 @@ const BookDetail = () => {
 
   const isAvailable = book.available_copies > 0;
   const coverUrl = getCoverUrl(book.cover_image);
-
-  const MetaRow = ({ label, value, icon: Icon, valueStyle = {} }) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-      <span style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>{label}</span>
-      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.3rem', ...valueStyle }}>
-        {Icon && <Icon size={13} />}
-        {value}
-      </span>
-    </div>
-  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: '860px', margin: '0 auto' }}>

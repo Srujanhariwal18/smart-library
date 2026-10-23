@@ -46,7 +46,7 @@ const LibraryCard = () => {
 
   if (!user) return null;
 
-  const joinYear = new Date(user.created_at || Date.now()).getFullYear();
+  const joinYear = user.created_at ? new Date(user.created_at).getFullYear() : 2026;
   const expiryYear = joinYear + 4;
 
   const ROLE_GRADIENTS = {

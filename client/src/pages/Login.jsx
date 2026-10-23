@@ -3,15 +3,15 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { apiPost } from '../utils/api.js';
-import { Mail, Lock, LogIn, AlertCircle, Shield, GraduationCap, User, Info, RefreshCw, LogOut } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle, Shield, GraduationCap, User, RefreshCw, LogOut } from 'lucide-react';
 import { SignIn } from '@clerk/clerk-react';
 
 const LogoMark = ({ size = 40 }) => (
   <svg width={size} height={size} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width={40} height={40} rx="11" fill="rgba(108,93,211,0.15)" />
-    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(108,93,211,0.35)" />
-    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(108,93,211,0.6)"  />
-    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#6C5DD3" />
+    <rect width={40} height={40} rx="11" fill="rgba(37,99,235,0.15)" />
+    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(37,99,235,0.35)" />
+    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(37,99,235,0.6)"  />
+    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#2563EB" />
     <rect x="18" y="12" width="6"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="15.5" width="7" height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="19" width="4"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
@@ -63,35 +63,7 @@ const Login = () => {
     setPassword(rolePass);
   };
 
-  const roleHints = [
-    {
-      icon: Shield,
-      label: 'Admin / Librarian',
-      email: 'srujanhariwal464@gmail.com',
-      note: "You'll pick your role after sign-in",
-      accentColor: 'var(--warning)',
-      accentBg: 'var(--warning-bg)',
-      accentBorder: 'var(--warning-border)',
-    },
-    {
-      icon: GraduationCap,
-      label: 'Teacher',
-      email: 'srujanhariwal18@gmail.com',
-      note: 'Automatically assigned Teacher role',
-      accentColor: 'var(--violet)',
-      accentBg: 'var(--violet-bg)',
-      accentBorder: 'var(--violet-border)',
-    },
-    {
-      icon: User,
-      label: 'Student',
-      email: 'Any other Gmail',
-      note: 'Open registration for all students',
-      accentColor: 'var(--accent)',
-      accentBg: 'var(--accent-glow)',
-      accentBorder: 'var(--border-md)',
-    },
-  ];
+
 
   return (
     <div style={{
@@ -193,7 +165,7 @@ const Login = () => {
                     socialButtonsPlacement: 'top',
                   },
                   variables: {
-                    colorPrimary: '#6C5DD3',
+                    colorPrimary: '#2563EB',
                     colorBackground: '#FFFFFF',
                     colorText: '#1E1E2D',
                     colorInputBackground: '#FFFFFF',

@@ -7,23 +7,28 @@ on:
     branches: [main, dev]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js (LTS 22)
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: 'npm'
 
       - name: Install Frontend Client Dependencies
         working-directory: client
-        run: npm install
+        run: npm ci || npm install
 
-      - name: Build Frontend Client
+      - name: Lint Frontend Code
+        working-directory: client
+        run: npm run lint
+
+      - name: Build Frontend Client Bundle
         working-directory: client
         run: npm run build
         env:
@@ -33,4 +38,12 @@ jobs:
 
       - name: Install Backend Server Dependencies
         working-directory: server
-        run: npm install
+        run: npm ci || npm install
+
+      - name: Initialize Test Database
+        working-directory: server
+        run: npm run db:setup
+
+      - name: Run Backend Security & Integrity Test Suites
+        working-directory: server
+        run: npm test

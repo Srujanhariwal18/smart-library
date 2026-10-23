@@ -97,7 +97,7 @@ const RolePickerModal = () => {
                     textAlign: 'left',
                     padding: '1.125rem',
                     borderRadius: '12px',
-                    background: isSelected ? r.accentBg : 'rgba(108,93,211,0.02)',
+                    background: isSelected ? r.accentBg : 'var(--bg-subtle)',
                     border: `1px solid ${isSelected ? r.accentBorder : 'var(--border-md)'}`,
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -112,7 +112,7 @@ const RolePickerModal = () => {
                   }}
                   onMouseLeave={e => {
                     if (!isSelected) {
-                      e.currentTarget.style.background = 'rgba(108,93,211,0.02)';
+                      e.currentTarget.style.background = 'var(--bg-subtle)';
                       e.currentTarget.style.borderColor = 'var(--border-md)';
                     }
                   }}

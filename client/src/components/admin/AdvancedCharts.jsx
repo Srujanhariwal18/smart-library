@@ -20,12 +20,12 @@ const MonthlyBorrowTrend = ({ data }) => {
       {
         label: 'Borrows',
         data: data.map(d => d.count),
-        borderColor: '#6C5DD3',
-        backgroundColor: 'rgba(108, 93, 211, 0.05)',
+        borderColor: '#2563EB',
+        backgroundColor: 'rgba(37, 99, 235, 0.06)',
         fill: true,
         tension: 0.4,
         borderWidth: 2,
-        pointBackgroundColor: '#6C5DD3',
+        pointBackgroundColor: '#2563EB',
         pointRadius: 4,
         pointHoverRadius: 6,
       }
@@ -43,7 +43,7 @@ const MonthlyBorrowTrend = ({ data }) => {
       y: {
         beginAtZero: true,
         ticks: { color: 'rgba(30, 30, 45, 0.5)', stepSize: 1 },
-        grid: { color: 'rgba(108, 93, 211, 0.08)' }
+        grid: { color: 'rgba(37, 99, 235, 0.08)' }
       },
       x: {
         ticks: { color: 'rgba(30, 30, 45, 0.5)' },
@@ -76,10 +76,10 @@ const MonthlyBorrowTrend = ({ data }) => {
 // ─── Top 10 Borrowed Books (Horizontal Bar) ─────────────────────────────────
 const TopBorrowedBooks = ({ data }) => {
   const colors = [
-    'rgba(108, 93, 211, 0.65)', 'rgba(124, 58, 237, 0.65)', 'rgba(236, 72, 153, 0.65)',
-    'rgba(239, 68, 68, 0.65)',  'rgba(249, 115, 22, 0.65)', 'rgba(217, 119, 6, 0.65)',
-    'rgba(16, 185, 129, 0.65)', 'rgba(20, 184, 166, 0.65)', 'rgba(59, 130, 246, 0.65)',
-    'rgba(14, 165, 233, 0.65)'
+    'rgba(37, 99, 235, 0.75)',  'rgba(99, 102, 241, 0.75)', 'rgba(59, 130, 246, 0.75)',
+    'rgba(14, 165, 233, 0.75)', 'rgba(20, 184, 166, 0.75)', 'rgba(16, 185, 129, 0.75)',
+    'rgba(245, 158, 11, 0.75)', 'rgba(249, 115, 22, 0.75)', 'rgba(239, 68, 68, 0.75)',
+    'rgba(79, 70, 229, 0.75)'
   ];
 
   const top10 = data.slice(0, 10);
@@ -105,7 +105,7 @@ const TopBorrowedBooks = ({ data }) => {
       x: {
         beginAtZero: true,
         ticks: { color: 'rgba(30, 30, 45, 0.5)', stepSize: 1 },
-        grid: { color: 'rgba(108, 93, 211, 0.08)' }
+        grid: { color: 'rgba(37, 99, 235, 0.08)' }
       },
       y: {
         ticks: { color: 'rgba(30, 30, 45, 0.5)', font: { size: 10 } },
@@ -149,13 +149,13 @@ const PeakHourHeatmap = ({ data }) => {
   const maxCount = Math.max(1, ...data.map(d => d.count));
 
   const getColor = (count) => {
-    if (!count) return 'rgba(108, 93, 211, 0.02)';
+    if (!count) return 'rgba(37, 99, 235, 0.02)';
     const intensity = count / maxCount;
-    if (intensity < 0.2) return 'rgba(108, 93, 211, 0.15)';
-    if (intensity < 0.4) return 'rgba(108, 93, 211, 0.35)';
-    if (intensity < 0.6) return 'rgba(108, 93, 211, 0.55)';
-    if (intensity < 0.8) return 'rgba(108, 93, 211, 0.75)';
-    return 'rgba(108, 93, 211, 0.95)';
+    if (intensity < 0.2) return 'rgba(37, 99, 235, 0.15)';
+    if (intensity < 0.4) return 'rgba(37, 99, 235, 0.35)';
+    if (intensity < 0.6) return 'rgba(37, 99, 235, 0.55)';
+    if (intensity < 0.8) return 'rgba(37, 99, 235, 0.75)';
+    return 'rgba(37, 99, 235, 0.95)';
   };
 
   return (
@@ -208,7 +208,7 @@ const PeakHourHeatmap = ({ data }) => {
             {/* Legend */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '12px', justifyContent: 'flex-end' }}>
               <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>Less</span>
-              {['rgba(108, 93, 211, 0.02)', 'rgba(108, 93, 211, 0.15)', 'rgba(108, 93, 211, 0.35)', 'rgba(108, 93, 211, 0.55)', 'rgba(108, 93, 211, 0.75)', 'rgba(108, 93, 211, 0.95)'].map(bg => (
+              {['rgba(37, 99, 235, 0.02)', 'rgba(37, 99, 235, 0.15)', 'rgba(37, 99, 235, 0.35)', 'rgba(37, 99, 235, 0.55)', 'rgba(37, 99, 235, 0.75)', 'rgba(37, 99, 235, 0.95)'].map(bg => (
                 <div key={bg} style={{ width: '12px', height: '12px', borderRadius: '2px', background: bg, border: '1px solid var(--border)' }} />
               ))}
               <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>More</span>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiGet, apiPost, getCoverUrl } from '../../utils/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Calendar, Trash2, BookOpen } from 'lucide-react';
+import { Calendar, Trash2 } from 'lucide-react';
 
 const ResvStatusBadge = ({ status }) => {
   const map = {

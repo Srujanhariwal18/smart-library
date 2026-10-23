@@ -24,6 +24,15 @@ export const ClerkAuthProvider = ({ children }) => {
     setLoading(true);
   }, []);
 
+  const applySession = useCallback((tok, usr) => {
+    setToken(tok);
+    setUser(usr);
+    setCurrentUser(usr);
+    setTokenResolver(() => tok);
+    localStorage.setItem('lib_token', tok);
+    localStorage.setItem('lib_user', JSON.stringify(usr));
+  }, []);
+
   useEffect(() => {
     if (!isAuthLoaded || !isUserLoaded) { setLoading(true); return; }
 
@@ -64,12 +73,19 @@ export const ClerkAuthProvider = ({ children }) => {
             }
           } catch (tokenErr) {
             console.error('Clerk getToken Error:', tokenErr.message);
-            throw new Error('Failed to fetch authentication token from Clerk. Please ensure the "supabase" JWT template is configured.');
+            throw new Error('Failed to fetch authentication token from Clerk. Please ensure the "supabase" JWT template is configured.', { cause: tokenErr });
           }
         }
 
+        let clerkSessionToken = null;
+        try {
+          clerkSessionToken = await getToken();
+        } catch (tokenErr) {
+          console.warn('Could not retrieve Clerk session token:', tokenErr.message);
+        }
+
         const clerkRole = clerkUser.publicMetadata?.role || clerkUser.unsafeMetadata?.role || null;
-        const result = await apiClerkSync(clerkUser.id, email, name, clerkRole, supabaseToken);
+        const result = await apiClerkSync(clerkUser.id, email, name, clerkRole, supabaseToken, clerkSessionToken);
 
         if (cancelled) return;
 
@@ -93,16 +109,7 @@ export const ClerkAuthProvider = ({ children }) => {
 
     sync();
     return () => { cancelled = true; };
-  }, [isAuthLoaded, isUserLoaded, isSignedIn, clerkUser?.id, syncTrigger, getToken]);
-
-  const applySession = (tok, usr) => {
-    setToken(tok);
-    setUser(usr);
-    setCurrentUser(usr);
-    setTokenResolver(() => tok);
-    localStorage.setItem('lib_token', tok);
-    localStorage.setItem('lib_user', JSON.stringify(usr));
-  };
+  }, [isAuthLoaded, isUserLoaded, isSignedIn, clerkUser?.id, syncTrigger, getToken, applySession]);
 
   const confirmRolePick = useCallback(async (chosenRole) => {
     if (!pendingClerkData) return;
@@ -111,12 +118,19 @@ export const ClerkAuthProvider = ({ children }) => {
       if (import.meta.env.VITE_SUPABASE_URL) {
         supabaseToken = await getToken({ template: 'supabase' });
       }
+      let clerkSessionToken = null;
+      try {
+        clerkSessionToken = await getToken();
+      } catch (tokenErr) {
+        console.warn('Could not retrieve Clerk session token for role pick:', tokenErr.message);
+      }
       const result = await apiRolePick(
         pendingClerkData.clerkId,
         pendingClerkData.email,
         pendingClerkData.name,
         chosenRole,
-        supabaseToken
+        supabaseToken,
+        clerkSessionToken
       );
       applySession(result.token, result.user);
     } catch (err) {

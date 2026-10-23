@@ -19,7 +19,7 @@ const ClerkSecuritySection = React.lazy(async () => {
     const handleOpenClerkProfile = () => { if (clerk) clerk.openUserProfile(); };
     return (
       <div className="card" style={{ padding: '1.25rem', position: 'relative', overflow: 'hidden', borderColor: 'var(--border)' }}>
-        <div style={{ position: 'absolute', right: 0, bottom: 0, width: '120px', height: '120px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(108,93,211,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', right: 0, bottom: 0, width: '120px', height: '120px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(37,99,235,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <Sparkles size={15} style={{ color: 'var(--accent)' }} /> Account Security
         </h3>
@@ -140,7 +140,7 @@ const Profile = () => {
           {/* Meta rows */}
           <div style={{ width: '100%', borderTop: '1px solid var(--border)', marginTop: '1rem', paddingTop: '0.875rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
             {[
-              { icon: Calendar, label: 'Registered', value: new Date(user.created_at || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) },
+              { icon: Calendar, label: 'Registered', value: user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Active Account' },
               { icon: Shield, label: 'Status', value: user.status || 'Active', valueColor: 'var(--success)' },
               { icon: Lock, label: 'Auth', value: isClerk ? 'Clerk SSO' : 'Local', valueColor: 'var(--accent)' },
             ].map(({ icon: Icon, label, value, valueColor }) => (

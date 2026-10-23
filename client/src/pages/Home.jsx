@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { apiGet, apiPost, getCoverUrl } from '../utils/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { Search, Filter, BookOpen, Layers, User, ChevronLeft, ChevronRight, Star, X, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Layers, User, ChevronLeft, ChevronRight, Star, X, SlidersHorizontal } from 'lucide-react';
 import RecommendationRow from '../components/RecommendationRow.jsx';
 import GenrePopularityRing from '../components/GenrePopularityRing.jsx';
 
@@ -199,7 +199,7 @@ const Home = () => {
           <User size={14} style={{ color: 'var(--text-muted)' }} />
           <select value={authorVal} onChange={e => updateFilters('author', e.target.value)} style={selectStyle}>
             <option value="">All Authors</option>
-            {categories.map(c => null) /* keep same structure */ && authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
         </div>
 

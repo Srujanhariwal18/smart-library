@@ -57,7 +57,9 @@ const BarcodeScannerModal = ({ onScan, onClose }) => {
     return () => {
       cancelled = true;
       if (readerRef.current) {
-        try { readerRef.current.reset(); } catch (_) {}
+        try { readerRef.current.reset(); } catch (_) {
+          // ignore reader reset error during unmount
+        }
       }
     };
   }, []);

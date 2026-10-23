@@ -294,7 +294,7 @@ const Navbar = ({ onToggleMobileMenu }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                background: 'rgba(108,93,211,0.03)',
+                background: 'var(--bg-subtle)',
                 flexShrink: 0,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

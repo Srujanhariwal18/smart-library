@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiGet, apiPost, getCoverUrl } from '../../utils/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { History, Calendar, RefreshCw, AlertCircle, BookOpen, RotateCcw } from 'lucide-react';
+import { History, RefreshCw, AlertCircle, BookOpen, RotateCcw } from 'lucide-react';
 
 const StatusBadge = ({ status }) => {
   const configs = {

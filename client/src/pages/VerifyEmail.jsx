@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
 import { apiPost } from '../utils/api.js';
 import { MailCheck, Mail, ArrowRight, AlertCircle, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 const LogoMark = ({ size = 40 }) => (
   <svg width={size} height={size} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width={40} height={40} rx="11" fill="rgba(108,93,211,0.15)" />
-    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(108,93,211,0.35)" />
-    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(108,93,211,0.6)"  />
-    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#6C5DD3" />
+    <rect width={40} height={40} rx="11" fill="rgba(37,99,235,0.15)" />
+    <rect x="8"  y="11" width="14" height="18" rx="3" fill="rgba(37,99,235,0.35)" />
+    <rect x="11" y="9"  width="14" height="18" rx="3" fill="rgba(37,99,235,0.6)"  />
+    <rect x="14" y="7"  width="14" height="18" rx="3" fill="#2563EB" />
     <rect x="18" y="12" width="6"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="15.5" width="7" height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
     <rect x="18" y="19" width="4"  height="1.5" rx="0.75" fill="rgba(255,255,255,0.7)" />
@@ -28,15 +28,8 @@ const VerifyEmail = () => {
   const [error, setError] = useState(null);
   
   const { addToast } = useToast();
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (token) {
-      handleAutoVerify();
-    }
-  }, [token]);
-
-  const handleAutoVerify = async () => {
+  const handleAutoVerify = useCallback(async () => {
     setVerifying(true);
     setError(null);
     try {
@@ -48,7 +41,13 @@ const VerifyEmail = () => {
     } finally {
       setVerifying(false);
     }
-  };
+  }, [token, email, addToast]);
+
+  useEffect(() => {
+    if (token) {
+      handleAutoVerify();
+    }
+  }, [token, handleAutoVerify]);
 
   const handleResend = async (e) => {
     if (e) e.preventDefault();

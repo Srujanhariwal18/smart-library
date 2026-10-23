@@ -5,7 +5,6 @@ const BASE_URL = '/api';
 // When Clerk is enabled, we use our own Express API (which talks to SQLite).
 // When neither Clerk nor Supabase is configured, we also use Express API (mock mode).
 // Only use the Supabase client layer when Supabase URL is set but Clerk is NOT set.
-const isClerkEnabled = !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const isSupabaseEnabled = !!import.meta.env.VITE_SUPABASE_URL;
 
 
@@ -1255,7 +1254,7 @@ export const apiPost = async (endpoint, body) => {
 
     // ── NEW FEATURE: Announcements ────────────────────────────────────────────
     if (endpoint === '/announcements') {
-      const { message, target_role, expires_at, created_by } = body;
+      const { message, target_role, expires_at } = body;
       const numericUserId = typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null;
       let newAnn = {
         id: Date.now(),
@@ -1754,11 +1753,15 @@ const resolveRoleForEmail = (email, requestedRole = null) => {
   return ['student', 'teacher'].includes(requestedRole) ? requestedRole : 'student';
 };
 
-export const apiClerkSync = async (clerkId, email, name, requestedRole = null, supabaseAccessToken = null) => {
+export const apiClerkSync = async (clerkId, email, name, requestedRole = null, supabaseAccessToken = null, clerkSessionToken = null) => {
   if (!isSupabaseEnabled) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (clerkSessionToken) {
+      headers['Authorization'] = `Bearer ${clerkSessionToken}`;
+    }
     const res = await fetch(`${BASE_URL}/auth/clerk-sync`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ clerkId, email, name, requestedRole }),
     });
     const data = await res.json();
@@ -1919,11 +1922,15 @@ export const apiClerkSync = async (clerkId, email, name, requestedRole = null, s
   }
 };
 
-export const apiRolePick = async (clerkId, email, name, role, supabaseAccessToken = null) => {
+export const apiRolePick = async (clerkId, email, name, role, supabaseAccessToken = null, clerkSessionToken = null) => {
   if (!isSupabaseEnabled) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (clerkSessionToken) {
+      headers['Authorization'] = `Bearer ${clerkSessionToken}`;
+    }
     const res = await fetch(`${BASE_URL}/auth/clerk-role-pick`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ clerkId, email, name, role }),
     });
     const data = await res.json();
@@ -1939,7 +1946,7 @@ export const apiRolePick = async (clerkId, email, name, role, supabaseAccessToke
 
     const client = await supabaseClient(supabaseAccessToken);
 
-    let { data: user, error: fetchErr } = await client
+    let { data: user } = await client
       .from('users')
       .select('*')
       .eq('clerk_id', clerkId)

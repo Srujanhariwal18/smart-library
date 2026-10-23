@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { apiGet, apiDelete, apiUpload, apiPost, getCoverUrl } from '../../utils/api.js';
+import { apiGet, apiDelete, apiUpload, getCoverUrl } from '../../utils/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import {
-  FolderOpen, Plus, Edit3, Trash2, FileText, UploadCloud,
-  X, Check, ChevronLeft, ChevronRight, BookOpen, Search, ScanLine, Sparkles
+  FolderOpen, Plus, Edit3, Trash2, FileText,
+  X, ChevronLeft, ChevronRight, BookOpen, Search, ScanLine, Sparkles
 } from 'lucide-react';
 import BarcodeScannerModal from '../../components/BarcodeScannerModal.jsx';
 

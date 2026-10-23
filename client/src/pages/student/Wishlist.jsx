@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiGet, apiPost, getCoverUrl } from '../../utils/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Heart, Trash2, BookOpen, ArrowRight } from 'lucide-react';
+import { Heart, Trash2, ArrowRight } from 'lucide-react';
 
 const StudentWishlist = () => {
   const [wishlist, setWishlist] = useState([]);
