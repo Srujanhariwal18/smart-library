@@ -68,12 +68,15 @@ export const ClerkAuthProvider = ({ children }) => {
         if (import.meta.env.VITE_SUPABASE_URL) {
           try {
             supabaseToken = await getToken({ template: 'supabase' });
-            if (!supabaseToken) {
-              throw new Error('Failed to get Supabase token from Clerk. Check JWT template name is exactly: supabase');
-            }
           } catch (tokenErr) {
-            console.error('Clerk getToken Error:', tokenErr.message);
-            throw new Error('Failed to fetch authentication token from Clerk. Please ensure the "supabase" JWT template is configured.', { cause: tokenErr });
+            console.warn('[Auth] Clerk template "supabase" not found, checking native token:', tokenErr.message);
+          }
+          if (!supabaseToken) {
+            try {
+              supabaseToken = await getToken();
+            } catch (nativeErr) {
+              console.warn('[Auth] Native Clerk session token retrieval error:', nativeErr.message);
+            }
           }
         }
 
@@ -116,7 +119,12 @@ export const ClerkAuthProvider = ({ children }) => {
     try {
       let supabaseToken = null;
       if (import.meta.env.VITE_SUPABASE_URL) {
-        supabaseToken = await getToken({ template: 'supabase' });
+        try {
+          supabaseToken = await getToken({ template: 'supabase' });
+        } catch {
+          supabaseToken = await getToken();
+        }
+        if (!supabaseToken) supabaseToken = await getToken();
       }
       let clerkSessionToken = null;
       try {
@@ -147,7 +155,12 @@ export const ClerkAuthProvider = ({ children }) => {
       setLoading(true);
       let supabaseToken = null;
       if (import.meta.env.VITE_SUPABASE_URL) {
-        supabaseToken = await getToken({ template: 'supabase' });
+        try {
+          supabaseToken = await getToken({ template: 'supabase' });
+        } catch {
+          supabaseToken = await getToken();
+        }
+        if (!supabaseToken) supabaseToken = await getToken();
       }
       await apiSwitchRole(newRole, supabaseToken);
       

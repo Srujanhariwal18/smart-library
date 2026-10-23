@@ -77,11 +77,16 @@ Configure these in **Vercel Dashboard → Project Settings → Environment Varia
 1. **Configure Production Instance:**
    * Go to [Clerk Dashboard](https://dashboard.clerk.com) and switch from Development to Production.
    * Add your production domain under **Configure → Domains** (e.g. `smart-library.vercel.app` or `library.yourcollege.edu`).
-2. **Configure Supabase JWT Template:**
-   * In Clerk Dashboard, navigate to **Configure → JWT Templates**.
-   * Click **New template** → Select **Supabase**.
-   * Ensure the template name is strictly `supabase` (lowercase).
-   * Enter your Supabase JWT Secret (found in Supabase Dashboard → Project Settings → API → JWT Secret).
+2. **Supabase Authentication Integration (Two Methods Supported):**
+   * **Method A: Native Third-Party Auth (Recommended):**
+     * In Supabase Dashboard → **Authentication → Sign In / Up → Third-Party Auth**, enable **Clerk**.
+     * Paste your Clerk Frontend API URL and authorized domain.
+     * With native third-party auth, Clerk's standard session token authorizes Supabase RLS directly without requiring a custom template or shared secret.
+   * **Method B: Legacy JWT Template (Supported for Backward Compatibility):**
+     * In Clerk Dashboard → **Configure → JWT Templates** → **New template** → Select **Supabase**.
+     * Name the template strictly `supabase` (lowercase).
+     * Enter your Supabase JWT Secret (found in Supabase Dashboard → Settings → API → JWT Secret).
+   * *Note:* The application automatically attempts the `supabase` template first and falls back to the native Clerk session token.
 3. **Set Redirect URLs:**
    * Sign-in redirect: `https://your-domain.vercel.app/`
    * Sign-up redirect: `https://your-domain.vercel.app/`
@@ -101,23 +106,28 @@ Configure these in **Vercel Dashboard → Project Settings → Environment Varia
 
 ---
 
-## 6. SPA Routing & API Preservation
+## 6. Full Backend Deployment & API Routing
 
-Vercel rewrites in `vercel.json` are configured to prevent routing collisions:
+The application deploys the **complete Express backend** across all routes via Vercel Serverless Functions:
 
-```json
-{
-  "rewrites": [
-    {
-      "source": "/((?!api/|uploads/).*)",
-      "destination": "/index.html"
-    }
-  ]
-}
-```
-
-* **Direct Page Refreshes:** Visiting deep URLs like `/student/catalog` or `/admin/dashboard` serves `index.html`, allowing the client router to resolve the page seamlessly without 404s.
-* **API Route Isolation:** Requests targeting `/api/*` or `/uploads/*` are never rewritten to `index.html`, ensuring API endpoints return JSON error responses rather than HTML.
+* **Entry Points:**
+  - `api/health.js` — Dedicated health check probe executing `dbGet('SELECT 1 as alive')`.
+  - `api/index.js` — Root `/api` Express endpoint handler.
+  - `api/[...path].js` — Catch-all router mapping all `/api/*` subroutes to the Express application.
+* **All Express Modules Deployed & Reachable:**
+  - `/api/auth/*` (Login, Register, Clerk-Sync, Role-Pick, Switch-Role, Profile)
+  - `/api/books/*` (Catalog, Search, CRUD, Covers)
+  - `/api/borrows/*` (Borrowing, Returns, Renewals, Issue Desk)
+  - `/api/reservations/*` (Waitlists, Queue management)
+  - `/api/reviews/*` (Ratings, Book comments)
+  - `/api/notifications/*` (User alerts, Read states)
+  - `/api/admin/*` (Analytics, User administration, Audit logs, Reports)
+  - `/api/exam-papers/*` (Digital archive, Paper uploads)
+  - `/api/announcements/*` (Broadcasts, Banner updates)
+* **Serverless Storage Adapter:**
+  - SQLite is automatically copied to `/tmp/database.sqlite` on serverless execution to prevent `SQLITE_READONLY` errors on AWS Lambda.
+* **Dedicated Host Option:**
+  - If hosting Express on Render, Railway, or Fly.io, set `VITE_API_URL` to your external API URL (e.g. `https://api.library.edu`). The client automatically routes all API requests to the external host while respecting CORS.
 * **Serverless Health Check:** The endpoint `GET /api/health` is served by `api/health.js` and returns HTTP 200 with JSON status.
 
 ---

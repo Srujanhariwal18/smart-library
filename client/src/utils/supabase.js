@@ -12,11 +12,20 @@ if (!supabaseUrl || !supabaseAnonKey) {
  */
 export const getFreshToken = async () => {
   if (typeof window !== 'undefined' && window.Clerk?.session) {
+    // 1. Try legacy Clerk JWT template ('supabase')
     try {
       const token = await window.Clerk.session.getToken({ template: 'supabase' });
       if (token) return token;
     } catch (err) {
-      console.warn('[Supabase Client] Clerk session getToken error:', err?.message || err);
+      console.warn('[Supabase Client] Clerk template "supabase" getToken error:', err?.message || err);
+    }
+
+    // 2. Fall back to official native Clerk session token (Supabase 3rd-party auth integration)
+    try {
+      const nativeToken = await window.Clerk.session.getToken();
+      if (nativeToken) return nativeToken;
+    } catch (err) {
+      console.warn('[Supabase Client] Clerk native session getToken error:', err?.message || err);
     }
   }
 

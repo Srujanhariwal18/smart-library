@@ -1,12 +1,29 @@
 import sqlite3 from 'sqlite3';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // DB file is located in the database/ directory
-const DB_PATH = path.resolve(__dirname, '../../database/database.sqlite');
+let DB_PATH = path.resolve(__dirname, '../../database/database.sqlite');
+
+// On serverless platforms (e.g., Vercel Lambda), the code directory is read-only.
+// If running on Vercel, copy SQLite file to writable /tmp directory if not already present.
+if (process.env.VERCEL) {
+  try {
+    const tmpDbPath = path.join('/tmp', 'database.sqlite');
+    if (!fs.existsSync(tmpDbPath)) {
+      if (fs.existsSync(DB_PATH)) {
+        fs.copyFileSync(DB_PATH, tmpDbPath);
+      }
+    }
+    DB_PATH = tmpDbPath;
+  } catch (copyErr) {
+    console.warn('[DB] Serverless /tmp SQLite initialization warning:', copyErr.message);
+  }
+}
 
 const db = new sqlite3.Database(DB_PATH, (err) => {
   if (err) {

@@ -89,6 +89,8 @@ app.use(helmet({
 // 3. CORS Hardening with Explicit Origin Matching
 const allowedOrigins = [
   process.env.CLIENT_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : null,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
   'http://localhost:5173',
   'http://localhost:3000',
   'http://127.0.0.1:5173',
@@ -99,6 +101,10 @@ app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser requests or matching origins
     if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    // Allow Vercel preview deployments if running in Vercel environment
+    if (process.env.VERCEL && /\.vercel\.app$/.test(new URL(origin).hostname)) {
       return callback(null, true);
     }
     if (!isProduction) {
