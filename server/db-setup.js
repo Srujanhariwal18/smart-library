@@ -65,6 +65,10 @@ async function initializeDatabase() {
   }
 }
 
+const run = (sql, ...params) => new Promise((resolve, reject) => {
+  db.run(sql, params, err => err ? reject(err) : resolve());
+});
+
 async function seedData() {
   console.log('Seeding initial data...');
 
@@ -74,16 +78,17 @@ async function seedData() {
     const studentPasswordHash = await bcrypt.hash('studentpassword', 12);
     const teacherPasswordHash = await bcrypt.hash('teacherpassword', 12);
 
-    const insertUser = db.prepare(`
+    await run('BEGIN');
+    const insertUser = `
       INSERT OR IGNORE INTO users (name, email, password_hash, role, status, is_verified)
       VALUES (?, ?, ?, ?, ?, ?)
-    `);
+    `;
 
-    insertUser.run('System Admin', 'admin@library.com', adminPasswordHash, 'admin', 'active', 1);
-    insertUser.run('Jane Doe (Librarian)', 'librarian@library.com', librarianPasswordHash, 'librarian', 'active', 1);
-    insertUser.run('John Smith (Student)', 'student@library.com', studentPasswordHash, 'student', 'active', 1);
-    insertUser.run('Jane Smith (Teacher)', 'teacher@library.com', teacherPasswordHash, 'teacher', 'active', 1);
-    insertUser.finalize();
+    await run(insertUser, 'System Admin', 'admin@library.com', adminPasswordHash, 'admin', 'active', 1);
+    await run(insertUser, 'Jane Doe (Librarian)', 'librarian@library.com', librarianPasswordHash, 'librarian', 'active', 1);
+    await run(insertUser, 'John Smith (Student)', 'student@library.com', studentPasswordHash, 'student', 'active', 1);
+    await run(insertUser, 'Jane Smith (Teacher)', 'teacher@library.com', teacherPasswordHash, 'teacher', 'active', 1);
+
     console.log('Seeded users.');
 
     const categories = [
@@ -93,13 +98,13 @@ async function seedData() {
       { name: 'Business & Economics', description: 'Finance, economics, marketing, and management.' }
     ];
 
-    const insertCategory = db.prepare(`
+    const insertCategory = `
       INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)
-    `);
+    `;
     for (const cat of categories) {
-      insertCategory.run(cat.name, cat.description);
+      await run(insertCategory, cat.name, cat.description);
     }
-    insertCategory.finalize();
+
     console.log('Seeded categories.');
 
     const authors = [
@@ -110,13 +115,13 @@ async function seedData() {
       { name: 'J.K. Rowling', biography: 'British author, best known for the Harry Potter fantasy series.' }
     ];
 
-    const insertAuthor = db.prepare(`
+    const insertAuthor = `
       INSERT OR IGNORE INTO authors (name, biography) VALUES (?, ?)
-    `);
+    `;
     for (const auth of authors) {
-      insertAuthor.run(auth.name, auth.biography);
+      await run(insertAuthor, auth.name, auth.biography);
     }
-    insertAuthor.finalize();
+
     console.log('Seeded authors.');
 
     const books = [
@@ -182,12 +187,12 @@ async function seedData() {
       }
     ];
 
-    const insertBook = db.prepare(`
+    const insertBook = `
       INSERT OR IGNORE INTO books (title, isbn, category_id, author_id, publication_year, description, cover_image, total_copies, available_copies, location)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    `;
     for (const bk of books) {
-      insertBook.run(
+      await run(insertBook,
         bk.title,
         bk.isbn,
         bk.category_id,
@@ -200,11 +205,14 @@ async function seedData() {
         bk.location
       );
     }
-    insertBook.finalize();
+
     console.log('Seeded books.');
 
+    await run('COMMIT');
     console.log('Seeding completed successfully!');
   } catch (err) {
+    process.exitCode = 1;
+    // Closing SQLite also rolls back any uncommitted seed transaction.
     console.error('Error seeding database:', err.message);
   } finally {
     db.close();

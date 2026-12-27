@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>A high-performance, security-hardened College Library Management System.</strong><br/>
-  Engineered with React 18, Node.js/Express, SQLite, with dual-mode cloud scalability for Clerk SSO & Supabase PostgreSQL.
+  Engineered with React 19, Node.js/Express, SQLite, with dual-mode cloud scalability for Clerk SSO & Supabase PostgreSQL.
 </p>
 
 <br/>
 
-[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5.0.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.19.2-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -23,9 +23,9 @@
 
 [![Security Status](https://img.shields.io/badge/Security-Zero--Trust_Hardened-22c55e?style=flat-square&logo=shieldsdotio&logoColor=white)](SECURITY.md)
 [![Rate Limiting](https://img.shields.io/badge/Rate_Limiting-17_Sliding_Limiters-f59e0b?style=flat-square)](server/middleware/rateLimiter.js)
-[![IDOR Defense](https://img.shields.io/badge/IDOR-100%25_Ownership_Guarded-blue?style=flat-square)](server/test-idor.js)
-[![Input Sanitization](https://img.shields.io/badge/Sanitization-XSS_&_SQLi_Immune-8b5cf6?style=flat-square)](server/utils/sanitizer.js)
-[![Tests Passing](https://img.shields.io/badge/Tests-5_Suites_Passing-success?style=flat-square)](server/)
+[![IDOR Defense](https://img.shields.io/badge/IDOR-Ownership_Checks-blue?style=flat-square)](server/test-idor.js)
+[![Input Sanitization](https://img.shields.io/badge/Sanitization-Input_Checks-8b5cf6?style=flat-square)](server/utils/sanitizer.js)
+[![CI](https://github.com/Srujanhariwal18/smart-library/actions/workflows/ci.yml/badge.svg)](https://github.com/Srujanhariwal18/smart-library/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 <br/>
@@ -48,7 +48,7 @@ Smart Library operates on an **adaptive dual-mode architecture**. The applicatio
 
 ```
                           ┌────────────────────────┐
-                          │   React 18 Frontend    │
+                          │   React 19 Frontend    │
                           │ (Vite + Glassmorphism) │
                           └───────────┬────────────┘
                                       │
@@ -301,7 +301,7 @@ For local testing, pre-seeded accounts are readily available:
 
 ```
 smart-library/
-├── client/                               # ⚛️ React 18 SPA Frontend
+├── client/                               # ⚛️ React 19 SPA Frontend
 │   ├── public/                           #    Static assets & branding
 │   └── src/
 │       ├── components/                   #    Navbar, Sidebar, Modals, Scanner, QR Pass

@@ -889,9 +889,8 @@ export const apiPost = async (endpoint, body) => {
         status: 'borrowed',
         fine_amount: 0,
         renewal_count: 0
-      });
+      }).throwOnError();
 
-      await supabase.from('books').update({ available_copies: book.available_copies - 1 }).eq('id', bookId);
 
       await supabase.from('notifications').insert({
         user_id: user.id,
@@ -928,7 +927,7 @@ export const apiPost = async (endpoint, body) => {
       await supabase.from('borrows').update({
         due_date: newDueDate.toISOString(),
         renewal_count: borrow.renewal_count + 1
-      }).eq('id', borrowId);
+      }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
       await supabase.from('notifications').insert({
         user_id: borrow.user_id,
@@ -971,7 +970,7 @@ export const apiPost = async (endpoint, body) => {
         status: 'pending_borrow',
         fine_amount: 0,
         renewal_count: 0
-      });
+      }).throwOnError();
 
       try {
         await supabase.from('notifications').insert({
@@ -1001,7 +1000,7 @@ export const apiPost = async (endpoint, body) => {
         throw new Error('Renewal limit of 2 reached.');
       }
 
-      await supabase.from('borrows').update({ status: 'pending_renewal' }).eq('id', borrowId);
+      await supabase.from('borrows').update({ status: 'pending_renewal' }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
       await supabase.from('notifications').insert({
         user_id: currentUser.id,
@@ -1023,7 +1022,7 @@ export const apiPost = async (endpoint, body) => {
       const { data: borrow } = await supabase.from('borrows').select('*, books(title)').eq('id', borrowId).single();
       if (!borrow) throw new Error('Active borrow record not found');
 
-      await supabase.from('borrows').update({ status: 'pending_return' }).eq('id', borrowId);
+      await supabase.from('borrows').update({ status: 'pending_return' }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
       await supabase.from('notifications').insert({
         user_id: currentUser.id,
@@ -1054,9 +1053,8 @@ export const apiPost = async (endpoint, body) => {
           status: 'borrowed',
           borrow_date: new Date().toISOString(),
           due_date: dueDate.toISOString()
-        }).eq('id', borrowId);
+        }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
-        await supabase.from('books').update({ available_copies: borrow.books.available_copies - 1 }).eq('id', borrow.book_id);
 
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
@@ -1086,9 +1084,8 @@ export const apiPost = async (endpoint, body) => {
           status: 'returned',
           return_date: now.toISOString(),
           fine_amount: fineAmount
-        }).eq('id', borrowId);
+        }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
-        await supabase.from('books').update({ available_copies: borrow.books.available_copies + 1 }).eq('id', borrow.book_id);
 
         // Run automated reservation waitlist fulfillment for this book!
         await checkAndFulfillNextReservation(borrow.book_id, borrow.books?.title);
@@ -1115,7 +1112,7 @@ export const apiPost = async (endpoint, body) => {
           status: 'borrowed',
           due_date: newDueDate.toISOString(),
           renewal_count: borrow.renewal_count + 1
-        }).eq('id', borrowId);
+        }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
@@ -1139,7 +1136,7 @@ export const apiPost = async (endpoint, body) => {
       if (!borrow) throw new Error('Request record not found');
 
       if (borrow.status === 'pending_borrow') {
-        await supabase.from('borrows').update({ status: 'rejected' }).eq('id', borrowId);
+        await supabase.from('borrows').update({ status: 'rejected' }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
           message: `Your request to borrow "${borrow.books.title}" has been rejected.`
@@ -1157,7 +1154,7 @@ export const apiPost = async (endpoint, body) => {
         const dueDate = new Date(borrow.due_date);
         const targetStatus = now > dueDate ? 'overdue' : 'borrowed';
 
-        await supabase.from('borrows').update({ status: targetStatus }).eq('id', borrowId);
+        await supabase.from('borrows').update({ status: targetStatus }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
           message: `Your request for "${borrow.books.title}" has been rejected.`
@@ -1189,9 +1186,8 @@ export const apiPost = async (endpoint, body) => {
         return_date: now.toISOString(),
         status: 'returned',
         fine_amount: fineAmount
-      }).eq('id', borrowId);
+      }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
-      await supabase.from('books').update({ available_copies: borrow.books.available_copies + 1 }).eq('id', borrow.book_id);
 
       // Run automated reservation waitlist fulfillment for this book!
       await checkAndFulfillNextReservation(borrow.book_id, borrow.books?.title);
@@ -1324,7 +1320,7 @@ export const apiPut = async (endpoint, body) => {
         email,
         role,
         status
-      }).eq('id', userId);
+      }).eq('id', userId).select('id').single().throwOnError();
 
       await supabase.from('user_activity_logs').insert({
         user_id: currentUser.id,
@@ -1352,7 +1348,7 @@ export const apiPut = async (endpoint, body) => {
       await supabase.from('users').update({
         name: updateName,
         role: targetRole
-      }).eq('id', currentUser.id);
+      }).eq('id', currentUser.id).select('id').single().throwOnError();
 
       currentUser.name = updateName;
       currentUser.role = targetRole;
@@ -1707,24 +1703,13 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
       }
 
       const numericUserId = await getNumericUserId(currentUser);
-      let paperId = Date.now();
+      if (!fileUrl) throw new Error('A PDF file is required');
 
-      try {
-        const { data: paper, error: paperErr } = await supabase.from('exam_papers').insert({
-          title: fields.title,
-          subject: fields.subject,
-          branch: fields.branch,
-          year: parseInt(fields.year) || new Date().getFullYear(),
-          file_url: fileUrl,
-          uploaded_by: numericUserId
-        }).select().single();
-        if (!paperErr && paper) {
-          paperId = paper.id;
-        }
-      } catch (err) {
-        console.warn('Exam paper DB insert warning:', err?.message);
-      }
-
+      const { data: paper } = await supabase.from('exam_papers').insert({
+        title: fields.title, subject: fields.subject, branch: fields.branch,
+        year: parseInt(fields.year) || new Date().getFullYear(),
+        file_url: fileUrl, uploaded_by: numericUserId
+      }).select('id').single().throwOnError();
       try {
         await supabase.from('user_activity_logs').insert({
           user_id: numericUserId,
@@ -1733,7 +1718,7 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         });
       } catch { /* ignore log error */ }
 
-      return { id: paperId, message: 'Exam paper uploaded successfully' };
+      return { id: paper.id, message: 'Exam paper uploaded successfully' };
     }
 
     throw new Error(`Endpoint UPLOAD ${endpoint} not simulated in Supabase layer.`);
@@ -1830,73 +1815,11 @@ export const apiClerkSync = async (clerkId, email, name, requestedRole = null, s
 
       const displayName = name || email.split('@')[0];
 
-      // FIX 2.4 - Use upsert instead of insert to avoid duplicate user conflicts
-      let upsertData = null;
-      let upsertErr = null;
-      try {
-        const { data, error } = await client
-          .from('users')
-          .upsert({
-            clerk_id: clerkId,
-            email: lowerEmail,
-            name: displayName,
-            role: role,
-            status: 'active'
-          }, { onConflict: 'clerk_id' })
-          .select()
-          .single();
-        upsertData = data;
-        upsertErr = error;
-      } catch (err) {
-        upsertErr = err;
-      }
-
-      if (upsertErr) {
-        console.warn('First upsert failed, retrying with default role "student":', upsertErr.message);
-        try {
-          const { data: fallbackUser, error: fallbackErr } = await client
-            .from('users')
-            .upsert({
-              clerk_id: clerkId,
-              email: lowerEmail,
-              name: displayName,
-              role: 'student',
-              status: 'active'
-            }, { onConflict: 'clerk_id' })
-            .select()
-            .single();
-
-          if (fallbackErr) {
-            console.error('Supabase user upsert retry failed:', fallbackErr.message);
-            user = {
-              id: 0,
-              clerk_id: clerkId,
-              email: lowerEmail,
-              name: displayName,
-              role: 'student',
-              status: 'active',
-              is_temp: true
-            };
-          } else {
-            user = fallbackUser;
-          }
-        } catch (retryCatchErr) {
-          console.error('Supabase user upsert retry catch failed:', retryCatchErr.message);
-          user = {
-            id: 0,
-            clerk_id: clerkId,
-            email: lowerEmail,
-            name: displayName,
-            role: 'student',
-            status: 'active',
-            is_temp: true
-          };
-        }
-      } else {
-        user = upsertData;
-      }
+      const { data } = await client.from('users').upsert({
+        clerk_id: clerkId, email: lowerEmail, name: displayName, role, status: 'active'
+      }, { onConflict: 'clerk_id' }).select().single().throwOnError();
+      user = data;
     }
-
     if (user && user.status === 'suspended') {
       throw new Error('Your account is suspended. Contact administration.');
     }
