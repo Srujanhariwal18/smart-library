@@ -99,7 +99,7 @@ Configure these in **Vercel Dashboard → Project Settings → Environment Varia
    Run the following scripts in sequence inside **Supabase Dashboard → SQL Editor**:
    * `database/supabase_schema.sql` (Core tables: users, books, borrows, reservations, reviews)
    * `database/new_features_schema.sql` (Activity logs, exam papers, announcements)
-   * `database/fix_rls_policies.sql` (profile permissions and transactional loan inventory). Apply this migration during a maintenance window with the matching frontend release, including for existing installations. The base schema drops tables and is for fresh installations only.
+   * `database/fix_rls_policies.sql` (profile permissions, circulation requests, transactional inventory, and database-generated activity logs). Apply this migration during a maintenance window with the matching frontend release, including for existing installations. The base schema drops tables and is for fresh installations only.
 
    Configure Clerk to include the verified primary email in the signed `email` claim and the Clerk user ID in `sub`. For the designated admin/librarian switch account only, issue a signed boolean `library_admin` claim from administrator-managed metadata. Keep this claim outside user-editable metadata. The Supabase JWT database role remains `authenticated`.
 2. **Instantiate Storage Buckets:**
