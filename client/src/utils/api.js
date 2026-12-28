@@ -10,7 +10,6 @@ const BASE_URL = rawApiUrl
 // Only use the Supabase client layer when Supabase URL is set but Clerk is NOT set.
 const isSupabaseEnabled = !!import.meta.env.VITE_SUPABASE_URL;
 
-
 let tokenResolver = () => localStorage.getItem('lib_token');
 let currentUser = null;
 let localAnnouncements = [
@@ -22,8 +21,6 @@ let localAnnouncements = [
     created_at: new Date().toISOString()
   }
 ];
-
-let localReservations = [];
 
 const getNumericUserId = async (usr) => {
   if (!usr) return null;
@@ -44,54 +41,11 @@ const getNumericUserId = async (usr) => {
   return null;
 };
 
-const checkAndFulfillNextReservation = async (bookId, bookTitle) => {
-  try {
-    let nextRes = null;
-    try {
-      const { data, error } = await supabase
-        .from('reservations')
-        .select('*')
-        .eq('book_id', bookId)
-        .eq('status', 'pending')
-        .order('waitlist_position', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      if (!error && data) nextRes = data;
-    } catch { /* ignore DB error */ }
-
-    if (!nextRes) {
-      nextRes = localReservations.find(r => r.book_id === bookId && r.status === 'pending');
-    }
-
-    if (nextRes) {
-      // 1. Mark status = 'fulfilled'
-      try {
-        await supabase.from('reservations').update({ status: 'fulfilled' }).eq('id', nextRes.id);
-      } catch { /* ignore */ }
-
-      const targetInLocal = localReservations.find(r => r.id === nextRes.id || r.id.toString() === nextRes.id?.toString());
-      if (targetInLocal) targetInLocal.status = 'fulfilled';
-
-      // 2. Shift remaining queue for this book
-      const remainingLocal = localReservations.filter(r => r.book_id === bookId && r.status === 'pending');
-      remainingLocal.sort((a, b) => new Date(a.reservation_date) - new Date(b.reservation_date));
-      remainingLocal.forEach((r, idx) => { r.waitlist_position = idx + 1; });
-
-      // 3. Send notification to the user whose reservation was fulfilled
-      try {
-        const notifyUserId = typeof nextRes.user_id === 'number' && nextRes.user_id > 0 ? nextRes.user_id : null;
-        await supabase.from('notifications').insert({
-          user_id: notifyUserId,
-          message: `🎉 Great news! The reserved book "${bookTitle || 'your title'}" is now available! Your reservation has been fulfilled.`
-        });
-      } catch { /* ignore notification error */ }
-
-      return nextRes;
-    }
-  } catch (err) {
-    console.warn('Auto-fulfillment check error:', err?.message);
-  }
-  return null;
+const requestCirculation = async (operation, targetId) => {
+  const { data } = await supabase.rpc('request_circulation', {
+    operation, target_id: Number(targetId)
+  }).throwOnError();
+  return data;
 };
 
 export const setTokenResolver = (resolver) => {
@@ -293,43 +247,13 @@ export const apiGet = async (endpoint) => {
     }
 
     if (endpoint === '/reservations') {
-      if (!currentUser) return [];
-      const userRole = (currentUser.role || '').toLowerCase();
-      const isStudentOrTeacher = userRole === 'student' || userRole === 'teacher';
-
-      try {
-        let query = supabase.from('reservations').select(`
-          *,
-          books (title, cover_image),
-          users (name, email)
-        `);
-        if (isStudentOrTeacher) {
-          const numericId = await getNumericUserId(currentUser);
-          if (numericId) query = query.eq('user_id', numericId);
-        }
-        const { data: reservations, error: resErr } = await query.order('reservation_date', { ascending: false });
-        if (!resErr && reservations && reservations.length > 0) {
-          return reservations.map(r => ({
-            ...r,
-            title: r.books?.title || r.title || 'Book Title',
-            cover_image: r.books?.cover_image || r.cover_image || null,
-            user_name: r.users?.name || r.user_name || 'User',
-            user_email: r.users?.email || r.user_email || ''
-          }));
-        }
-      } catch (err) {
-        console.warn('Reservations fetch DB error:', err?.message);
-      }
-
-      // Local store fallback
-      if (isStudentOrTeacher) {
-        const userEmail = (currentUser.email || '').toLowerCase();
-        return localReservations.filter(r => 
-          r.user_id === currentUser.id || 
-          (r.user_email && r.user_email.toLowerCase() === userEmail)
-        );
-      }
-      return localReservations;
+      const { data } = await supabase.from('reservations')
+        .select('*, books(title, cover_image), users(name, email)')
+        .order('reservation_date', { ascending: false }).throwOnError();
+      return data.map(r => ({
+        ...r, title: r.books?.title, cover_image: r.books?.cover_image,
+        user_name: r.users?.name, user_email: r.users?.email
+      }));
     }
 
     if (endpoint === '/borrows/history') {
@@ -715,159 +639,32 @@ export const apiPost = async (endpoint, body) => {
       const bookId = parseInt(parts[2]);
       const { rating, comment } = body;
 
-      const { data: book } = await supabase.from('books').select('title').eq('id', bookId).single();
       const { data: existingReview } = await supabase.from('reviews').select('id').eq('user_id', currentUser.id).eq('book_id', bookId).maybeSingle();
 
       if (existingReview) {
         await supabase.from('reviews').update({ rating, comment, created_at: new Date().toISOString() }).eq('id', existingReview.id);
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'UPDATE_REVIEW',
-          details: `Updated review for "${book.title}" (Rating: ${rating})`
-        });
         return { message: 'Review updated successfully' };
       } else {
         await supabase.from('reviews').insert({ user_id: currentUser.id, book_id: bookId, rating, comment });
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'ADD_REVIEW',
-          details: `Reviewed book "${book.title}" (Rating: ${rating})`
-        });
         return { message: 'Review added successfully' };
       }
     }
 
     if (endpoint === '/wishlist/toggle') {
       const { bookId } = body;
-      const { data: book } = await supabase.from('books').select('title').eq('id', bookId).single();
       const { data: existing } = await supabase.from('wishlists').select('id').eq('user_id', currentUser.id).eq('book_id', bookId).maybeSingle();
 
       if (existing) {
         await supabase.from('wishlists').delete().eq('id', existing.id);
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'REMOVE_WISHLIST',
-          details: `Removed "${book.title}" from wishlist`
-        });
         return { message: 'Removed from wishlist', inWishlist: false };
       } else {
         await supabase.from('wishlists').insert({ user_id: currentUser.id, book_id: bookId });
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'ADD_WISHLIST',
-          details: `Added "${book.title}" to wishlist`
-        });
         return { message: 'Added to wishlist', inWishlist: true };
       }
     }
 
-    if (endpoint === '/reservations/reserve') {
-      const { bookId } = body;
-      let bookTitle = 'Selected Book';
-      let coverImage = null;
-
-      try {
-        const { data: book } = await supabase.from('books').select('title, cover_image, available_copies').eq('id', bookId).single();
-        if (book) {
-          bookTitle = book.title;
-          coverImage = book.cover_image;
-          if (book.available_copies > 0) {
-            throw new Error('Book is currently available for borrowing, no reservation needed.');
-          }
-        }
-      } catch (err) {
-        if (err.message && err.message.includes('available for borrowing')) throw err;
-      }
-
-      const numericUserId = await getNumericUserId(currentUser);
-      const userEmail = (currentUser?.email || '').toLowerCase();
-
-      const isAlreadyReserved = localReservations.some(r => 
-        r.book_id === bookId && 
-        r.status === 'pending' && 
-        (r.user_id === currentUser?.id || r.user_id === numericUserId || (r.user_email && r.user_email.toLowerCase() === userEmail))
-      );
-      if (isAlreadyReserved) {
-        throw new Error('You already have a pending reservation for this book.');
-      }
-
-      const pendingForBook = localReservations.filter(r => r.book_id === bookId && r.status === 'pending');
-      const waitlist_position = pendingForBook.length + 1;
-
-      const newRes = {
-        id: Date.now(),
-        user_id: numericUserId || currentUser?.id,
-        user_name: currentUser?.name || (currentUser?.email ? currentUser.email.split('@')[0] : 'User'),
-        user_email: currentUser?.email || '',
-        book_id: bookId,
-        title: bookTitle,
-        cover_image: coverImage,
-        status: 'pending',
-        waitlist_position,
-        reservation_date: new Date().toISOString()
-      };
-
-      try {
-        const { data: inserted, error: insertErr } = await supabase.from('reservations').insert({
-          user_id: numericUserId,
-          book_id: bookId,
-          status: 'pending',
-          waitlist_position
-        }).select().single();
-        if (!insertErr && inserted) {
-          newRes.id = inserted.id;
-        }
-      } catch (err) {
-        console.warn('Reservations DB insert warning:', err?.message);
-      }
-
-      localReservations.unshift(newRes);
-
-      try {
-        await supabase.from('notifications').insert({
-          user_id: numericUserId,
-          message: `You have successfully reserved "${bookTitle}". Your waitlist position is #${waitlist_position}.`
-        });
-      } catch { /* ignore notification error */ }
-
-      try {
-        await supabase.from('user_activity_logs').insert({
-          user_id: numericUserId,
-          action: 'RESERVE_BOOK',
-          details: `Reserved book "${bookTitle}" at queue position #${waitlist_position}`
-        });
-      } catch { /* ignore log error */ }
-
-      return { message: `Book reserved successfully! You are #${waitlist_position} in line.`, waitlist_position };
-    }
-
-    if (endpoint.startsWith('/reservations/cancel/')) {
-      const parts = endpoint.split('/');
-      const reservationIdStr = parts[3];
-      const reservationId = parseInt(reservationIdStr, 10);
-
-      let targetBookId = null;
-      const target = localReservations.find(r => r.id === reservationId || r.id.toString() === reservationIdStr);
-      if (target) {
-        target.status = 'cancelled';
-        target.waitlist_position = 0;
-        targetBookId = target.book_id;
-      }
-
-      try {
-        await supabase.from('reservations').update({ status: 'cancelled', waitlist_position: 0 }).eq('id', reservationId);
-      } catch (err) {
-        console.warn('Reservations DB cancel warning:', err?.message);
-      }
-
-      if (targetBookId) {
-        const remaining = localReservations.filter(r => r.book_id === targetBookId && r.status === 'pending');
-        remaining.sort((a, b) => new Date(a.reservation_date) - new Date(b.reservation_date));
-        remaining.forEach((r, idx) => { r.waitlist_position = idx + 1; });
-      }
-
-      return { message: 'Reservation cancelled successfully' };
-    }
+    if (endpoint === '/reservations/reserve') return requestCirculation('reserve', body.bookId);
+    if (endpoint.startsWith('/reservations/cancel/')) return requestCirculation('cancel', endpoint.split('/')[3]);
 
     if (endpoint === '/borrows/issue') {
       const { email, bookId } = body;
@@ -891,16 +688,9 @@ export const apiPost = async (endpoint, body) => {
         renewal_count: 0
       }).throwOnError();
 
-
       await supabase.from('notifications').insert({
         user_id: user.id,
         message: `Book "${book.title}" has been issued to you. Please return it by ${dueDate.toLocaleDateString()}.`
-      });
-
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'ISSUE_BOOK',
-        details: `Issued book "${book.title}" (ID: ${bookId}) to user (ID: ${user.id})`
       });
 
       return { message: 'Book issued successfully' };
@@ -934,109 +724,12 @@ export const apiPost = async (endpoint, body) => {
         message: `Your borrow for "${borrow.books?.title}" has been renewed. New due date: ${newDueDate.toLocaleDateString()}.`
       });
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'RENEW_BOOK',
-        details: `Renewed book "${borrow.books?.title}" (Borrow ID: ${borrowId})`
-      });
-
       return { message: 'Book renewed successfully', newDueDate: newDueDate.toISOString() };
     }
 
-    if (endpoint === '/borrows/request-borrow') {
-      const { bookId } = body;
-      const { data: book } = await supabase.from('books').select('*').eq('id', bookId).single();
-      if (!book) throw new Error('Book not found');
-      if (book.available_copies <= 0) throw new Error('No available copies of this book');
-
-      const numericUserId = await getNumericUserId(currentUser);
-
-      // Check existing active or pending
-      if (numericUserId) {
-        const { data: existing } = await supabase.from('borrows')
-          .select('*')
-          .eq('user_id', numericUserId)
-          .eq('book_id', bookId)
-          .in('status', ['pending_borrow', 'borrowed', 'overdue', 'pending_return', 'pending_renewal'])
-          .maybeSingle();
-
-        if (existing) throw new Error('You already have an active checkout or pending request for this book.');
-      }
-
-      await supabase.from('borrows').insert({
-        user_id: numericUserId,
-        book_id: bookId,
-        due_date: new Date().toISOString(), // placeholder
-        status: 'pending_borrow',
-        fine_amount: 0,
-        renewal_count: 0
-      }).throwOnError();
-
-      try {
-        await supabase.from('notifications').insert({
-          user_id: numericUserId,
-          message: `Your request to borrow "${book.title}" has been submitted for librarian approval.`
-        });
-      } catch { /* ignore notification error */ }
-
-      try {
-        await supabase.from('user_activity_logs').insert({
-          user_id: numericUserId,
-          action: 'REQUEST_BORROW',
-          details: `Requested to borrow book "${book.title}" (ID: ${bookId})`
-        });
-      } catch { /* ignore log error */ }
-
-      return { message: 'Borrow request submitted successfully' };
-    }
-
-    if (endpoint.startsWith('/borrows/request-renewal/')) {
-      const parts = endpoint.split('/');
-      const borrowId = parseInt(parts[3]);
-      const { data: borrow } = await supabase.from('borrows').select('*, books(title)').eq('id', borrowId).single();
-      if (!borrow) throw new Error('Active borrow record not found');
-
-      if (borrow.renewal_count >= 2) {
-        throw new Error('Renewal limit of 2 reached.');
-      }
-
-      await supabase.from('borrows').update({ status: 'pending_renewal' }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
-
-      await supabase.from('notifications').insert({
-        user_id: currentUser.id,
-        message: `Your renewal request for "${borrow.books?.title}" has been submitted for librarian approval.`
-      });
-
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'REQUEST_RENEWAL',
-        details: `Requested renewal for book "${borrow.books?.title}" (Borrow ID: ${borrowId})`
-      });
-
-      return { message: 'Renewal request submitted successfully' };
-    }
-
-    if (endpoint.startsWith('/borrows/request-return/')) {
-      const parts = endpoint.split('/');
-      const borrowId = parseInt(parts[3]);
-      const { data: borrow } = await supabase.from('borrows').select('*, books(title)').eq('id', borrowId).single();
-      if (!borrow) throw new Error('Active borrow record not found');
-
-      await supabase.from('borrows').update({ status: 'pending_return' }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
-
-      await supabase.from('notifications').insert({
-        user_id: currentUser.id,
-        message: `Your return request for "${borrow.books?.title}" has been submitted for librarian verification.`
-      });
-
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'REQUEST_RETURN',
-        details: `Requested return for book "${borrow.books?.title}" (Borrow ID: ${borrowId})`
-      });
-
-      return { message: 'Return request submitted successfully' };
-    }
+    if (endpoint === '/borrows/request-borrow') return requestCirculation('borrow', body.bookId);
+    if (endpoint.startsWith('/borrows/request-return/')) return requestCirculation('return', endpoint.split('/')[3]);
+    if (endpoint.startsWith('/borrows/request-renewal/')) return requestCirculation('renewal', endpoint.split('/')[3]);
 
     if (endpoint.startsWith('/borrows/approve/')) {
       const parts = endpoint.split('/');
@@ -1055,16 +748,9 @@ export const apiPost = async (endpoint, body) => {
           due_date: dueDate.toISOString()
         }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
-
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
           message: `Your request to borrow "${borrow.books.title}" has been approved! Due date: ${dueDate.toLocaleDateString()}.`
-        });
-
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'APPROVE_BORROW',
-          details: `Approved borrow request for "${borrow.books.title}" (User ID: ${borrow.user_id})`
         });
 
         return { message: 'Borrow request approved successfully' };
@@ -1086,19 +772,9 @@ export const apiPost = async (endpoint, body) => {
           fine_amount: fineAmount
         }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
-
-        // Run automated reservation waitlist fulfillment for this book!
-        await checkAndFulfillNextReservation(borrow.book_id, borrow.books?.title);
-
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
           message: `Your return for "${borrow.books.title}" has been approved. Overdue fine: $${fineAmount.toFixed(2)}`
-        });
-
-        await supabase.from('user_activity_logs').insert({
-          user_id: typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null,
-          action: 'APPROVE_RETURN',
-          details: `Approved return for "${borrow.books.title}". Fine: $${fineAmount}`
         });
 
         return { message: 'Return request approved successfully', fineAmount };
@@ -1119,12 +795,6 @@ export const apiPost = async (endpoint, body) => {
           message: `Your renewal request for "${borrow.books.title}" has been approved! New due date: ${newDueDate.toLocaleDateString()}.`
         });
 
-        await supabase.from('user_activity_logs').insert({
-          user_id: typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null,
-          action: 'APPROVE_RENEWAL',
-          details: `Approved renewal for "${borrow.books.title}"`
-        });
-
         return { message: 'Renewal request approved successfully', newDueDate: newDueDate.toISOString() };
       }
     }
@@ -1141,11 +811,6 @@ export const apiPost = async (endpoint, body) => {
           user_id: borrow.user_id,
           message: `Your request to borrow "${borrow.books.title}" has been rejected.`
         });
-        await supabase.from('user_activity_logs').insert({
-          user_id: typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null,
-          action: 'REJECT_BORROW',
-          details: `Rejected borrow request for "${borrow.books.title}" (User ID: ${borrow.user_id})`
-        });
         return { message: 'Borrow request rejected successfully' };
       }
 
@@ -1158,11 +823,6 @@ export const apiPost = async (endpoint, body) => {
         await supabase.from('notifications').insert({
           user_id: borrow.user_id,
           message: `Your request for "${borrow.books.title}" has been rejected.`
-        });
-        await supabase.from('user_activity_logs').insert({
-          user_id: typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null,
-          action: 'REJECT_REQUEST',
-          details: `Rejected request for "${borrow.books.title}" (User ID: ${borrow.user_id})`
         });
         return { message: 'Request rejected successfully' };
       }
@@ -1188,19 +848,9 @@ export const apiPost = async (endpoint, body) => {
         fine_amount: fineAmount
       }).eq('id', borrowId).eq('status', borrow.status).select('id').single().throwOnError();
 
-
-      // Run automated reservation waitlist fulfillment for this book!
-      await checkAndFulfillNextReservation(borrow.book_id, borrow.books?.title);
-
       await supabase.from('notifications').insert({
         user_id: borrow.user_id,
         message: `Book "${borrow.books.title}" returned successfully. ${fineAmount > 0 ? `Fine issued: $${fineAmount.toFixed(2)}` : 'No fines.'}`
-      });
-
-      await supabase.from('user_activity_logs').insert({
-        user_id: typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null,
-        action: 'RETURN_BOOK',
-        details: `Returned book "${borrow.books.title}". Fine: $${fineAmount}`
       });
 
       return { message: 'Book returned successfully', fineAmount };
@@ -1218,11 +868,6 @@ export const apiPost = async (endpoint, body) => {
         status: 'active'
       }).select().single();
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'CREATE_USER',
-        details: `Created user: ${name} (${email}) as ${role}`
-      });
       return newUser;
     }
 
@@ -1232,22 +877,12 @@ export const apiPost = async (endpoint, body) => {
       if (existing) throw new Error('Category already exists');
 
       const { data: category } = await supabase.from('categories').insert({ name, description }).select().single();
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'ADD_CATEGORY',
-        details: `Created category: ${name}`
-      });
       return category;
     }
 
     if (endpoint === '/books/authors') {
       const { name, biography } = body;
       const { data: author } = await supabase.from('authors').insert({ name, biography }).select().single();
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'ADD_AUTHOR',
-        details: `Created author: ${name}`
-      });
       return author;
     }
 
@@ -1280,14 +915,6 @@ export const apiPost = async (endpoint, body) => {
 
       // Add to local state store so UI updates immediately regardless of DB state
       localAnnouncements = [newAnn, ...localAnnouncements.filter(a => a.id !== newAnn.id)];
-
-      try {
-        await supabase.from('user_activity_logs').insert({
-          user_id: numericUserId,
-          action: 'CREATE_ANNOUNCEMENT',
-          details: `Created announcement targeting "${target_role}": "${message.substring(0, 50)}..."`
-        });
-      } catch { /* ignore log error */ }
 
       return newAnn;
     }
@@ -1322,11 +949,6 @@ export const apiPut = async (endpoint, body) => {
         status
       }).eq('id', userId).select('id').single().throwOnError();
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'EDIT_USER',
-        details: `Updated user ID ${userId}: Name=${name}, Email=${email}, Role=${role}, Status=${status}`
-      });
       return { message: 'User updated successfully' };
     }
 
@@ -1354,12 +976,6 @@ export const apiPut = async (endpoint, body) => {
       currentUser.role = targetRole;
 
       localStorage.setItem('lib_user', JSON.stringify(currentUser));
-
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'UPDATE_PROFILE',
-        details: `User updated name to "${updateName}" and role to "${targetRole}"`
-      });
 
       return {
         message: 'Profile updated successfully',
@@ -1397,15 +1013,7 @@ export const apiDelete = async (endpoint) => {
     if (endpoint.startsWith('/books/')) {
       const parts = endpoint.split('/');
       const bookId = parseInt(parts[2]);
-      const { data: book } = await supabase.from('books').select('title').eq('id', bookId).single();
-
       await supabase.from('books').delete().eq('id', bookId);
-
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'DELETE_BOOK',
-        details: `Deleted book: "${book.title}" (ID: ${bookId})`
-      });
 
       return { message: 'Book deleted successfully' };
     }
@@ -1415,14 +1023,8 @@ export const apiDelete = async (endpoint) => {
       const userId = parseInt(parts[3]);
       if (userId === currentUser.id) throw new Error('You cannot delete your own account');
       
-      const { data: targetUser } = await supabase.from('users').select('name, email').eq('id', userId).single();
       await supabase.from('users').delete().eq('id', userId);
 
-      await supabase.from('user_activity_logs').insert({
-        user_id: currentUser.id,
-        action: 'DELETE_USER',
-        details: `Deleted user: ${targetUser.name} (${targetUser.email})`
-      });
       return { message: 'User deleted successfully' };
     }
 
@@ -1439,15 +1041,6 @@ export const apiDelete = async (endpoint) => {
       }
 
       localAnnouncements = localAnnouncements.filter(a => a.id !== announcementId && a.id.toString() !== announcementIdStr);
-
-      try {
-        const numericUserId = typeof currentUser?.id === 'number' && currentUser.id > 0 ? currentUser.id : null;
-        await supabase.from('user_activity_logs').insert({
-          user_id: numericUserId,
-          action: 'DELETE_ANNOUNCEMENT',
-          details: `Deleted announcement ID ${announcementIdStr}`
-        });
-      } catch { /* ignore log error */ }
 
       return { message: 'Announcement deleted successfully' };
     }
@@ -1565,14 +1158,6 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         await supabase.from('ebooks').insert({ book_id: newBook.id, file_path: pdfUrl });
       }
 
-      if (currentUser?.id) {
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'ADD_BOOK',
-          details: `Added book: "${fields.title}"`
-        });
-      }
-
       return { id: newBook.id, message: 'Book added successfully' };
     }
 
@@ -1619,14 +1204,6 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         }
       }
 
-      if (currentUser?.id) {
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'EDIT_BOOK',
-          details: `Updated book: "${fields.title}"`
-        });
-      }
-
       return { message: 'Book updated successfully' };
     }
 
@@ -1651,14 +1228,6 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
       } else {
         const { error: ebookInsertErr } = await supabase.from('ebooks').insert({ book_id: bookId, file_path: pdfUrl });
         if (ebookInsertErr) throw new Error('Failed to insert e-book: ' + ebookInsertErr.message);
-      }
-
-      if (currentUser?.id) {
-        await supabase.from('user_activity_logs').insert({
-          user_id: currentUser.id,
-          action: 'UPLOAD_EBOOK',
-          details: `Uploaded ebook for book ID ${bookId} — URL: ${pdfUrl}`
-        });
       }
 
       return { message: 'E-book PDF uploaded successfully' };
@@ -1710,14 +1279,6 @@ export const apiUpload = async (endpoint, formData, method = 'POST') => {
         year: parseInt(fields.year) || new Date().getFullYear(),
         file_url: fileUrl, uploaded_by: numericUserId
       }).select('id').single().throwOnError();
-      try {
-        await supabase.from('user_activity_logs').insert({
-          user_id: numericUserId,
-          action: 'UPLOAD_EXAM_PAPER',
-          details: `Uploaded exam paper: "${fields.title}" (${fields.branch} - ${fields.subject} ${fields.year})`
-        });
-      } catch { /* ignore log error */ }
-
       return { id: paper.id, message: 'Exam paper uploaded successfully' };
     }
 
@@ -1822,20 +1383,6 @@ export const apiClerkSync = async (clerkId, email, name, requestedRole = null, s
     }
     if (user && user.status === 'suspended') {
       throw new Error('Your account is suspended. Contact administration.');
-    }
-
-    if (user && user.id) {
-      const logUserId = user.id > 0 ? user.id : null;
-      try {
-        const { error: logErr } = await client.from('user_activity_logs').insert({
-          user_id: logUserId,
-          action: 'LOGIN',
-          details: `User logged in via Clerk SSO: ${user.name} (${user.email})`
-        });
-        if (logErr) console.warn('Activity log insert skipped:', logErr.message);
-      } catch (err) {
-        console.warn('Activity log insert error:', err.message);
-      }
     }
 
     return {
@@ -1944,11 +1491,6 @@ export const apiSwitchRole = async (newRole, supabaseAccessToken = null) => {
     if (error) throw error;
     
     // Log active switch log
-    await client.from('user_activity_logs').insert({
-      user_id: currentUser.id,
-      action: 'SWITCH_ROLE',
-      details: `Switched active role to: ${newRole}`
-    });
 
     return { role: newRole };
   } catch (error) {
